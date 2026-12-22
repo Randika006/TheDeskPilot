@@ -61,6 +61,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **First real labels:** person 1 labelled all 120 test tickets. The AI's category matches in 93% of the practice tickets, but urgency in only 48%, partly because the first labels were not steady. Added `npm run eval:label again` for a second round. The reasons are in `eval/README.md`. The AI's instructions have not been changed.
 - **A page for labelling:** `npm run eval:label 1` replaces the Excel sheets and saves in `eval/labels.json`. It runs only on your own computer. Also a trial score with AI labels, marked in `docs/AI.md` as not evidence. AI labels must never go into `eval/labels.json`.
 - **Day 6, measuring the AI:** scripts that ask three models and a simple keyword rule to sort the test tickets, and compare them with people's answers. Also a sheet for people to judge 21 draft replies. The method is in `eval/README.md`. **There are no scores yet, because no tickets are labelled.**
 - **Day 6, demo data:** two made-up companies, 9 accounts and a month of tickets, in `supabase/demo/demo-data.sql` and `scripts/demo.ts`. Not loaded into dev or live yet. Every page was checked at phone size.

@@ -34,14 +34,19 @@ export const readRun = (part: Part, model: string): Run => readJson(answersFile(
 
 // "natural" says if the Sinhala or Tamil sounds like a real person.
 type PersonLabels = Record<string, Label & { natural: boolean }>;
-export type LabelFile = { person1: PersonLabels; person2: PersonLabels };
+// person1again: person 1 labelled the practice tickets a second time, because
+// the first tickets were judged before they were used to the scale.
+export type LabelFile = { person1: PersonLabels; person2: PersonLabels; person1again?: PersonLabels };
 export const readLabelFile = (): LabelFile => readJson("labels.json");
-export function readLabels(): { person1: Labels; person2: Labels } {
-  if (!hasFile("labels.json")) return { person1: new Map(), person2: new Map() };
+export function readLabels(): { person1: Labels; person2: Labels; firstRound: Labels; secondRound: Labels } {
+  if (!hasFile("labels.json")) return { person1: new Map(), person2: new Map(), firstRound: new Map(), secondRound: new Map() };
   const saved = readLabelFile();
   const toMap = (labels: PersonLabels): Labels =>
     new Map(Object.entries(labels).map(([id, label]) => [Number(id), label]));
-  return { person1: toMap(saved.person1), person2: toMap(saved.person2) };
+  const firstRound = toMap(saved.person1);
+  const secondRound = toMap(saved.person1again ?? {});
+  // The second answer counts.
+  return { person1: new Map([...firstRound, ...secondRound]), person2: toMap(saved.person2), firstRound, secondRound };
 }
 
 export function readPart(): Part {

@@ -79,6 +79,16 @@ if (second.size > 0) {
   ]));
 }
 
+// How often person 1 gave the same answer twice. It shows how steady the labels are.
+const again = only(labels.secondRound, ids);
+if (again.size > 0) {
+  const before = only(labels.firstRound, new Set(again.keys()));
+  sections.push("## Person 1, the same tickets twice", table([
+    ["Category", "Urgency", "Mood"],
+    [percent(agreement(before, again, "category")), percent(agreement(before, again, "urgency")), percent(agreement(before, again, "mood"))],
+  ]));
+}
+
 const wrong = runs.map((run) => {
   const answers = new Map(run.answers.map((answer) => [answer.id, answer]));
   const missed = [...people].filter(([id, label]) => label.urgency === "urgent" && answers.get(id)?.urgency !== "urgent").map(([id]) => id);

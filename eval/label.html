@@ -27,7 +27,7 @@
 <details class="help"><summary>English meaning (help only)</summary><p id="english"></p></details>
 <div id="questions"></div>
 <p id="status" role="status"></p>
-<p class="help">Choose your own answers. Don't ask an AI. Judge the problem, not how angry the person is. If there are two problems, choose the more serious one. You can also press the number keys. When every question has an answer, the page saves and shows the next ticket. To change an answer, press Back.</p>
+<p class="help">Choose your own answers. Don't ask an AI. Two tickets with the same problem should get the same answer. Judge the problem, not how angry the person is. If there are two problems, choose the more serious one. You can also press the number keys. When every question has an answer, the page saves and shows the next ticket. To change an answer, press Back.</p>
 
 <script>
 const QUESTIONS = [
@@ -52,7 +52,7 @@ function show(newIndex) {
   answer = { ...labels[ticket.id] };
   const done = tickets.filter(({ id }) => labels[id]).length;
   get("count").textContent = done === tickets.length ? `Finished: all ${done} tickets. Thank you!`
-    : `Person ${person.slice(-1)}: ticket ${index + 1} of ${tickets.length} (${done} done)`;
+    : `${{ person1: "Person 1", person2: "Person 2", person1again: "Person 1, second round" }[person]}: ticket ${index + 1} of ${tickets.length} (${done} done)`;
   get("progress").max = tickets.length;
   get("progress").value = done;
   get("ticket").textContent = ticket.text; // as text, never as HTML

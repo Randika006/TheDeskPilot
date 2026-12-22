@@ -64,7 +64,11 @@ To try the scripts, two Claude Sonnet 5.6 agents labelled the 40 practice ticket
 | Claude Sonnet 5.6 | 39 of 40 | 34 of 40 | 11 of 12 | 0 of 28 |
 | Claude Haiku 5.5 | 38 of 40 | 30 of 40 | 9 of 12 | 2 of 28 |
 
-**Why this proves little:** the tickets, the labels and the answers all come from the same family of AI, so they can share the same mistakes. Sonnet was even compared with itself. People's labels will replace this table. The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
+**Why this proves little:** the tickets, the labels and the answers all come from the same family of AI, so they can share the same mistakes. Sonnet was even compared with itself. People's labels will replace this table.
+
+### Practice score with real labels, not final
+
+Person 1 labelled the tickets. On the 40 practice tickets, Opus and Sonnet chose the same category for 37 and Haiku for 36. The keyword rule got 26. **Urgency is weak:** the models matched 19 or 20 of 40, and caught 9 or 10 of the 17 tickets that person 1 called urgent. The labels were not steady either, so the practice tickets are labelled a second time before we change anything. See [eval/README.md](../eval/README.md). The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 
