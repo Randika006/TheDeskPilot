@@ -51,6 +51,10 @@ export function describeChange(
     return `${ESCALATIONS[Number(row.escalation_level)]} ticket #${row.number}`;
   }
   if (table_name === "categories" && action === "INSERT") return `added the category ${row.name}`;
+  if (table_name === "articles") {
+    // Without the text, which can be long.
+    return `${{ INSERT: "added", UPDATE: "changed", DELETE: "deleted" }[action] ?? "changed"} the article ${row.title}`;
+  }
   if (table_name === "agent_categories") {
     return `${show(row.user_id, names)} ${action === "DELETE" ? "no longer handles" : "now handles"} ${show(row.category_id, names)}`;
   }

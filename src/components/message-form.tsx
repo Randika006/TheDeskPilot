@@ -52,7 +52,7 @@ export function MessageForm({ action, folder, label, button, children }: {
       {children}
       <div className="space-y-1.5">
         <label htmlFor="body" className="block font-medium">{label}</label>
-        <textarea id="body" name="body" required maxLength={5000} rows={5} className={`w-full ${inputStyle}`} />
+        <textarea id="body" name="body" required maxLength={5000} rows={5} className={`max-h-96 min-h-36 w-full field-sizing-content ${inputStyle}`} />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="files" className="block font-medium">Photos or files (optional)</label>

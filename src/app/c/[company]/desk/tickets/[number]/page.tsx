@@ -1,14 +1,20 @@
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { ActionForm } from "@/components/action-form";
+import { DraftButton } from "@/components/draft-button";
 import { MessageForm } from "@/components/message-form";
 import { inputStyle, linkStyle, secondaryButton } from "@/components/ui";
 import { requireMember, type Role } from "@/lib/access";
+import { triageTicket } from "@/lib/ai/server";
 import { formatSize, formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
   CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, STAFF_STATUS, TICKET_COLUMNS, type Ticket, type TicketStatus,
 } from "@/lib/tickets";
 import { assignTicket, changeDetails, changeStatus, sendMessage } from "./actions";
+import { writeDraft } from "./ai-actions";
+import { AI_COLUMNS, AIPanel, type TicketAI } from "./ai-panel";
+import { RatingBox, type Rating } from "./rating";
 
 type Attachment = { id: string; message_id: string; file_name: string; content_type: string; size_bytes: number };
 type Message = {
@@ -38,6 +44,16 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
   if (files.error) throw new Error(`Could not load files: ${files.error.message}`);
 
   const isStaff = membership.role !== "customer";
+  // Customers get nothing here: the database hides ticket_ai from them.
+  const { data: ai } = isStaff
+    ? await supabase.from("ticket_ai").select(AI_COLUMNS).eq("ticket_id", ticket.id).maybeSingle<TicketAI>()
+    : { data: null };
+  // If the AI was down when the ticket came in, try again now.
+  if (isStaff && !ai && isOlderThanAMinute(ticket.created_at)) after(() => triageTicket(ticket.id));
+
+  const { data: rating } = await supabase
+    .from("ratings").select("stars, comment").eq("ticket_id", ticket.id).maybeSingle<Rating>();
+  const isDone = ticket.status === "solved" || ticket.status === "closed";
   const statusNames = isStaff ? STAFF_STATUS : CUSTOMER_STATUS;
 
   return (
@@ -50,6 +66,8 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
           </p>
         </div>
 
+        {isStaff && <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />}
+
         <ol aria-label="Conversation" className="space-y-5">
           {messages.data.map((message) => (
             <MessageItem
@@ -60,6 +78,8 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
             />
           ))}
         </ol>
+
+        {(isDone || rating) && <RatingBox ticketId={ticket.id} rating={rating} isCustomer={!isStaff} />}
 
         {ticket.status === "closed" && !isStaff ? (
           <p className="text-slate-600">This ticket is closed. If you still need help, report a new problem.</p>
@@ -72,10 +92,13 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
           >
             <input type="hidden" name="ticket_id" value={ticket.id} />
             {isStaff && (
-              <label className="flex items-center gap-2">
-                <input type="checkbox" name="is_internal" className="size-4 accent-teal-800" />
-                Internal note: the customer won&apos;t see it
-              </label>
+              <>
+                {ticket.status !== "closed" && <DraftButton key={messages.data.length} write={writeDraft.bind(null, ticket.id)} />}
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" name="is_internal" className="size-4 accent-teal-800" />
+                  Internal note: the customer won&apos;t see it
+                </label>
+              </>
             )}
           </MessageForm>
         )}
@@ -85,6 +108,8 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
     </div>
   );
 }
+
+const isOlderThanAMinute = (date: string) => Date.now() - new Date(date).getTime() > 60_000;
 
 function MessageItem({ message, isMine, files }: { message: Message; isMine: boolean; files: Attachment[] }) {
   const color = message.is_internal

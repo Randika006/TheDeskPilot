@@ -27,7 +27,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 
 ## Changing the database
 
-1. Add a new file in `supabase/migrations`. Never edit one that has already been loaded.
+1. Add a new file in `supabase/migrations`. Never edit one that has already been loaded into the live project.
 2. Run `npm test`. The tests load the real migration files.
 3. Load it into `deskpilot-dev` and try it.
 4. Load it into the live project **before** pushing code that needs it. Ask the project owner first.
@@ -47,6 +47,10 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
 - Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
+- Only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions.
+- Never send internal notes to `draftReply`. The customer will read the result.
+- Files in `src/lib/ai` import each other with `.ts` at the end, so a script can also run them without Next.js.
+- Runware doesn't accept Claude's `fallbacks` setting.
 - `proxy.ts` is what older Next.js versions called `middleware.ts`.
 
 ## Change log
@@ -55,6 +59,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Day 5, AI, ratings and reports:** the AI sorts new tickets, writes summaries and drafts replies from the company's articles. Customers rate solved tickets. Reports for team leaders and admins. Limits on tickets and AI requests. New migration `..._ai_ratings_reports.sql`, new `docs/AI.md`.
 - **AI test set:** 120 made-up tickets in `eval/`, with sheets for people to label. The method is in `eval/README.md`.
 - **Day 4, automation:** categories with a starting urgency, fair automatic assignment, agents can stop new tickets, reply deadlines per urgency, warnings and escalation every minute (`pg_cron`), alerts, a Settings page, and an Overdue list. Solved tickets close after 7 days. New migrations `..._automation.sql`, `..._cron.sql`, `..._audit_system_actions.sql`.
 - **First real use of the live site:** sign-up, confirmation email, new company, customer sign-up, a ticket with a photo, a reply and live updates all worked. Email is sent through Resend. Removed an old copy of the domain's DNS from Cloudflare.
@@ -70,7 +75,7 @@ Newest first.
 - Password reset, and sending invitations by email
 - People still have to label the test tickets in `eval/`
 - Emailing customers when an agent replies
-- Days 5 to 7 of `PLAN.md`: AI, ratings, reports, evaluation
+- Days 6 and 7 of `PLAN.md`: measuring the AI, demo data, final documents and video
 
 <!-- BEGIN:nextjs-agent-rules -->
 

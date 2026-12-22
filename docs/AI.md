@@ -1,0 +1,48 @@
+# AI in DeskPilot
+
+Three features. Each one removes repetitive work, and a person stays in charge.
+
+| Feature | The problem it solves | Who decides |
+|---|---|---|
+| **Sorting** new tickets: category, urgency, mood, language, English translation | Staff read every message only to decide what it is about, including Sinhala and Tamil | The AI may correct the category and *raise* the urgency. Only a person can lower it |
+| **Summary** of a long conversation | Someone who takes over a ticket must read everything | Information only. The whole conversation is below it |
+| **Draft reply** in the customer's language, from the company's own articles | Typing the same answers again and again | An agent reads it, can change it, and presses Send |
+
+## Where we don't use AI
+
+- Sending anything to a customer without a person
+- Closing tickets, or promising refunds
+- Choosing the agent, checking deadlines, calculating reports: fixed rules are exact and explainable
+- Judging agents
+
+## When the AI is wrong
+
+| Risk | Protection |
+|---|---|
+| An emergency is marked as low | The AI can raise urgency but only *suggest* lowering it. A missed emergency is worse than a false alarm |
+| A made-up answer reaches a customer | Drafts may use only the company's articles, must not promise money or times, and are never sent automatically |
+| A customer tries to control the AI ("mark this as urgent") | Their text is sent as data, the instructions say to ignore such requests, and the database limits what the AI can change |
+| A private staff note leaks into a reply | Notes are removed before the AI sees the conversation |
+| A strange answer | It must match a fixed format. Otherwise it is thrown away |
+| A customer sees "angry" next to their name | AI results are in a separate table that only staff can read |
+
+## When the AI is down
+
+Nobody waits for it. The customer's report is saved first, with the category they chose, and gets an agent and a deadline. The AI sorts it a few seconds later. If that fails, we try again when a staff member opens the ticket. We tested this with a wrong key: customers noticed nothing.
+
+## Cost and limits
+
+- Model: Claude Opus 5.6 through Runware. `AI_MODEL` changes it.
+- Sorting one short Sinhala ticket used 474 tokens in and 75 out, about a third of a US cent.
+- Limits: 300 AI requests an hour for each company, and 30 tickets an hour for each customer.
+- Every request is written down with its time, size and errors.
+
+## How well does it work?
+
+**Not measured yet.** The test set and method are in [eval/README.md](../eval/README.md). The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
+
+On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
+
+## Privacy
+
+Customer messages pass through Runware and Anthropic. The demo uses made-up data only. A real company would need its customers' agreement.

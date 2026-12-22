@@ -21,6 +21,30 @@ export async function sendMessage(_: FormState, form: FormData): Promise<FormSta
   });
   if (error) return { error: "Your message could not be sent. Refresh the page and try again." };
 
+  // If this started as an AI draft, remember whether the agent changed it.
+  const draftId = form.get("draft_id");
+  if (draftId && form.get("is_internal") !== "on") {
+    const isSame = normalise(String(form.get("draft_text"))) === normalise(body);
+    await supabase.rpc("finish_draft", { p_draft_id: String(draftId), p_outcome: isSame ? "unchanged" : "edited" });
+  }
+
+  refresh();
+  return {};
+}
+
+// Browsers change line endings when a form is sent. That isn't an edit.
+const normalise = (text: string) => text.replaceAll("\r\n", "\n").trim();
+
+export async function rateTicket(_: FormState, form: FormData): Promise<FormState> {
+  await requireMember(["customer"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rate_ticket", {
+    p_ticket_id: String(form.get("ticket_id")),
+    p_stars: Number(form.get("stars")),
+    p_comment: String(form.get("comment") ?? "").slice(0, 1000),
+  });
+  if (error) return { error: "Your rating could not be saved. Please try again." };
+
   refresh();
   return {};
 }

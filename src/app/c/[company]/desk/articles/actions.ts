@@ -1,0 +1,34 @@
+"use server";
+
+import { refresh } from "next/cache";
+import type { FormState } from "@/components/action-form";
+import { requireMember } from "@/lib/access";
+import { createClient } from "@/lib/supabase/server";
+
+export async function saveArticle(_: FormState, form: FormData): Promise<FormState> {
+  const { company } = await requireMember(["admin"]);
+  const id = String(form.get("id") ?? "");
+  const title = String(form.get("title") ?? "").trim();
+  const body = String(form.get("body") ?? "").trim();
+  if (title.length < 3 || title.length > 120) return { error: "Use a title with 3 to 120 characters." };
+  if (body.length < 10 || body.length > 4000) return { error: "Write an answer with 10 to 4,000 characters." };
+
+  const supabase = await createClient();
+  const { error } = id
+    ? await supabase.from("articles").update({ title, body }).eq("id", id).eq("company_id", company.id)
+    : await supabase.from("articles").insert({ company_id: company.id, title, body });
+  if (error) return { error: "The article could not be saved." };
+
+  refresh();
+  return { message: "Saved." };
+}
+
+export async function deleteArticle(_: FormState, form: FormData): Promise<FormState> {
+  const { company } = await requireMember(["admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase.from("articles").delete().eq("id", String(form.get("id"))).eq("company_id", company.id);
+  if (error) return { error: "The article could not be deleted." };
+
+  refresh();
+  return {};
+}

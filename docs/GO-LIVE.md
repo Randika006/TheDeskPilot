@@ -24,6 +24,10 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
 
 3. **Email (SMTP):** host `smtp.resend.com`, port `465`, username `resend`, password: a Resend API key with sending access only. Sender: `no-reply@mail.thedeskpilot.net`, name `DeskPilot`.
 
+## AI settings
+
+In Vercel, under Settings > Environment Variables, add `RUNWARE_API_KEY` for Production and mark it as sensitive. `SUPABASE_SECRET_KEY` is already there from the Supabase connection. Redeploy after adding a key. Without these keys the site works, with the AI switched off.
+
 ## Database changes
 
 Every change is a file in `supabase/migrations`. Load it into `deskpilot-dev` first, test it, then load the same file into the live project **before** pushing code that needs it.

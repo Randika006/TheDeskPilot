@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { FormState } from "@/components/action-form";
 import { requireMember } from "@/lib/access";
+import { triageTicket } from "@/lib/ai/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createTicket(_: FormState, form: FormData): Promise<FormState> {
@@ -20,7 +22,14 @@ export async function createTicket(_: FormState, form: FormData): Promise<FormSt
     p_category_id: String(form.get("category_id") ?? "") || null,
     p_files: JSON.parse(String(form.get("uploaded") ?? "[]")),
   });
+  if (error?.code === "54000") return { error: "You have sent many reports in the last hour. Please wait a little." };
   if (error) return { error: "Your report could not be sent. Please try again." };
+
+  // The AI sorts the ticket after the customer's page has loaded, so nobody
+  // waits for it, and the ticket is safe even if the AI is down.
+  const { data: ticket } = await supabase
+    .from("tickets").select("id").eq("company_id", company.id).eq("number", number).maybeSingle<{ id: string }>();
+  if (ticket) after(() => triageTicket(ticket.id));
 
   redirect(`/desk/tickets/${number}`);
 }

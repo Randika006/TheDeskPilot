@@ -103,3 +103,27 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** urgency keeps its meaning (how serious the problem is), and reports stay honest.
 - **Against:** if everybody ignores the alerts, nothing else happens.
 - **My words:** _to write_
+
+## 14. The AI may raise urgency, but only suggest lowering it
+
+- **Chosen:** different rules for the two directions.
+- **Other options:** let the AI decide completely, or only ever suggest.
+- **For:** a missed emergency is worse than a false alarm.
+- **Against:** a customer who picks an urgent category for a small question keeps it urgent until a person looks.
+- **My words:** _to write_
+
+## 15. Drafts, not a chatbot
+
+- **Chosen:** the AI writes a draft, and an agent sends it.
+- **Other options:** answer customers automatically, or have no AI in replies.
+- **For:** saves typing, also in Sinhala and Tamil, and a person catches mistakes.
+- **Against:** the customer still waits for a person.
+- **My words:** _to write_
+
+## 16. The AI runs after the ticket is saved
+
+- **Chosen:** save first, sort a few seconds later.
+- **Other options:** make the customer wait for the AI, or sort tickets in a separate queue.
+- **For:** fast for the customer, and nothing is lost if the AI is down.
+- **Against:** for a few seconds the ticket may have the wrong category or agent. If the AI fails, it is retried only when staff open the ticket.
+- **My words:** _to write_

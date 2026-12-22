@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 4 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines and escalation are built. AI, ratings and reports are next. See [PLAN.md](PLAN.md).
+**Status:** Day 5 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. Measuring the AI is next. See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 
@@ -73,6 +73,10 @@ Logging in to one company does not log you in to another, because each address k
 
 Work is counted by urgency: urgent 4, high 3, medium 2, low 1. The database runs `private.every_minute()` with `pg_cron`, so this works even when nobody has the site open. The rules are in [the automation migration](supabase/migrations/20261222071249_automation.sql). Admins change categories, agents and reply times on the Settings page.
 
+## AI
+
+Claude models, through Runware, sort new tickets, summarise long conversations and draft replies. A person approves everything a customer reads, and the site works without the AI. See [docs/AI.md](docs/AI.md) for what it may do, how mistakes are caught, and how it is measured.
+
 ## Commands
 
 | Command | What it does |
@@ -91,8 +95,10 @@ GitHub runs the last four on every push to `main` and on every pull request.
 |---|---|
 | `src/app` | Pages |
 | `src/lib` | Shared logic, with its tests beside it |
+| `src/lib/ai` | The AI: instructions, requests and saving results |
 | `src/components` | Forms and other shared pieces of pages |
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |
-| `docs` | Design decisions and going-live steps |
+| `docs` | Design decisions, AI and going-live steps |
+| `eval` | Test tickets for measuring the AI |

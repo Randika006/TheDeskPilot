@@ -68,3 +68,14 @@ export async function queryAs<T = Record<string, unknown>>(
     return tx.query<T>(sql, params);
   });
 }
+
+// Runs a query as our own server does with the secret key. The live project
+// gives this role no permissions by itself, so take away the ones that the
+// stand-in handed out.
+export async function queryAsServer<T = Record<string, unknown>>(db: PGlite, sql: string, params: unknown[] = []) {
+  return db.transaction(async (tx: Transaction) => {
+    await tx.exec("revoke all on all tables in schema public from service_role");
+    await tx.exec("set local role service_role");
+    return tx.query<T>(sql, params);
+  });
+}

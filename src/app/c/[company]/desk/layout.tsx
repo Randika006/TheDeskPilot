@@ -24,8 +24,12 @@ export default async function DeskLayout({ children }: LayoutProps<"/c/[company]
                 Alerts{unread > 0 && <strong className="ml-1 rounded-full bg-red-700 px-2 py-0.5 text-sm text-white">{unread}</strong>}
               </Link>
             )}
+            {(membership.role === "team_leader" || membership.role === "admin") && (
+              <Link href="/desk/reports" className={linkStyle}>Reports</Link>
+            )}
             {membership.role === "admin" && (
               <>
+                <Link href="/desk/articles" className={linkStyle}>Articles</Link>
                 <Link href="/desk/team" className={linkStyle}>Team</Link>
                 <Link href="/desk/settings" className={linkStyle}>Settings</Link>
                 <Link href="/desk/audit" className={linkStyle}>Audit log</Link>

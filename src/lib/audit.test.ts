@@ -35,6 +35,12 @@ describe("describeChange", () => {
       .toBe("changed the reply time for urgent tickets: minutes from 30 to 60");
   });
 
+  it("names articles without showing their whole text", () => {
+    const article = { title: "Red light", body: "A long text" };
+    expect(describeChange({ action: "UPDATE", table_name: "articles", old_data: article, new_data: { ...article, body: "Another" } }))
+      .toBe("changed the article Red light");
+  });
+
   it("describes joining and invitations", () => {
     const invitation = { email: "a@b.test", role: "agent", accepted_at: null };
     expect(describeChange({ action: "INSERT", table_name: "memberships", old_data: null, new_data: person }))
