@@ -23,3 +23,22 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
 }
+
+/* The flight paths behind the login and sign-up pages. This is the finished
+   picture. It moves only for people who didn't ask their device for less motion. */
+.flight { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .flight { animation: fly 2.2s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  .flight-end { animation: arrive 0.4s ease-out both; }
+}
+
+@keyframes fly {
+  0% { offset-distance: 0%; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}

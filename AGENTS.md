@@ -66,6 +66,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Flight paths:** the log in, sign-up and password pages have a background where messages fly to the form (`src/components/flight-paths.tsx`). Keep it under 5 seconds in total: longer movement needs a pause button. Phones don't show it, and people who ask for less motion see the finished picture.
 - **Logo and email design:** a real logo, a D-shaped speech bubble with a pilot's pointer, for light and dark backgrounds. The files and rules are in `public/brand`. The browser icon follows the visitor's theme. All emails share one design in `src/lib/email-design.ts`, with dark mode and a plain-text version. **The files in `supabase/email-templates` must be pasted into the Supabase dashboard by hand.**
 - **Public help centre:** admins choose which articles customers can read at `/help` on the company's address, with search. Matching articles appear while a customer types the title of a new ticket. Articles are for staff only until an admin ticks "Show to customers". New migration `..._help_centre.sql`. The demo articles are public.
 - **Accounts and emails:** password reset, a My account page, an email to the customer when staff reply, and emailed invitations. The database gives out addresses and keeps the limits: 40 emails a day in total, and for each company 20 replies and 5 invitations. Emails never contain the reply itself. They need `RESEND_API_KEY`; without it the site works and sends nothing. New migration `..._emails_and_accounts.sql`.

@@ -5,11 +5,13 @@ import { logIn, requestReset, resetPassword, signUp } from "@/app/auth/actions";
 import { siteUrl } from "@/lib/company-address";
 import { MIN_PASSWORD } from "@/lib/form";
 import { ActionForm } from "./action-form";
+import { FlightPaths } from "./flight-paths";
 import { Field, FormPage, linkStyle } from "./ui";
 
 export function SignUpPage({ brand, title, intro }: { brand?: string; title: string; intro: string }) {
   return (
     <FormPage brand={brand} title={title} intro={intro}>
+      <FlightPaths />
       <ActionForm action={signUp} button="Create account">
         <Field label="Your name" name="full_name" autoComplete="name" maxLength={80} />
         <Field label="Email" name="email" type="email" autoComplete="email" />
@@ -26,6 +28,7 @@ export function SignUpPage({ brand, title, intro }: { brand?: string; title: str
 export function LogInPage({ brand, notice }: { brand?: string; notice?: string }) {
   return (
     <FormPage brand={brand} title="Log in" intro={notice}>
+      <FlightPaths />
       <ActionForm action={logIn} button="Log in">
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Password" name="password" type="password" autoComplete="current-password" />
@@ -39,6 +42,7 @@ export function LogInPage({ brand, notice }: { brand?: string; notice?: string }
 export function ForgotPasswordPage({ brand }: { brand?: string }) {
   return (
     <FormPage brand={brand} title="Forgot your password?" intro="Enter your email, and we send you a link to choose a new one.">
+      <FlightPaths />
       <ActionForm action={requestReset} button="Send the link">
         <Field label="Email" name="email" type="email" autoComplete="email" />
       </ActionForm>
@@ -51,6 +55,7 @@ export async function ResetPasswordPage({ brand }: { brand?: string }) {
   if (!(await cookies()).has("may_reset")) redirect("/forgot-password");
   return (
     <FormPage brand={brand} title="Choose a new password" intro="Your other devices will be logged out.">
+      <FlightPaths />
       <ActionForm action={resetPassword} button="Save the new password">
         <NewPassword label="New password" />
       </ActionForm>
