@@ -1,0 +1,48 @@
+// Works out which company a web address belongs to.
+// Example: "dialog.thedeskpilot.net" belongs to the company "dialog".
+
+// Addresses that companies may not register, because we need them ourselves.
+const RESERVED_NAMES = [
+  "www", "app", "api", "admin", "mail", "smtp", "send", "ftp",
+  "ns1", "ns2", "status", "help", "support", "docs", "blog",
+  "login", "signup", "static", "assets", "cdn",
+];
+
+export type Address =
+  | { type: "main" } // our own website
+  | { type: "company"; slug: string } // one company's space
+  | { type: "unknown" }; // not an address we serve
+
+// 3 to 40 characters: small letters, numbers and dashes, no dash at either end.
+export function isValidCompanySlug(slug: string): boolean {
+  return (
+    /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug) &&
+    !RESERVED_NAMES.includes(slug)
+  );
+}
+
+// The main domain, for example "thedeskpilot.net". It is "localhost:3000" on a laptop.
+export function getRootDomain(): string {
+  return process.env.ROOT_DOMAIN || "localhost:3000";
+}
+
+export function readAddress(host: string, rootDomain: string): Address {
+  const name = removePort(host);
+  const root = removePort(rootDomain);
+
+  if (name === root || name === `www.${root}`) return { type: "main" };
+
+  // Vercel gives every deployment its own test address.
+  if (name.endsWith(".vercel.app")) return { type: "main" };
+
+  if (name.endsWith(`.${root}`)) {
+    const slug = name.slice(0, -(root.length + 1));
+    if (isValidCompanySlug(slug)) return { type: "company", slug };
+  }
+
+  return { type: "unknown" };
+}
+
+function removePort(host: string): string {
+  return host.toLowerCase().replace(/:\d+$/, "");
+}
