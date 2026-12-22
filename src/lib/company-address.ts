@@ -2,7 +2,7 @@
 // Example: "dialog.thedeskpilot.net" belongs to the company "dialog".
 
 // Addresses that companies may not register, because we need them ourselves.
-const RESERVED_NAMES = [
+export const RESERVED_NAMES = [
   "www", "app", "api", "admin", "mail", "smtp", "send", "ftp",
   "ns1", "ns2", "status", "help", "support", "docs", "blog",
   "login", "signup", "static", "assets", "cdn",

@@ -23,3 +23,19 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** we already had credits, and Runware accepts Claude's own request format, so switching later is small.
 - **Against:** one more company that can go down and that sees the messages.
 - **My words:** _to write_
+
+## 4. The database enforces company separation
+
+- **Chosen:** one shared set of tables with a `company_id`, protected by Postgres row level security.
+- **Other options:** checking only in the website code, or a separate database for each company.
+- **For:** a mistake in the website code cannot show another company's data, and there is one database to look after.
+- **Against:** the rules are harder to read than normal code, and Supabase's secret key skips them, so that key must stay on the server.
+- **My words:** _to write_
+
+## 5. Security tests run in an in-memory Postgres
+
+- **Chosen:** PGlite, which runs our real migration files on every push.
+- **Other options:** testing against the live Supabase project, or running Supabase locally with Docker.
+- **For:** fast, free, needs no keys, and cannot damage real data.
+- **Against:** it imitates Supabase's login part, so we must also test sign-in on the real project.
+- **My words:** _to write_
