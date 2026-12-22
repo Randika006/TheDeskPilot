@@ -42,6 +42,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - `/auth/...` is not rewritten to a company page, so one route handles email links for every address.
 - Live updates must call `supabase.realtime.setAuth()` before `subscribe()`. Otherwise the browser joins as an anonymous visitor and may receive nothing.
 - `select` boxes don't redraw when somebody else changes the value. Give the form a `key` that contains the value.
+- If a company address fails with `NXDOMAIN` on one network but works on another, that network's DNS is out of date. Compare it with `nslookup <address> 1.1.1.1`.
 - `proxy.ts` is what older Next.js versions called `middleware.ts`.
 
 ## Change log
@@ -50,6 +51,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **First real use of the live site:** sign-up, confirmation email, new company, customer sign-up, a ticket with a photo, a reply and live updates all worked. Email is sent through Resend. Removed an old copy of the domain's DNS from Cloudflare.
 - **Day 3, tickets:** customers report problems with photos and files, staff answer in an inbox that updates by itself, internal notes, statuses, taking and assigning tickets, an error page. New migration `20261222064615_tickets.sql`. Fixed a file link that the browser remembered for the next person on the same computer.
 - **Speed:** `vercel.json` now runs the site's code in Dublin (`dub1`), next to the live database in Ireland. Before, it ran in the USA.
 - **Rules file:** added this file's rules and change log, and `CLAUDE.md`, which points here.
@@ -60,8 +62,7 @@ Newest first.
 ### Not done yet
 
 - Password reset, and sending invitations by email
-- A real sign-up on the live site, which needs the email settings in `docs/GO-LIVE.md`
-- Live updates tested against the real Supabase with two signed-in people
+- Hiding an internal note, checked by hand on the live site. The automated tests cover it
 - Days 4 to 7 of `PLAN.md`: automation, AI, ratings, reports, evaluation
 
 <!-- BEGIN:nextjs-agent-rules -->
