@@ -135,3 +135,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** the score means something, and it shows if a cheaper model or no AI would be enough.
 - **Against:** labelling takes hours, the tickets are made up, and 80 tickets give only a rough score.
 - **My words:** _to write_
+
+## 18. Claude Sonnet 5.6 instead of Opus or Haiku
+
+- **Chosen:** Sonnet 5.6 for all three AI features.
+- **Other options:** Opus 5.6, which we used first, or Haiku 5.5.
+- **For:** it caught the most urgent tickets in our test (21 of 25), for about half the price of Opus.
+- **Against:** Opus caught 20, so the difference between them may be luck. Haiku costs 16 times less, but missed 9. We tested only sorting, not summaries or drafts.
+- **My words:** _to write_

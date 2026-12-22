@@ -6,7 +6,7 @@ import type { z } from "zod";
 // which accepts Claude's own request format. To use another provider, change
 // the address and the key here.
 
-export const AI_MODEL = process.env.AI_MODEL || "claude-opus-5-6";
+export const AI_MODEL = process.env.AI_MODEL || "claude-sonnet-5-6";
 
 export type Answer<T> = { answer: T; inputTokens: number; outputTokens: number };
 

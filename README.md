@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 6 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. The scripts that measure the AI are ready and wait for people's labels. See [PLAN.md](PLAN.md).
+**Status:** Day 6 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. The AI has been measured: see [docs/AI.md](docs/AI.md). See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 

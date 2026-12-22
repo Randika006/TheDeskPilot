@@ -1,0 +1,808 @@
+{
+ "model": "claude-haiku-5-5",
+ "part": "final",
+ "date": "2026-12-22T09:01:02.119Z",
+ "answers": [
+  {
+   "id": 2,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 2087,
+   "inputTokens": 1048,
+   "outputTokens": 92
+  },
+  {
+   "id": 3,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 2787,
+   "inputTokens": 1056,
+   "outputTokens": 77
+  },
+  {
+   "id": 6,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 2152,
+   "inputTokens": 1070,
+   "outputTokens": 130
+  },
+  {
+   "id": 8,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1978,
+   "inputTokens": 1049,
+   "outputTokens": 85
+  },
+  {
+   "id": 9,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 2833,
+   "inputTokens": 1033,
+   "outputTokens": 84
+  },
+  {
+   "id": 10,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2484,
+   "inputTokens": 1069,
+   "outputTokens": 388
+  },
+  {
+   "id": 13,
+   "category": "Bill or payment",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Tamil in English letters",
+   "milliseconds": 2432,
+   "inputTokens": 1047,
+   "outputTokens": 372
+  },
+  {
+   "id": 15,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2187,
+   "inputTokens": 1086,
+   "outputTokens": 273
+  },
+  {
+   "id": 16,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1261,
+   "inputTokens": 1037,
+   "outputTokens": 71
+  },
+  {
+   "id": 17,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 1807,
+   "inputTokens": 1061,
+   "outputTokens": 176
+  },
+  {
+   "id": 18,
+   "category": "(none of these)",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 1848,
+   "inputTokens": 1070,
+   "outputTokens": 182
+  },
+  {
+   "id": 20,
+   "category": "Bill or payment",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Tamil in English letters",
+   "milliseconds": 1839,
+   "inputTokens": 1044,
+   "outputTokens": 252
+  },
+  {
+   "id": 21,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1173,
+   "inputTokens": 1026,
+   "outputTokens": 94
+  },
+  {
+   "id": 22,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 1539,
+   "inputTokens": 1067,
+   "outputTokens": 91
+  },
+  {
+   "id": 24,
+   "category": "Order or delivery",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 1573,
+   "inputTokens": 1081,
+   "outputTokens": 118
+  },
+  {
+   "id": 25,
+   "category": "Bill or payment",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1864,
+   "inputTokens": 1066,
+   "outputTokens": 102
+  },
+  {
+   "id": 26,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1530,
+   "inputTokens": 1051,
+   "outputTokens": 91
+  },
+  {
+   "id": 28,
+   "category": "Bill or payment",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2756,
+   "inputTokens": 1048,
+   "outputTokens": 330
+  },
+  {
+   "id": 29,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 2337,
+   "inputTokens": 1065,
+   "outputTokens": 348
+  },
+  {
+   "id": 30,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "calm",
+   "language": "Tamil in English letters",
+   "milliseconds": 3147,
+   "inputTokens": 1044,
+   "outputTokens": 438
+  },
+  {
+   "id": 31,
+   "category": "Bill or payment",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Tamil in English letters",
+   "milliseconds": 2358,
+   "inputTokens": 1040,
+   "outputTokens": 292
+  },
+  {
+   "id": 33,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "calm",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2368,
+   "inputTokens": 1038,
+   "outputTokens": 328
+  },
+  {
+   "id": 34,
+   "category": "Order or delivery",
+   "urgency": "high",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2353,
+   "inputTokens": 1086,
+   "outputTokens": 323
+  },
+  {
+   "id": 35,
+   "category": "Order or delivery",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 2401,
+   "inputTokens": 1054,
+   "outputTokens": 90
+  },
+  {
+   "id": 39,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil in English letters",
+   "milliseconds": 1602,
+   "inputTokens": 1104,
+   "outputTokens": 124
+  },
+  {
+   "id": 40,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 4050,
+   "inputTokens": 1071,
+   "outputTokens": 350
+  },
+  {
+   "id": 42,
+   "category": "Bill or payment",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2549,
+   "inputTokens": 1061,
+   "outputTokens": 250
+  },
+  {
+   "id": 44,
+   "category": "Order or delivery",
+   "urgency": "low",
+   "mood": "unhappy",
+   "language": "Sinhala in English letters",
+   "milliseconds": 3710,
+   "inputTokens": 1040,
+   "outputTokens": 460
+  },
+  {
+   "id": 45,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2697,
+   "inputTokens": 1071,
+   "outputTokens": 372
+  },
+  {
+   "id": 46,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 1593,
+   "inputTokens": 1055,
+   "outputTokens": 77
+  },
+  {
+   "id": 47,
+   "category": "Bill or payment",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1203,
+   "inputTokens": 1041,
+   "outputTokens": 91
+  },
+  {
+   "id": 48,
+   "category": "Bill or payment",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1204,
+   "inputTokens": 1052,
+   "outputTokens": 75
+  },
+  {
+   "id": 49,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2047,
+   "inputTokens": 1088,
+   "outputTokens": 259
+  },
+  {
+   "id": 53,
+   "category": "Bill or payment",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2262,
+   "inputTokens": 1092,
+   "outputTokens": 254
+  },
+  {
+   "id": 54,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil in English letters",
+   "milliseconds": 1721,
+   "inputTokens": 1032,
+   "outputTokens": 186
+  },
+  {
+   "id": 55,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "angry",
+   "language": "English",
+   "milliseconds": 1293,
+   "inputTokens": 1073,
+   "outputTokens": 94
+  },
+  {
+   "id": 56,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "angry",
+   "language": "English",
+   "milliseconds": 2010,
+   "inputTokens": 1069,
+   "outputTokens": 99
+  },
+  {
+   "id": 57,
+   "category": "(none of these)",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 1370,
+   "inputTokens": 1071,
+   "outputTokens": 101
+  },
+  {
+   "id": 58,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1428,
+   "inputTokens": 1036,
+   "outputTokens": 70
+  },
+  {
+   "id": 61,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 2343,
+   "inputTokens": 1096,
+   "outputTokens": 106
+  },
+  {
+   "id": 62,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1356,
+   "inputTokens": 1055,
+   "outputTokens": 77
+  },
+  {
+   "id": 64,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2434,
+   "inputTokens": 1082,
+   "outputTokens": 303
+  },
+  {
+   "id": 65,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2672,
+   "inputTokens": 1087,
+   "outputTokens": 341
+  },
+  {
+   "id": 66,
+   "category": "Service not working",
+   "urgency": "medium",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2038,
+   "inputTokens": 1072,
+   "outputTokens": 260
+  },
+  {
+   "id": 68,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1045,
+   "inputTokens": 1049,
+   "outputTokens": 82
+  },
+  {
+   "id": 70,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1455,
+   "inputTokens": 1047,
+   "outputTokens": 97
+  },
+  {
+   "id": 71,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 1849,
+   "inputTokens": 1052,
+   "outputTokens": 255
+  },
+  {
+   "id": 73,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1507,
+   "inputTokens": 1044,
+   "outputTokens": 68
+  },
+  {
+   "id": 74,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 3748,
+   "inputTokens": 1074,
+   "outputTokens": 461
+  },
+  {
+   "id": 75,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2983,
+   "inputTokens": 1035,
+   "outputTokens": 401
+  },
+  {
+   "id": 78,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1354,
+   "inputTokens": 1052,
+   "outputTokens": 80
+  },
+  {
+   "id": 79,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "angry",
+   "language": "Tamil in English letters",
+   "milliseconds": 3761,
+   "inputTokens": 1058,
+   "outputTokens": 499
+  },
+  {
+   "id": 81,
+   "category": "Bill or payment",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2932,
+   "inputTokens": 1108,
+   "outputTokens": 357
+  },
+  {
+   "id": 82,
+   "category": "Bill or payment",
+   "urgency": "urgent",
+   "mood": "angry",
+   "language": "Sinhala",
+   "milliseconds": 1656,
+   "inputTokens": 1102,
+   "outputTokens": 134
+  },
+  {
+   "id": 83,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "angry",
+   "language": "English",
+   "milliseconds": 2283,
+   "inputTokens": 1042,
+   "outputTokens": 225
+  },
+  {
+   "id": 84,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2158,
+   "inputTokens": 1082,
+   "outputTokens": 236
+  },
+  {
+   "id": 85,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1392,
+   "inputTokens": 1062,
+   "outputTokens": 84
+  },
+  {
+   "id": 88,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 1568,
+   "inputTokens": 1053,
+   "outputTokens": 79
+  },
+  {
+   "id": 89,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1070,
+   "inputTokens": 1051,
+   "outputTokens": 86
+  },
+  {
+   "id": 90,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 2919,
+   "inputTokens": 1079,
+   "outputTokens": 355
+  },
+  {
+   "id": 92,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1247,
+   "inputTokens": 1039,
+   "outputTokens": 92
+  },
+  {
+   "id": 94,
+   "category": "Order or delivery",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 1411,
+   "inputTokens": 1057,
+   "outputTokens": 86
+  },
+  {
+   "id": 96,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 2394,
+   "inputTokens": 1062,
+   "outputTokens": 85
+  },
+  {
+   "id": 99,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 1437,
+   "inputTokens": 1083,
+   "outputTokens": 118
+  },
+  {
+   "id": 100,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Sinhala in English letters",
+   "milliseconds": 3171,
+   "inputTokens": 1040,
+   "outputTokens": 492
+  },
+  {
+   "id": 101,
+   "category": "Order or delivery",
+   "urgency": "high",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 2173,
+   "inputTokens": 1071,
+   "outputTokens": 116
+  },
+  {
+   "id": 103,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "angry",
+   "language": "Tamil",
+   "milliseconds": 2651,
+   "inputTokens": 1065,
+   "outputTokens": 412
+  },
+  {
+   "id": 104,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 1195,
+   "inputTokens": 1051,
+   "outputTokens": 88
+  },
+  {
+   "id": 106,
+   "category": "Bill or payment",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 3053,
+   "inputTokens": 1067,
+   "outputTokens": 263
+  },
+  {
+   "id": 107,
+   "category": "Question",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "Sinhala",
+   "milliseconds": 4389,
+   "inputTokens": 1102,
+   "outputTokens": 626
+  },
+  {
+   "id": 108,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "calm",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2527,
+   "inputTokens": 1041,
+   "outputTokens": 346
+  },
+  {
+   "id": 110,
+   "category": "Service not working",
+   "urgency": "high",
+   "mood": "angry",
+   "language": "Sinhala",
+   "milliseconds": 2345,
+   "inputTokens": 1082,
+   "outputTokens": 366
+  },
+  {
+   "id": 112,
+   "category": "Bill or payment",
+   "urgency": "high",
+   "mood": "calm",
+   "language": "Tamil",
+   "milliseconds": 3280,
+   "inputTokens": 1090,
+   "outputTokens": 383
+  },
+  {
+   "id": 113,
+   "category": "Bill or payment",
+   "urgency": "high",
+   "mood": "unhappy",
+   "language": "English",
+   "milliseconds": 2191,
+   "inputTokens": 1052,
+   "outputTokens": 90
+  },
+  {
+   "id": 115,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "unhappy",
+   "language": "Sinhala in English letters",
+   "milliseconds": 2784,
+   "inputTokens": 1051,
+   "outputTokens": 401
+  },
+  {
+   "id": 116,
+   "category": "Order or delivery",
+   "urgency": "medium",
+   "mood": "unhappy",
+   "language": "Tamil",
+   "milliseconds": 1418,
+   "inputTokens": 1065,
+   "outputTokens": 111
+  },
+  {
+   "id": 117,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 2793,
+   "inputTokens": 1110,
+   "outputTokens": 336
+  },
+  {
+   "id": 118,
+   "category": "Question",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 1975,
+   "inputTokens": 1049,
+   "outputTokens": 249
+  },
+  {
+   "id": 119,
+   "category": "Service not working",
+   "urgency": "urgent",
+   "mood": "calm",
+   "language": "Sinhala",
+   "milliseconds": 4106,
+   "inputTokens": 1106,
+   "outputTokens": 459
+  },
+  {
+   "id": 120,
+   "category": "(none of these)",
+   "urgency": "low",
+   "mood": "calm",
+   "language": "English",
+   "milliseconds": 1158,
+   "inputTokens": 1046,
+   "outputTokens": 85
+  }
+ ],
+ "failed": []
+}

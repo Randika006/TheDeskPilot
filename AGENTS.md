@@ -61,7 +61,8 @@ Newest first.
 
 ### 22 December 2026
 
-- **First real labels:** person 1 labelled all 120 test tickets. The AI's category matches in 93% of the practice tickets, but urgency in only 48%, partly because the first labels were not steady. Added `npm run eval:label again` for a second round. The reasons are in `eval/README.md`. The AI's instructions have not been changed.
+- **AI measured, and the model changed to Claude Sonnet 5.6.** On the 80 final tickets it caught 84% of the urgent ones (keyword rule: 20%) and matched the person's category for 69% (keyword rule: 63%). Results and weak points are in `docs/AI.md`. The instructions now raise the urgency for customers who already waited or lost money by mistake. **The final tickets are used up: never run or tune on them again.**
+- **First real labels:** person 1 labelled all 120 test tickets. The AI's category matches in 93% of the practice tickets, but urgency in only 48%, partly because the first labels were not steady. Added `npm run eval:label again` for a second round. The reasons are in `eval/README.md`. 
 - **A page for labelling:** `npm run eval:label 1` replaces the Excel sheets and saves in `eval/labels.json`. It runs only on your own computer. Also a trial score with AI labels, marked in `docs/AI.md` as not evidence. AI labels must never go into `eval/labels.json`.
 - **Day 6, measuring the AI:** scripts that ask three models and a simple keyword rule to sort the test tickets, and compare them with people's answers. Also a sheet for people to judge 21 draft replies. The method is in `eval/README.md`. **There are no scores yet, because no tickets are labelled.**
 - **Day 6, demo data:** two made-up companies, 9 accounts and a month of tickets, in `supabase/demo/demo-data.sql` and `scripts/demo.ts`. Not loaded into dev or live yet. Every page was checked at phone size.
@@ -82,9 +83,9 @@ Newest first.
 - Password reset, and sending invitations by email
 - Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
 - Known and accepted: limits are for each account, and someone can make several accounts
-- People still have to label the test tickets in `eval/` and judge the drafts in `eval/drafts-to-check.csv`
+- A second person still has to label 40 test tickets (`npm run eval:label 2`), and people have to judge the drafts in `eval/drafts-to-check.csv`
 - Emailing customers when an agent replies
-- Rest of Day 6: score the AI, choose the model, load the demo data
+- Rest of Day 6: person 2's 40 labels, judging the drafts, load the demo data
 - Day 7 of `PLAN.md`: final documents and video
 
 <!-- BEGIN:nextjs-agent-rules -->

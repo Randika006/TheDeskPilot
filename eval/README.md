@@ -69,7 +69,7 @@ Written down **before** the final test was run:
 
 ## Trial with AI labels: not evidence
 
-On 22 December 2026 two Claude Sonnet 5.6 agents labelled the 40 practice tickets, only to try the scripts. Their labels are not in this folder and are not used for our result. The numbers are in [docs/AI.md](../docs/AI.md), marked as a trial.
+On 22 December 2026 two Claude Sonnet 5.6 agents labelled the 40 practice tickets, only to try the scripts. Opus matched the first agent's category on 39 of 40. With a person's labels it was 34 to 37 of 40. That is why AI labels are not used for our result, and are not in this folder.
 
 ## Known weakness
 
