@@ -1,50 +1,50 @@
-import Link from "next/link";
+import { Bell, BookOpen, ChartColumn, CirclePlus, Inbox, ScrollText, Settings, Users } from "lucide-react";
 import { logOut } from "@/app/auth/actions";
+import { DeskMenu, type MenuItem } from "@/components/desk-menu";
 import { LiveUpdates } from "@/components/live-updates";
-import { linkStyle, secondaryButton } from "@/components/ui";
-import { requireMember, ROLE_NAMES } from "@/lib/access";
+import { secondaryButton } from "@/components/ui";
+import { requireMember, ROLE_NAMES, type Role } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 
 // The frame around every signed-in page.
 export default async function DeskLayout({ children }: LayoutProps<"/c/[company]/desk">) {
   const { company, person, membership } = await requireMember();
-  const isStaff = membership.role !== "customer";
-  const unread = isStaff ? await countUnreadAlerts(company.id, person.id) : 0;
+  const unread = membership.role === "customer" ? 0 : await countUnreadAlerts(company.id, person.id);
 
   return (
-    <>
+    <div className="flex flex-1 flex-col lg:flex-row">
       <LiveUpdates companyId={company.id} />
-      <header className="border-b border-slate-300 bg-white">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3">
-          <Link href="/desk" className="font-semibold">{company.name}</Link>
-          <nav aria-label="Main" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/desk" className={linkStyle}>Tickets</Link>
-            {isStaff && (
-              <Link href="/desk/alerts" className={linkStyle}>
-                Alerts{unread > 0 && <strong className="ml-1 rounded-full bg-red-700 px-2 py-0.5 text-sm text-white">{unread}</strong>}
-              </Link>
-            )}
-            {(membership.role === "team_leader" || membership.role === "admin") && (
-              <Link href="/desk/reports" className={linkStyle}>Reports</Link>
-            )}
-            {membership.role === "admin" && (
-              <>
-                <Link href="/desk/articles" className={linkStyle}>Articles</Link>
-                <Link href="/desk/team" className={linkStyle}>Team</Link>
-                <Link href="/desk/settings" className={linkStyle}>Settings</Link>
-                <Link href="/desk/audit" className={linkStyle}>Audit log</Link>
-              </>
-            )}
-          </nav>
-          <form action={logOut} className="ml-auto flex items-center gap-4">
-            <span className="text-sm text-slate-600">{membership.full_name}, {ROLE_NAMES[membership.role]}</span>
-            <button className={secondaryButton}>Log out</button>
-          </form>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">{children}</main>
-    </>
+      <DeskMenu company={company.name} items={menuFor(membership.role, unread)}>
+        <p className="font-medium break-words">{membership.full_name}</p>
+        <p className="mb-3 text-sm text-muted">{ROLE_NAMES[membership.role]}</p>
+        <form action={logOut}><button className={`w-full ${secondaryButton}`}>Log out</button></form>
+      </DeskMenu>
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
+    </div>
   );
+}
+
+// Hiding a link is only tidy. Each page checks the role again, and so does the database.
+function menuFor(role: Role, unread: number): MenuItem[] {
+  const icon = "size-5 shrink-0";
+  const tickets = { href: "/desk", name: "Tickets", icon: <Inbox aria-hidden className={icon} /> };
+  if (role === "customer") {
+    return [tickets, { href: "/desk/new", name: "Report a problem", icon: <CirclePlus aria-hidden className={icon} /> }];
+  }
+
+  const items: MenuItem[] = [tickets, { href: "/desk/alerts", name: "Alerts", icon: <Bell aria-hidden className={icon} />, count: unread }];
+  if (role === "team_leader" || role === "admin") {
+    items.push({ href: "/desk/reports", name: "Reports", icon: <ChartColumn aria-hidden className={icon} /> });
+  }
+  if (role === "admin") {
+    items.push(
+      { href: "/desk/articles", name: "Articles", icon: <BookOpen aria-hidden className={icon} /> },
+      { href: "/desk/team", name: "Team", icon: <Users aria-hidden className={icon} /> },
+      { href: "/desk/settings", name: "Settings", icon: <Settings aria-hidden className={icon} /> },
+      { href: "/desk/audit", name: "Audit log", icon: <ScrollText aria-hidden className={icon} /> },
+    );
+  }
+  return items;
 }
 
 async function countUnreadAlerts(companyId: string, personId: string): Promise<number> {

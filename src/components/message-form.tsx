@@ -52,22 +52,22 @@ export function MessageForm({ action, folder, label, button, children }: {
     <form
       ref={form}
       method="post" // see action-form.tsx
-      className="space-y-5"
+      className="group space-y-5" // "group" lets the note option change the colours
       onInput={() => setError(undefined)}
       onSubmit={(event) => { event.preventDefault(); send(); }}
     >
       {children}
       <div className="space-y-1.5">
         <label htmlFor="body" className="block font-medium">{label}</label>
-        <textarea id="body" name="body" required maxLength={5000} rows={5} className={`max-h-96 min-h-36 w-full field-sizing-content ${inputStyle}`} />
+        <textarea id="body" name="body" required maxLength={5000} rows={5} className={`max-h-96 min-h-36 w-full field-sizing-content ${inputStyle} group-has-[[value=on]:checked]:bg-amber-50`} />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="files" className="block font-medium">Photos or files (optional)</label>
         <input
           id="files" name="files" type="file" multiple accept={TYPES.join(",")} aria-describedby="files-hint"
-          className="block w-full text-slate-700 file:mr-4 file:rounded-lg file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:py-2 file:font-medium hover:file:bg-slate-100"
+          className="block w-full text-slate-700 file:mr-4 file:rounded-lg file:border file:border-solid file:border-field file:bg-white file:px-4 file:py-2 file:font-medium hover:file:bg-slate-100"
         />
-        <p id="files-hint" className="text-sm text-slate-600">Up to 5 files, 5 MB each. Photos, PDF, Word, Excel or text.</p>
+        <p id="files-hint" className="text-sm text-muted">Up to 5 files, 5 MB each. Photos, PDF, Word, Excel or text.</p>
       </div>
       <button disabled={isSending} className={primaryButton}>{isSending ? "Sending…" : button}</button>
       {error && <p role="alert" className="text-red-700">{error}</p>}

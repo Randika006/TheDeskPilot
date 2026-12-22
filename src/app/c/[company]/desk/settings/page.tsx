@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { Field, inputStyle, secondaryButton } from "@/components/ui";
+import { Field, inputStyle, PageHeader, Panel, secondaryButton } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { PRIORITIES, PRIORITY_NAMES, type Priority } from "@/lib/tickets";
@@ -27,15 +27,13 @@ export default async function SettingsPage() {
   if (rules.error || categories.error || agents.error || links.error) throw new Error("Could not load the settings");
 
   return (
-    <div className="space-y-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
+    <div className="max-w-4xl space-y-6">
+      <PageHeader title="Settings" />
 
-      <section className="max-w-2xl space-y-4">
-        <h2 className="text-xl font-semibold">Reply times</h2>
-        <p className="text-slate-600">
-          How many minutes a customer may wait for a reply. The agent is warned at 80% of the time, the team leader when
-          it has passed, and the admin at twice the time. New times apply from the next customer message.
-        </p>
+      <Panel
+        title="Reply times"
+        intro="How many minutes a customer may wait for a reply. The agent is warned at 80% of the time, the team leader when it has passed, and the admin at twice the time. New times apply from the next customer message."
+      >
         <ActionForm action={saveReplyRules} button="Save reply times">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {PRIORITIES.map((priority) => (
@@ -51,15 +49,13 @@ export default async function SettingsPage() {
             ))}
           </div>
         </ActionForm>
-      </section>
+      </Panel>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Categories</h2>
-        <p className="max-w-2xl text-slate-600">
-          Customers choose one when they report a problem. It sets how urgent the ticket is at first, and which agents
-          get it. If no agent is ticked, or they are all away, any available agent can get it.
-        </p>
-        <ul className="divide-y divide-slate-300 border-y border-slate-300">
+      <Panel
+        title="Categories"
+        intro="Customers choose one when they report a problem. It sets how urgent the ticket is at first, and which agents get it. If no agent is ticked, or they are all away, any available agent can get it."
+      >
+        <ul className="divide-y divide-line border-t border-line">
           {categories.data.map((category) => (
             <li key={category.id} className="py-5">
               <CategoryForm
@@ -70,13 +66,12 @@ export default async function SettingsPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Add a category</h2>
+      <Panel title="Add a category">
         {/* The key empties the form after a category is added. */}
         <CategoryForm key={categories.data.length} agents={agents.data} chosen={[]} />
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -96,18 +91,18 @@ function CategoryForm({ category, agents, chosen }: { category?: Category; agent
           {PRIORITIES.map((priority) => <option key={priority} value={priority}>{PRIORITY_NAMES[priority]}</option>)}
         </select>
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="is_active" defaultChecked={category?.is_active ?? true} className="size-4 accent-teal-800" />
+          <input type="checkbox" name="is_active" defaultChecked={category?.is_active ?? true} className="size-4 accent-brand" />
           In use
         </label>
       </div>
       {agents.length > 0 && (
         <fieldset className="flex flex-wrap gap-x-5 gap-y-2">
-          <legend className="mb-1 text-sm text-slate-600">Agents who handle it</legend>
+          <legend className="mb-1 text-sm text-muted">Agents who handle it</legend>
           {agents.map((agent) => (
             <label key={agent.user_id} className="flex items-center gap-2">
               <input
                 type="checkbox" name="agents" value={agent.user_id}
-                defaultChecked={chosen.includes(agent.user_id)} className="size-4 accent-teal-800"
+                defaultChecked={chosen.includes(agent.user_id)} className="size-4 accent-brand"
               />
               {agent.full_name}
             </label>

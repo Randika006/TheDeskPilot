@@ -1,7 +1,8 @@
+import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { linkStyle, secondaryButton } from "@/components/ui";
+import { Badge, EmptyState, linkStyle, PageHeader, secondaryButton } from "@/components/ui";
 import { requireMember, STAFF_ROLES } from "@/lib/access";
 import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -43,18 +44,21 @@ export default async function AlertsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Alerts</h1>
+      <PageHeader title="Alerts" intro="Tickets that need your attention.">
         {alerts.data.some((alert) => !alert.read_at) && (
           <ActionForm action={markAlertsRead} button="Mark all as read" buttonStyle={secondaryButton} className="" />
         )}
-      </div>
-      {alerts.data.length === 0 && <p className="text-slate-600">No alerts yet.</p>}
-      <ul className="divide-y divide-slate-300 border-y border-slate-300">
+      </PageHeader>
+      {alerts.data.length === 0 && (
+        <EmptyState icon={<Bell />} title="No alerts yet">
+          <p>We tell you here when a ticket becomes yours, or when a customer waits too long.</p>
+        </EmptyState>
+      )}
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white empty:hidden">
         {alerts.data.map((alert) => {
           const ticket = ticketById.get(alert.ticket_id);
           return (
-            <li key={alert.id} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-4">
+            <li key={alert.id} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-5 py-4">
               <span className="min-w-0 basis-full sm:flex-1">
                 <span className={alert.read_at ? "" : "font-semibold"}>{TEXT[alert.kind]}</span>
                 {ticket && (
@@ -63,8 +67,8 @@ export default async function AlertsPage() {
                   </Link>
                 )}
               </span>
-              {!alert.read_at && <span className="font-medium text-teal-800">New</span>}
-              <span className="text-sm text-slate-600 tabular-nums">{formatTime(alert.created_at)}</span>
+              {!alert.read_at && <Badge tone="blue">New</Badge>}
+              <span className="text-sm text-muted tabular-nums">{formatTime(alert.created_at)}</span>
             </li>
           );
         })}

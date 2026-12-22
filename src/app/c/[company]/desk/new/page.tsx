@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MessageForm } from "@/components/message-form";
-import { Field, inputStyle } from "@/components/ui";
+import { Field, inputStyle, PageHeader, Panel } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { createTicket } from "./actions";
@@ -17,8 +17,9 @@ export default async function NewTicketPage() {
   if (error) throw new Error(`Could not load categories: ${error.message}`);
 
   return (
-    <div className="max-w-xl space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Report a problem</h1>
+    <div className="max-w-2xl space-y-6">
+      <PageHeader title="Report a problem" intro="Write in English, Sinhala or Tamil. A person will read it." />
+      <Panel>
       <MessageForm action={createTicket} folder={`${company.id}/${person.id}`} label="What happened?" button="Send report">
         {categories.length > 0 && (
           <div className="space-y-1.5">
@@ -31,6 +32,7 @@ export default async function NewTicketPage() {
         )}
         <Field label="Title" name="subject" minLength={3} maxLength={150} hint="For example: No internet since this morning." />
       </MessageForm>
+      </Panel>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { Tone } from "@/components/ui";
 import { createClient } from "./supabase/server";
 
 export type TicketStatus = "new" | "open" | "waiting" | "solved" | "closed";
@@ -5,6 +6,7 @@ export type TicketStatus = "new" | "open" | "waiting" | "solved" | "closed";
 export type Priority = "urgent" | "high" | "medium" | "low";
 export const PRIORITIES: Priority[] = ["urgent", "high", "medium", "low"];
 export const PRIORITY_NAMES: Record<Priority, string> = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low" };
+export const PRIORITY_TONES: Record<Priority, Tone> = { urgent: "red", high: "amber", medium: "blue", low: "grey" };
 
 export type Ticket = {
   id: string;
@@ -38,14 +40,34 @@ export const CUSTOMER_STATUS: Record<TicketStatus, string> = {
   closed: "Closed",
 };
 
+// Colours for the staff. Amber means that the customer is waiting for us.
+export const STATUS_TONES: Record<TicketStatus, Tone> = {
+  new: "blue", open: "amber", waiting: "grey", solved: "green", closed: "grey",
+};
+
 // The lists in the staff inbox.
 export const VIEWS = {
-  reply: { name: "Needs a reply", statuses: ["new", "open"] },
-  overdue: { name: "Overdue", statuses: ["new", "open"] },
-  mine: { name: "Mine", statuses: ["new", "open", "waiting"] },
-  waiting: { name: "Waiting for customer", statuses: ["waiting"] },
-  done: { name: "Solved and closed", statuses: ["solved", "closed"] },
-} satisfies Record<string, { name: string; statuses: TicketStatus[] }>;
+  reply: {
+    name: "Needs a reply", statuses: ["new", "open"],
+    empty: "Nobody is waiting for a reply", about: "New tickets and customers' answers appear here by themselves.",
+  },
+  overdue: {
+    name: "Overdue", statuses: ["new", "open"],
+    empty: "Nothing is overdue", about: "A ticket comes here when its reply time has passed.",
+  },
+  mine: {
+    name: "Mine", statuses: ["new", "open", "waiting"],
+    empty: "You have no open tickets", about: "Tickets that are assigned to you appear here.",
+  },
+  waiting: {
+    name: "Waiting for customer", statuses: ["waiting"],
+    empty: "No customer has to answer", about: "After you reply, the ticket waits here for the customer.",
+  },
+  done: {
+    name: "Solved and closed", statuses: ["solved", "closed"],
+    empty: "No solved tickets yet", about: "Solved tickets close by themselves after 7 days.",
+  },
+} satisfies Record<string, { name: string; statuses: TicketStatus[]; empty: string; about: string }>;
 export type View = keyof typeof VIEWS;
 
 export const isView = (value: unknown): value is View => typeof value === "string" && Object.hasOwn(VIEWS, value);

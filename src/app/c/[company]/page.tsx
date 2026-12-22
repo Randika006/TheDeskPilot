@@ -13,7 +13,7 @@ export default async function CompanyPage() {
       <h1 className="text-4xl font-semibold tracking-tight text-balance break-words sm:text-5xl">
         {company.name} support
       </h1>
-      <p className="max-w-prose text-lg text-slate-600">
+      <p className="max-w-prose text-lg text-muted">
         Tell us about a problem and follow it here until it is solved.
       </p>
       <div className="flex flex-wrap gap-3">

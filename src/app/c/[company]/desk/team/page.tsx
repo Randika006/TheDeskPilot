@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { Field, inputStyle, secondaryButton } from "@/components/ui";
+import { Badge, Field, inputStyle, PageHeader, Panel, secondaryButton } from "@/components/ui";
 import { requireMember, ROLE_NAMES, STAFF_ROLES, type Role } from "@/lib/access";
 import { siteUrl } from "@/lib/company-address";
 import { formatDay } from "@/lib/format";
@@ -24,33 +24,31 @@ export default async function TeamPage() {
   if (members.error || invitations.error) throw new Error("Could not load the team");
 
   return (
-    <div className="space-y-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Team</h1>
+    <div className="max-w-4xl space-y-6">
+      <PageHeader title="Team" intro="The people who answer your customers." />
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">People</h2>
-        <ul className="divide-y divide-slate-300 border-y border-slate-300">
+      <Panel title="People">
+        <ul className="divide-y divide-line border-t border-line">
           {members.data.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
               <span className="min-w-40 flex-1">
                 <span className="font-medium">{member.full_name}</span>
-                {member.role === "agent" && !member.is_available && <span className="block text-sm text-slate-600">Away, not getting new tickets</span>}
+                {member.role === "agent" && !member.is_available && <span className="block text-sm text-muted">Away, not getting new tickets</span>}
               </span>
               <ActionForm action={updateMember} button="Save" buttonStyle={secondaryButton} className="flex flex-wrap items-center gap-4">
                 <input type="hidden" name="id" value={member.id} />
                 <RoleSelect label={`Role of ${member.full_name}`} defaultValue={member.role} />
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" name="is_active" defaultChecked={member.is_active} className="size-4 accent-teal-800" />
+                  <input type="checkbox" name="is_active" defaultChecked={member.is_active} className="size-4 accent-brand" />
                   Has access
                 </label>
               </ActionForm>
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
 
-      <section className="max-w-md space-y-4">
-        <h2 className="text-xl font-semibold">Invite someone</h2>
+      <Panel title="Invite someone">
         <ActionForm action={inviteStaff} button="Save invitation">
           <Field label="Email" name="email" type="email" autoComplete="off" />
           <div className="space-y-1.5">
@@ -58,20 +56,19 @@ export default async function TeamPage() {
             <RoleSelect label="Role" defaultValue="agent" />
           </div>
         </ActionForm>
-        <p className="text-slate-600">
+        <p className="text-muted">
           We don&apos;t email invitations yet. Send them this link: <span className="font-medium break-all text-slate-900">{siteUrl("/signup", company.slug)}</span>
         </p>
-      </section>
+      </Panel>
 
       {invitations.data.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Waiting to join</h2>
-          <ul className="divide-y divide-slate-300 border-y border-slate-300">
+        <Panel title="Waiting to join">
+          <ul className="divide-y divide-line border-t border-line">
             {invitations.data.map((invitation) => (
               <li key={invitation.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
                 <span className="min-w-40 flex-1 break-all font-medium">{invitation.email}</span>
-                <span>{ROLE_NAMES[invitation.role]}</span>
-                <span className="text-slate-600">
+                <Badge tone="grey">{ROLE_NAMES[invitation.role]}</Badge>
+                <span className="text-muted">
                   {new Date(invitation.expires_at) < new Date() ? "Expired" : `Expires ${formatDay(invitation.expires_at)}`}
                 </span>
                 <ActionForm action={cancelInvitation} button="Cancel invitation" buttonStyle={secondaryButton} className="">
@@ -80,7 +77,7 @@ export default async function TeamPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
     </div>
   );

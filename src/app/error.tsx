@@ -6,7 +6,7 @@ import { FormPage, primaryButton } from "@/components/ui";
 // unreachable. The details stay in the server log, not on the screen.
 export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <FormPage brand="DeskPilot" title="Something went wrong" intro="Wait a moment, then try again.">
+    <FormPage title="Something went wrong" intro="Wait a moment, then try again.">
       <div><button onClick={() => retry()} className={primaryButton}>Try again</button></div>
     </FormPage>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { inputStyle, secondaryButton } from "@/components/ui";
+import { inputStyle, PageHeader, Panel, secondaryButton } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { deleteArticle, saveArticle } from "./actions";
@@ -17,24 +17,16 @@ export default async function ArticlesPage() {
   if (error) throw new Error(`Could not load articles: ${error.message}`);
 
   return (
-    <div className="max-w-2xl space-y-10">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Articles</h1>
-        <p className="text-slate-600">
-          Your company&apos;s answers to common problems. The AI uses only these when it drafts a reply, so write exactly
-          what your staff would say.
-        </p>
-      </div>
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Add an article</h2>
-        {/* The key empties the form after an article is added. */}
-        <ArticleForm key={articles.length} />
-      </section>
+    <div className="max-w-3xl space-y-6">
+      <PageHeader
+        title="Articles"
+        intro="Your company's answers to common problems. The AI uses only these when it drafts a reply, so write exactly what your staff would say."
+      />
       {articles.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Your articles</h2>
+        <Panel title="Your articles">
+          <div className="divide-y divide-line border-y border-line">
           {articles.map((article) => (
-            <details key={article.id} className="rounded-xl border border-slate-300 bg-white px-5 py-3">
+            <details key={article.id} className="py-3">
               <summary className="cursor-pointer font-medium">{article.title}</summary>
               <div className="space-y-4 py-4">
                 <ArticleForm article={article} />
@@ -44,8 +36,13 @@ export default async function ArticlesPage() {
               </div>
             </details>
           ))}
-        </section>
+          </div>
+        </Panel>
       )}
+      <Panel title="Add an article">
+        {/* The key empties the form after an article is added. */}
+        <ArticleForm key={articles.length} />
+      </Panel>
     </div>
   );
 }

@@ -32,7 +32,7 @@ export function ActionForm({ action, button, buttonStyle = primaryButton, classN
       {children}
       <button disabled={isPending} className={buttonStyle}>{isPending ? "Please wait…" : button}</button>
       {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
-      {state.message && <p role="status" className="text-teal-800">{state.message}</p>}
+      {state.message && <p role="status" className="text-brand">{state.message}</p>}
     </form>
   );
 }

@@ -1,20 +1,24 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { ActionForm } from "@/components/action-form";
 import { DraftButton } from "@/components/draft-button";
 import { MessageForm } from "@/components/message-form";
-import { inputStyle, linkStyle, secondaryButton } from "@/components/ui";
+import { Badge, inputStyle, linkStyle, Panel, secondaryButton } from "@/components/ui";
 import { requireMember, type Role } from "@/lib/access";
 import { triageTicket } from "@/lib/ai/server";
 import { formatSize, formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
-  CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, STAFF_STATUS, TICKET_COLUMNS, type Ticket, type TicketStatus,
+  CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS, STATUS_TONES, TICKET_COLUMNS,
+  type Ticket, type TicketStatus,
 } from "@/lib/tickets";
 import { assignTicket, changeDetails, changeStatus, sendMessage } from "./actions";
 import { writeDraft } from "./ai-actions";
 import { AI_COLUMNS, AIPanel, type TicketAI } from "./ai-panel";
+import { Progress } from "./progress";
 import { RatingBox, type Rating } from "./rating";
 
 type Attachment = { id: string; message_id: string; file_name: string; content_type: string; size_bytes: number };
@@ -62,18 +66,23 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
   const statusNames = isStaff ? STAFF_STATUS : CUSTOMER_STATUS;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
-      <div className="min-w-0 space-y-8">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance break-words">{ticket.subject}</h1>
-          <p className="text-slate-600">
-            Ticket #{ticket.number}, <span className="font-medium text-teal-800">{statusNames[ticket.status]}</span>
+    <div className={`grid items-start gap-6 xl:gap-8 ${isStaff ? "xl:grid-cols-[minmax(0,1fr)_18rem]" : "max-w-3xl"}`}>
+      <div className="min-w-0 space-y-6">
+        <div className="space-y-3">
+          <Link href="/desk" className={`inline-flex items-center gap-1.5 ${linkStyle}`}><ArrowLeft aria-hidden className="size-4" /> All tickets</Link>
+          <h1 className="text-2xl font-semibold tracking-tight text-balance break-words sm:text-3xl">{ticket.subject}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-muted">
+            <span>#{ticket.number}</span>
+            <Badge tone={STATUS_TONES[ticket.status]}>{statusNames[ticket.status]}</Badge>
+            {isStaff && <Badge tone={PRIORITY_TONES[ticket.priority]}>{PRIORITY_NAMES[ticket.priority]}</Badge>}
           </p>
         </div>
 
+        {!isStaff && <Progress ticket={ticket} />}
         {isStaff && <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />}
 
-        <ol role="log" aria-label="Conversation" className="space-y-5">
+        <div role="log" aria-label="Conversation">
+        <ol className="space-y-4">
           {messages.data.map((message) => (
             <MessageItem
               key={message.id}
@@ -83,29 +92,25 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
             />
           ))}
         </ol>
+        </div>
 
         {(isDone || rating) && <RatingBox ticketId={ticket.id} rating={rating} isCustomer={!isStaff} />}
 
         {ticket.status === "closed" && !isStaff ? (
-          <p className="text-slate-600">This ticket is closed. If you still need help, report a new problem.</p>
+          <p className="text-muted">This ticket is closed. If you still need help, report a new problem.</p>
         ) : (
-          <MessageForm
-            action={sendMessage}
-            folder={`${company.id}/${person.id}`}
-            label={isStaff ? "Message" : "Your reply"}
-            button="Send"
-          >
-            <input type="hidden" name="ticket_id" value={ticket.id} />
-            {isStaff && (
-              <>
-                {ticket.status !== "closed" && <DraftButton write={writeDraft.bind(null, ticket.id)} messages={messages.data.length} />}
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="is_internal" className="size-4 accent-teal-800" />
-                  Internal note: the customer won&apos;t see it
-                </label>
-              </>
-            )}
-          </MessageForm>
+          <Panel>
+            <MessageForm
+              action={sendMessage}
+              folder={`${company.id}/${person.id}`}
+              label={isStaff ? "Message" : "Your reply"}
+              button="Send"
+            >
+              <input type="hidden" name="ticket_id" value={ticket.id} />
+              {isStaff && <ReplyOrNote canReply={ticket.status !== "closed"} />}
+              {isStaff && ticket.status !== "closed" && <DraftButton write={writeDraft.bind(null, ticket.id)} messages={messages.data.length} />}
+            </MessageForm>
+          </Panel>
         )}
       </div>
 
@@ -114,12 +119,38 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
   );
 }
 
+// Staff choose who will read the message. A note turns the box amber, so that
+// nobody mixes them up. This part of the class names does it:
+// "when the box contains a ticked note option".
+function ReplyOrNote({ canReply }: { canReply: boolean }) {
+  const option = "flex cursor-pointer items-center gap-2 rounded-lg border border-field px-4 py-2 font-medium has-checked:border-brand has-checked:bg-brand-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand";
+  return (
+    <fieldset className="space-y-3">
+      <legend className="sr-only">Who can read this message?</legend>
+      <div className="flex flex-wrap gap-2">
+        {canReply && (
+          <label className={option}>
+            <input type="radio" name="is_internal" value="off" defaultChecked className="accent-brand" /> Reply to customer
+          </label>
+        )}
+        <label className={`${option} has-checked:border-amber-700 has-checked:bg-amber-100`}>
+          <input type="radio" name="is_internal" value="on" defaultChecked={!canReply} className="accent-amber-700" /> Internal note
+        </label>
+      </div>
+      <p className="hidden rounded-lg bg-amber-100 px-4 py-2 text-amber-900 group-has-[[value=on]:checked]:block">
+        Only your team can read this note.
+      </p>
+      {!canReply && <p className="text-muted">This ticket is closed, so the customer can&apos;t get a reply here. Change the status to open it again.</p>}
+    </fieldset>
+  );
+}
+
 const isOlderThanAMinute = (date: string) => Date.now() - new Date(date).getTime() > 60_000;
 
 function MessageItem({ message, isMine, files }: { message: Message; isMine: boolean; files: Attachment[] }) {
   const color = message.is_internal
     ? "border-amber-400 bg-amber-50"
-    : message.from_staff ? "border-teal-200 bg-teal-50" : "border-slate-300 bg-white";
+    : message.from_staff ? "border-brand-line bg-brand-soft" : "border-line bg-white";
 
   return (
     <li className={`space-y-3 rounded-xl border px-5 py-4 ${color}`}>
@@ -136,11 +167,11 @@ function MessageItem({ message, isMine, files }: { message: Message; isMine: boo
               <a href={`/desk/files/${file.id}`} target="_blank" className={linkStyle}>
                 {file.content_type.startsWith("image/") && (
                   // eslint-disable-next-line @next/next/no-img-element -- private file behind a short-lived link
-                  <img src={`/desk/files/${file.id}`} alt="" className="mb-1 h-40 max-w-full rounded-lg border border-slate-300 object-cover" />
+                  <img src={`/desk/files/${file.id}`} alt="" className="mb-1 h-40 max-w-full rounded-lg border border-line object-cover" />
                 )}
                 <span className="break-all">{file.file_name}</span>
               </a>{" "}
-              <span className="text-sm text-slate-600">{formatSize(file.size_bytes)}</span>
+              <span className="text-sm text-muted">{formatSize(file.size_bytes)}</span>
             </li>
           ))}
         </ul>
@@ -155,7 +186,7 @@ async function StaffPanel({ companyId, ticket, myId, myRole }: { companyId: stri
   const statuses = (Object.keys(STAFF_STATUS) as TicketStatus[]).filter((status) => status !== "new" || ticket.status === "new");
 
   return (
-    <aside aria-label="Ticket details" className="space-y-8">
+    <aside aria-label="Ticket details" className="space-y-6 divide-y divide-line rounded-xl border border-line bg-white p-5 *:not-last:pb-6">
       <dl className="space-y-3">
         <Detail name="Customer" value={names.get(ticket.customer_id) ?? "Unknown"} />
         <Detail name="Reported" value={formatTime(ticket.created_at)} />
@@ -243,7 +274,7 @@ async function DetailsForm({ companyId, ticket }: { companyId: string; ticket: T
 function Detail({ name, value, isLate }: { name: string; value: string; isLate?: boolean }) {
   return (
     <div>
-      <dt className="text-sm text-slate-600">{name}</dt>
+      <dt className="text-sm text-muted">{name}</dt>
       <dd className={`font-medium break-words ${isLate ? "text-red-700" : ""}`}>{value}</dd>
     </div>
   );

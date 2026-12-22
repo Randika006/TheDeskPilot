@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader, Panel } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { describeChange, type AuditEntry } from "@/lib/audit";
 import { formatTime } from "@/lib/format";
@@ -27,26 +28,23 @@ export default async function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Audit log</h1>
-        <p className="text-slate-600">The latest 100 changes, newest first. Nobody can edit this list.</p>
-      </div>
-      <div className="overflow-x-auto">
+      <PageHeader title="Audit log" intro="The latest 100 changes, newest first. Nobody can edit this list." />
+      <Panel><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Changes">
         <table className="w-full text-left">
-          <thead className="border-b border-slate-400">
+          <thead className="border-b border-field">
             <tr><th className="py-2 pr-6">When</th><th className="py-2 pr-6">Who</th><th className="py-2">What</th></tr>
           </thead>
-          <tbody className="divide-y divide-slate-300">
+          <tbody className="divide-y divide-line">
             {entries.data.map((entry) => (
               <tr key={entry.id} className="align-top">
-                <td className="py-3 pr-6 whitespace-nowrap text-slate-600 tabular-nums">{formatTime(entry.created_at)}</td>
+                <td className="py-3 pr-6 whitespace-nowrap text-muted tabular-nums">{formatTime(entry.created_at)}</td>
                 <td className="py-3 pr-6">{entry.actor_id ? names.get(entry.actor_id) ?? "Unknown person" : "System"}</td>
                 <td className="py-3">{describeChange(entry, names)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </div></Panel>
     </div>
   );
 }

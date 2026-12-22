@@ -19,7 +19,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 3. Every new table gets tests that try to read and change another company's rows. Tables whose rows can change also get the audit trigger. Messages and files can never change, so they are their own record.
 4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
 5. When an action receives an id from the browser, always load the row with `company_id` too. Being staff of *a* company doesn't mean being staff of *that* company.
-6. Every `<form>` has `method="post"`, so nothing private can end up in the web address.
+6. Every `<form>` has `method="post"`, so nothing private can end up in the web address. The only exception is a search box, which changes nothing.
 7. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
 8. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
 9. The correct answers in `eval/` come from people. Never fill them in with an AI, and never tune a prompt on the `final` tickets.
@@ -46,6 +46,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Live updates must call `supabase.realtime.setAuth()` before `subscribe()`. Otherwise the browser joins as an anonymous visitor and may receive nothing.
 - `select` boxes don't redraw when somebody else changes the value. Give the form a `key` that contains the value.
 - If a company address fails with `NXDOMAIN` on one network but works on another, that network's DNS is out of date. Compare it with `nslookup <address> 1.1.1.1`.
+- Colours have names in `src/app/globals.css`, such as `brand` and `muted`. Use those, not `teal-800`.
 - The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
 - Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
@@ -58,6 +59,10 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 ## Change log
 
 Newest first.
+
+### 23 December 2026
+
+- **New desk design:** side menu with icons, a menu button on phones, coloured status labels, search by title or ticket number, counts on each list, pages of 50 tickets, and helpful empty pages. Staff choose "Reply to customer" or "Internal note" before writing, and a note turns the box amber. Customers see their progress and when to expect a reply. New admins get a setup guide. Added `lucide-react` for icons. No database change.
 
 ### 22 December 2026
 

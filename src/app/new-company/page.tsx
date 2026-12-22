@@ -20,7 +20,7 @@ export default async function NewCompanyPage() {
   if (error) throw new Error(`Could not load your companies: ${error.message}`);
 
   return (
-    <FormPage brand="DeskPilot" title={companies.length > 0 ? "Your companies" : "Name your company"}>
+    <FormPage title={companies.length > 0 ? "Your companies" : "Name your company"}>
       {companies.length > 0 && (
         <>
           <ul className="space-y-2">
@@ -31,7 +31,7 @@ export default async function NewCompanyPage() {
           <h2 className="text-xl font-semibold">Create another company</h2>
         </>
       )}
-      <p className="text-slate-600">You will be its first admin.</p>
+      <p className="text-muted">You will be its first admin.</p>
       <ActionForm action={createCompany} button="Create company">
         <Field label="Company name" name="name" autoComplete="organization" minLength={2} maxLength={80} />
         <Field

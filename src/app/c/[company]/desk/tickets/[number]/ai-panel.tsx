@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { secondaryButton } from "@/components/ui";
 import { PRIORITY_NAMES, type Priority, type Ticket } from "@/lib/tickets";
@@ -20,17 +21,17 @@ const LONG_CONVERSATION = 4; // messages
 
 // What the AI noticed about this ticket. Only staff see it.
 export function AIPanel({ ticket, ai, messages }: { ticket: Ticket; ai: TicketAI | null; messages: number }) {
-  if (!ai) return <p className="text-slate-600">The AI hasn&apos;t sorted this ticket yet. It keeps the category the customer chose.</p>;
+  if (!ai) return <p className="text-muted">The AI hasn&apos;t sorted this ticket yet. It keeps the category the customer chose.</p>;
 
   return (
-    <section aria-label="AI notes" className="space-y-4 rounded-xl border border-slate-300 bg-slate-100 px-5 py-4">
-      <h2 className="font-semibold">AI notes <span className="font-normal text-slate-600">(can be wrong)</span></h2>
+    <section aria-label="AI notes" className="space-y-4 rounded-xl border border-violet-200 bg-violet-50 px-5 py-4">
+      <h2 className="flex flex-wrap items-center gap-x-2 font-semibold"><Sparkles aria-hidden className="size-5 text-violet-700" /> AI notes <span className="font-normal text-muted">(can be wrong)</span></h2>
       <p>
         <span className={ai.mood === "angry" ? "font-semibold text-red-700" : "font-medium"}>{MOODS[ai.mood]}</span>, writes {ai.language}. {ai.reason}
       </p>
       {ai.english && (
         <div>
-          <h3 className="text-sm text-slate-600">In English</h3>
+          <h3 className="text-sm text-muted">In English</h3>
           <p className="whitespace-pre-wrap break-words">{ai.english}</p>
         </div>
       )}
@@ -45,7 +46,7 @@ export function AIPanel({ ticket, ai, messages }: { ticket: Ticket; ai: TicketAI
       )}
       {ai.summary && (
         <div>
-          <h3 className="text-sm text-slate-600">Summary of the first {ai.summary_messages} messages</h3>
+          <h3 className="text-sm text-muted">Summary of the first {ai.summary_messages} messages</h3>
           <p className="whitespace-pre-wrap break-words">{ai.summary}</p>
         </div>
       )}

@@ -8,12 +8,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-8 px-6 py-16">
-      <p className="text-lg font-semibold text-teal-800">DeskPilot</p>
+      <p className="text-lg font-semibold text-brand">DeskPilot</p>
       <div className="space-y-4">
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
           Every customer problem, tracked until it is solved.
         </h1>
-        <p className="max-w-prose text-lg text-slate-600">
+        <p className="max-w-prose text-lg text-muted">
           Each company gets its own support desk, where customers report
           problems and follow the progress of every ticket.
         </p>
@@ -28,7 +28,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           Looking for a company&apos;s support desk?
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex min-w-0 flex-1 items-center rounded-lg border border-slate-400 bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-teal-700">
+          <div className="flex min-w-0 flex-1 items-center rounded-lg border border-field bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
             <input
               id="company"
               name="company"
@@ -41,9 +41,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               aria-describedby={hasError ? "company-error" : undefined}
               className="min-w-0 flex-1 px-4 py-3 outline-none"
             />
-            <span className="pr-4 text-slate-600">.{getRootDomain()}</span>
+            <span className="pr-4 text-muted">.{getRootDomain()}</span>
           </div>
-          <button className="rounded-lg border border-slate-400 bg-white px-6 py-3 font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+          <button className="rounded-lg border border-field bg-white px-6 py-3 font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             Open desk
           </button>
         </div>

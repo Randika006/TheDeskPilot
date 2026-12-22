@@ -5,7 +5,21 @@
     "Nirmala UI", system-ui, sans-serif;
 }
 
+/* Our colours. Each one works in class names: --color-brand gives bg-brand,
+   text-brand and border-brand. Change a colour here and it changes everywhere. */
+@theme {
+  --color-page: #f6f8f8;
+  --color-ink: #0f172a;
+  --color-muted: #475569; /* less important text */
+  --color-line: #dbe2e6; /* thin lines between things */
+  --color-field: #64748b; /* edges of boxes you can type in or press */
+  --color-brand: #115e59;
+  --color-brand-dark: #134e4a;
+  --color-brand-line: #99d5cc;
+  --color-brand-soft: #ecfaf7;
+}
+
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-page);
+  color: var(--color-ink);
 }

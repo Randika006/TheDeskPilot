@@ -3,7 +3,7 @@ import { logIn, signUp } from "@/app/auth/actions";
 import { ActionForm } from "./action-form";
 import { Field, FormPage, linkStyle } from "./ui";
 
-export function SignUpPage({ brand, title, intro }: { brand: string; title: string; intro: string }) {
+export function SignUpPage({ brand, title, intro }: { brand?: string; title: string; intro: string }) {
   return (
     <FormPage brand={brand} title={title} intro={intro}>
       <ActionForm action={signUp} button="Create account">
@@ -16,7 +16,7 @@ export function SignUpPage({ brand, title, intro }: { brand: string; title: stri
   );
 }
 
-export function LogInPage({ brand, notice }: { brand: string; notice?: string }) {
+export function LogInPage({ brand, notice }: { brand?: string; notice?: string }) {
   return (
     <FormPage brand={brand} title="Log in" intro={notice}>
       <ActionForm action={logIn} button="Log in">
