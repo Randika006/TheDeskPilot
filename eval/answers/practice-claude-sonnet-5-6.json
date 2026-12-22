@@ -1,17 +1,17 @@
 {
  "model": "claude-sonnet-5-6",
  "part": "practice",
- "date": "2026-12-22T08:18:11.289Z",
+ "date": "2026-12-22T08:59:34.591Z",
  "answers": [
   {
    "id": 1,
    "category": "Order or delivery",
    "urgency": "medium",
-   "mood": "calm",
+   "mood": "unhappy",
    "language": "English",
-   "milliseconds": 2111,
-   "inputTokens": 1030,
-   "outputTokens": 90
+   "milliseconds": 3133,
+   "inputTokens": 1085,
+   "outputTokens": 92
   },
   {
    "id": 4,
@@ -19,9 +19,9 @@
    "urgency": "low",
    "mood": "calm",
    "language": "Sinhala in English letters",
-   "milliseconds": 3192,
-   "inputTokens": 1016,
-   "outputTokens": 84
+   "milliseconds": 2733,
+   "inputTokens": 1071,
+   "outputTokens": 105
   },
   {
    "id": 5,
@@ -29,9 +29,9 @@
    "urgency": "high",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 3816,
-   "inputTokens": 1069,
-   "outputTokens": 318
+   "milliseconds": 3613,
+   "inputTokens": 1124,
+   "outputTokens": 189
   },
   {
    "id": 7,
@@ -39,9 +39,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 2243,
-   "inputTokens": 1063,
-   "outputTokens": 105
+   "milliseconds": 2875,
+   "inputTokens": 1118,
+   "outputTokens": 131
   },
   {
    "id": 11,
@@ -49,19 +49,19 @@
    "urgency": "high",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 3725,
-   "inputTokens": 1041,
-   "outputTokens": 91
+   "milliseconds": 2676,
+   "inputTokens": 1096,
+   "outputTokens": 87
   },
   {
    "id": 12,
    "category": "Bill or payment",
-   "urgency": "low",
+   "urgency": "medium",
    "mood": "angry",
    "language": "Tamil",
-   "milliseconds": 1674,
-   "inputTokens": 1084,
-   "outputTokens": 113
+   "milliseconds": 1892,
+   "inputTokens": 1139,
+   "outputTokens": 125
   },
   {
    "id": 14,
@@ -69,9 +69,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1513,
-   "inputTokens": 1036,
-   "outputTokens": 93
+   "milliseconds": 1777,
+   "inputTokens": 1091,
+   "outputTokens": 127
   },
   {
    "id": 19,
@@ -79,9 +79,9 @@
    "urgency": "low",
    "mood": "calm",
    "language": "Sinhala",
-   "milliseconds": 1713,
-   "inputTokens": 1050,
-   "outputTokens": 91
+   "milliseconds": 1646,
+   "inputTokens": 1105,
+   "outputTokens": 122
   },
   {
    "id": 23,
@@ -89,9 +89,9 @@
    "urgency": "low",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 1749,
-   "inputTokens": 1024,
-   "outputTokens": 75
+   "milliseconds": 1386,
+   "inputTokens": 1079,
+   "outputTokens": 71
   },
   {
    "id": 27,
@@ -99,8 +99,8 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Sinhala in English letters",
-   "milliseconds": 1450,
-   "inputTokens": 1025,
+   "milliseconds": 1684,
+   "inputTokens": 1080,
    "outputTokens": 108
   },
   {
@@ -109,19 +109,19 @@
    "urgency": "low",
    "mood": "calm",
    "language": "Tamil",
-   "milliseconds": 2530,
-   "inputTokens": 1048,
-   "outputTokens": 97
+   "milliseconds": 1303,
+   "inputTokens": 1103,
+   "outputTokens": 95
   },
   {
    "id": 36,
    "category": "Bill or payment",
-   "urgency": "medium",
+   "urgency": "high",
    "mood": "calm",
    "language": "Sinhala",
-   "milliseconds": 1929,
-   "inputTokens": 1067,
-   "outputTokens": 163
+   "milliseconds": 1550,
+   "inputTokens": 1122,
+   "outputTokens": 102
   },
   {
    "id": 37,
@@ -129,9 +129,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 2566,
-   "inputTokens": 1070,
-   "outputTokens": 113
+   "milliseconds": 2689,
+   "inputTokens": 1125,
+   "outputTokens": 122
   },
   {
    "id": 38,
@@ -139,19 +139,19 @@
    "urgency": "low",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 2323,
-   "inputTokens": 1017,
-   "outputTokens": 70
+   "milliseconds": 1481,
+   "inputTokens": 1072,
+   "outputTokens": 69
   },
   {
    "id": 41,
    "category": "Order or delivery",
-   "urgency": "high",
+   "urgency": "medium",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 2576,
-   "inputTokens": 1051,
-   "outputTokens": 111
+   "milliseconds": 2435,
+   "inputTokens": 1106,
+   "outputTokens": 169
   },
   {
    "id": 43,
@@ -159,19 +159,19 @@
    "urgency": "high",
    "mood": "calm",
    "language": "Sinhala in English letters",
-   "milliseconds": 2618,
-   "inputTokens": 1019,
-   "outputTokens": 186
+   "milliseconds": 2184,
+   "inputTokens": 1074,
+   "outputTokens": 96
   },
   {
    "id": 50,
    "category": "Service not working",
-   "urgency": "medium",
-   "mood": "calm",
+   "urgency": "high",
+   "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 2178,
-   "inputTokens": 1020,
-   "outputTokens": 155
+   "milliseconds": 3463,
+   "inputTokens": 1075,
+   "outputTokens": 261
   },
   {
    "id": 51,
@@ -179,19 +179,19 @@
    "urgency": "high",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 2503,
-   "inputTokens": 1040,
-   "outputTokens": 178
+   "milliseconds": 3567,
+   "inputTokens": 1095,
+   "outputTokens": 208
   },
   {
    "id": 52,
    "category": "Order or delivery",
-   "urgency": "medium",
+   "urgency": "high",
    "mood": "unhappy",
    "language": "Tamil in English letters",
-   "milliseconds": 2487,
-   "inputTokens": 1018,
-   "outputTokens": 215
+   "milliseconds": 1674,
+   "inputTokens": 1073,
+   "outputTokens": 100
   },
   {
    "id": 59,
@@ -199,9 +199,9 @@
    "urgency": "low",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 1389,
-   "inputTokens": 1016,
-   "outputTokens": 69
+   "milliseconds": 1183,
+   "inputTokens": 1071,
+   "outputTokens": 66
   },
   {
    "id": 60,
@@ -209,9 +209,9 @@
    "urgency": "high",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 3962,
-   "inputTokens": 1067,
-   "outputTokens": 297
+   "milliseconds": 2118,
+   "inputTokens": 1122,
+   "outputTokens": 185
   },
   {
    "id": 63,
@@ -219,9 +219,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1513,
-   "inputTokens": 1043,
-   "outputTokens": 87
+   "milliseconds": 1464,
+   "inputTokens": 1098,
+   "outputTokens": 93
   },
   {
    "id": 67,
@@ -229,19 +229,19 @@
    "urgency": "medium",
    "mood": "calm",
    "language": "Sinhala",
-   "milliseconds": 1661,
-   "inputTokens": 1081,
-   "outputTokens": 124
+   "milliseconds": 1620,
+   "inputTokens": 1136,
+   "outputTokens": 121
   },
   {
    "id": 69,
    "category": "Service not working",
-   "urgency": "high",
+   "urgency": "urgent",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1817,
-   "inputTokens": 1040,
-   "outputTokens": 129
+   "milliseconds": 1426,
+   "inputTokens": 1095,
+   "outputTokens": 93
   },
   {
    "id": 72,
@@ -249,9 +249,9 @@
    "urgency": "urgent",
    "mood": "angry",
    "language": "Tamil",
-   "milliseconds": 2499,
-   "inputTokens": 1086,
-   "outputTokens": 255
+   "milliseconds": 2862,
+   "inputTokens": 1141,
+   "outputTokens": 126
   },
   {
    "id": 76,
@@ -259,19 +259,19 @@
    "urgency": "medium",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 2470,
-   "inputTokens": 1041,
+   "milliseconds": 2835,
+   "inputTokens": 1096,
    "outputTokens": 84
   },
   {
    "id": 77,
    "category": "Order or delivery",
-   "urgency": "medium",
+   "urgency": "high",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 1924,
-   "inputTokens": 1070,
-   "outputTokens": 115
+   "milliseconds": 1727,
+   "inputTokens": 1125,
+   "outputTokens": 123
   },
   {
    "id": 80,
@@ -279,9 +279,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 1745,
-   "inputTokens": 1065,
-   "outputTokens": 124
+   "milliseconds": 3044,
+   "inputTokens": 1120,
+   "outputTokens": 172
   },
   {
    "id": 86,
@@ -289,19 +289,19 @@
    "urgency": "medium",
    "mood": "calm",
    "language": "Tamil in English letters",
-   "milliseconds": 1887,
-   "inputTokens": 1025,
-   "outputTokens": 152
+   "milliseconds": 2441,
+   "inputTokens": 1080,
+   "outputTokens": 169
   },
   {
    "id": 87,
    "category": "Bill or payment",
-   "urgency": "medium",
+   "urgency": "high",
    "mood": "calm",
    "language": "Sinhala in English letters",
-   "milliseconds": 1962,
-   "inputTokens": 1029,
-   "outputTokens": 115
+   "milliseconds": 1596,
+   "inputTokens": 1084,
+   "outputTokens": 98
   },
   {
    "id": 91,
@@ -309,9 +309,9 @@
    "urgency": "medium",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1787,
-   "inputTokens": 1035,
-   "outputTokens": 81
+   "milliseconds": 1503,
+   "inputTokens": 1090,
+   "outputTokens": 87
   },
   {
    "id": 93,
@@ -319,8 +319,8 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1375,
-   "inputTokens": 1035,
+   "milliseconds": 1349,
+   "inputTokens": 1090,
    "outputTokens": 79
   },
   {
@@ -329,9 +329,9 @@
    "urgency": "medium",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 1551,
-   "inputTokens": 1044,
-   "outputTokens": 101
+   "milliseconds": 1555,
+   "inputTokens": 1099,
+   "outputTokens": 104
   },
   {
    "id": 97,
@@ -339,9 +339,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "English",
-   "milliseconds": 1582,
-   "inputTokens": 1031,
-   "outputTokens": 84
+   "milliseconds": 1727,
+   "inputTokens": 1086,
+   "outputTokens": 110
   },
   {
    "id": 98,
@@ -349,9 +349,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 1590,
-   "inputTokens": 1070,
-   "outputTokens": 121
+   "milliseconds": 1668,
+   "inputTokens": 1125,
+   "outputTokens": 118
   },
   {
    "id": 102,
@@ -359,19 +359,19 @@
    "urgency": "high",
    "mood": "angry",
    "language": "Sinhala",
-   "milliseconds": 2486,
-   "inputTokens": 1097,
-   "outputTokens": 223
+   "milliseconds": 1880,
+   "inputTokens": 1152,
+   "outputTokens": 121
   },
   {
    "id": 105,
    "category": "Bill or payment",
-   "urgency": "medium",
+   "urgency": "high",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 1863,
-   "inputTokens": 1071,
-   "outputTokens": 130
+   "milliseconds": 2346,
+   "inputTokens": 1126,
+   "outputTokens": 182
   },
   {
    "id": 109,
@@ -379,9 +379,9 @@
    "urgency": "medium",
    "mood": "unhappy",
    "language": "Sinhala",
-   "milliseconds": 1890,
-   "inputTokens": 1076,
-   "outputTokens": 177
+   "milliseconds": 2375,
+   "inputTokens": 1131,
+   "outputTokens": 178
   },
   {
    "id": 111,
@@ -389,9 +389,9 @@
    "urgency": "urgent",
    "mood": "unhappy",
    "language": "Tamil",
-   "milliseconds": 2009,
-   "inputTokens": 1068,
-   "outputTokens": 111
+   "milliseconds": 2030,
+   "inputTokens": 1123,
+   "outputTokens": 180
   },
   {
    "id": 114,
@@ -399,9 +399,9 @@
    "urgency": "low",
    "mood": "calm",
    "language": "English",
-   "milliseconds": 1280,
-   "inputTokens": 1024,
-   "outputTokens": 75
+   "milliseconds": 1440,
+   "inputTokens": 1079,
+   "outputTokens": 73
   }
  ],
  "failed": []

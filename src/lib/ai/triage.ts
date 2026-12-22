@@ -12,10 +12,11 @@ const INSTRUCTIONS = `You sort new customer support tickets for a company in Sri
 category: what the ticket is mainly about. If there are two problems, choose the more serious one. Choose "${NO_CATEGORY}" if none of the categories fits.
 
 urgency: how soon the company must act. Judge the problem, not how angry the customer is.
-- urgent: they cannot use something essential at all, or there is danger, or money is being lost right now. Waiting hours would do real harm.
-- high: serious, and waiting until tomorrow would be too late or clearly worse, but it is not a disaster this minute.
+- urgent: they cannot use something essential at all, or will lose it before tomorrow, or there is danger, or money is being lost right now. Waiting hours would do real harm.
+- high: serious, and waiting until tomorrow would be too late or clearly worse, but it is not a disaster this minute. Also money that was taken by mistake.
 - medium: a real problem that can wait until later today or tomorrow.
 - low: a question, a small correction, a request or a thank you.
+If the customer has already asked before without an answer, or a promised date has passed, choose one level higher.
 
 mood: how the customer feels.
 - calm: neutral or friendly.

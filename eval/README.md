@@ -59,6 +59,14 @@ So person 1 was still getting used to the scale. The first 40 tickets count as a
 
 This decision came after we had seen the models' scores for the practice tickets, so those scores are only for improving the AI. The first score is kept in `results-practice-before.md`.
 
+## How we choose the model
+
+Written down **before** the final test was run:
+
+1. The model that catches the most urgent tickets is the one to beat.
+2. A cheaper model wins if it misses at most one more urgent ticket, and its category score is at most 5 points lower.
+3. If no model beats the keyword rule clearly, we say so.
+
 ## Trial with AI labels: not evidence
 
 On 22 December 2026 two Claude Sonnet 5.6 agents labelled the 40 practice tickets, only to try the scripts. Their labels are not in this folder and are not used for our result. The numbers are in [docs/AI.md](../docs/AI.md), marked as a trial.
