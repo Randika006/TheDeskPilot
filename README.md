@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 5 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. Measuring the AI is next. See [PLAN.md](PLAN.md).
+**Status:** Day 6 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. The scripts that measure the AI are ready and wait for people's labels. See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 
@@ -86,8 +86,10 @@ Claude models, through Runware, sort new tickets, summarise long conversations a
 | `npm run lint` | Looks for common mistakes |
 | `npm run typecheck` | Checks the TypeScript types |
 | `npm run build` | Builds the version that goes live |
+| `npm run eval:...` | Measures the AI. See [eval/README.md](eval/README.md) |
+| `npm run demo:...` | Prepares the demo. See [docs/GO-LIVE.md](docs/GO-LIVE.md) |
 
-GitHub runs the last four on every push to `main` and on every pull request.
+GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and on every pull request.
 
 ## Main folders
 
@@ -100,5 +102,6 @@ GitHub runs the last four on every push to `main` and on every pull request.
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |
+| `supabase/demo`, `scripts` | Demo companies, accounts and tickets |
 | `docs` | Design decisions, AI and going-live steps |
-| `eval` | Test tickets for measuring the AI |
+| `eval` | Test tickets and scripts for measuring the AI |

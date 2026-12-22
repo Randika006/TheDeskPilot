@@ -28,6 +28,24 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
 
 In Vercel, under Settings > Environment Variables, add `RUNWARE_API_KEY` for Production and mark it as sensitive. `SUPABASE_SECRET_KEY` is already there from the Supabase connection. Redeploy after adding a key. Without these keys the site works, with the AI switched off.
 
+## Demo data
+
+Two made-up companies, Kandy Connect and Ceylon Crafts, with a month of tickets. Load it **on the day before the presentation**, because the new tickets become overdue after some hours.
+
+1. Copy `.env.example` to `.env.demo`. Fill in the Supabase and Runware values of the project you want to use, and add a line `DEMO_PASSWORD=` with a password of at least 12 characters. This file is never uploaded.
+2. `npm run demo:accounts` creates 9 confirmed accounts.
+3. Open `supabase/demo/demo-data.sql`, paste it in Supabase's SQL editor and run it. It works once: tickets and the audit log can't be deleted.
+4. `npm run demo:sort` lets the real AI sort the tickets.
+
+| Role | Kandy Connect | Ceylon Crafts |
+|---|---|---|
+| Admin | admin@demo.thedeskpilot.net | crafts-admin@demo.thedeskpilot.net |
+| Team leader | leader@demo.thedeskpilot.net | |
+| Agent | agent1@ and agent2@demo.thedeskpilot.net | crafts-agent@demo.thedeskpilot.net |
+| Customer | customer1@, customer2@ and customer3@demo.thedeskpilot.net | customer1@demo.thedeskpilot.net |
+
+Give the password only to the markers. Never write it in this repository. Change it after the marking.
+
 ## Database changes
 
 Every change is a file in `supabase/migrations`. Load it into `deskpilot-dev` first, test it, then load the same file into the live project **before** pushing code that needs it.

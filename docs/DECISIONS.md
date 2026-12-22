@@ -127,3 +127,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** fast for the customer, and nothing is lost if the AI is down.
 - **Against:** for a few seconds the ticket may have the wrong category or agent. If the AI fails, it is retried only when staff open the ticket.
 - **My words:** _to write_
+
+## 17. The AI is measured against people and against a simple rule
+
+- **Chosen:** people label 120 test tickets. Three models and a keyword search are compared with those labels. The 80 final tickets are used once.
+- **Other options:** let another AI judge the answers, or only show good examples.
+- **For:** the score means something, and it shows if a cheaper model or no AI would be enough.
+- **Against:** labelling takes hours, the tickets are made up, and 80 tickets give only a rough score.
+- **My words:** _to write_

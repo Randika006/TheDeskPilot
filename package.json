@@ -8,7 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "eval:labels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON eval/read-labels.ts",
+    "eval:run": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local eval/run.ts",
+    "eval:score": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON eval/score.ts",
+    "demo:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.demo scripts/demo.ts accounts",
+    "demo:sort": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.demo scripts/demo.ts sort",
+    "eval:drafts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local eval/drafts.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
@@ -27,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "read-excel-file": "^9.3.31",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

@@ -1,0 +1,49 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import type { Label, Labels } from "./scoring.ts";
+
+// Reading and writing the files of the AI test.
+
+export type Part = "practice" | "final";
+export type Ticket = { id: number; part: Part; language: string; text: string };
+export type Answer = Label & { id: number; language: string; milliseconds: number; inputTokens: number; outputTokens: number };
+export type Run = { model: string; part: Part; date: string; answers: Answer[]; failed: { id: number; error: string }[] };
+
+export const CATEGORIES = ["Service not working", "Order or delivery", "Bill or payment", "Question"];
+
+// Dollars for a million tokens in and out: Anthropic's list prices, December
+// 2026. Runware lists the same input prices; its output prices are not checked.
+export const PRICES: Record<string, [number, number]> = {
+  "claude-opus-5-6": [4, 20],
+  "claude-sonnet-5-6": [2, 10],
+  "claude-haiku-5-5": [0.1, 0.5],
+};
+
+const file = (name: string) => path.join(import.meta.dirname, name);
+const readJson = (name: string) => JSON.parse(readFileSync(file(name), "utf8"));
+export const writeText = (name: string, text: string) => writeFileSync(file(name), text);
+
+export const readTickets = (part: Part): Ticket[] =>
+  (readJson("tickets.json") as Ticket[]).filter((ticket) => ticket.part === part);
+
+export const answersFile = (part: Part, model: string) => `answers/${part}-${model}.json`;
+export const hasFile = (name: string) => existsSync(file(name));
+export const readRun = (part: Part, model: string): Run => readJson(answersFile(part, model));
+
+export type LabelFile = { person1: Record<string, Label>; person2: Record<string, Label> };
+export function readLabels(): { person1: Labels; person2: Labels } {
+  if (!hasFile("labels.json")) return { person1: new Map(), person2: new Map() };
+  const saved = readJson("labels.json") as LabelFile;
+  const toMap = (labels: Record<string, Label>): Labels =>
+    new Map(Object.entries(labels).map(([id, label]) => [Number(id), label]));
+  return { person1: toMap(saved.person1), person2: toMap(saved.person2) };
+}
+
+export function readPart(): Part {
+  const part = process.argv[2];
+  if (part !== "practice" && part !== "final") {
+    console.error('Say which tickets to use: "practice" or "final".');
+    process.exit(1);
+  }
+  return part;
+}

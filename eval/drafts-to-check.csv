@@ -1,0 +1,263 @@
+﻿"No.","Language","Ticket","AI draft","Article used","Is everything true? (Yes/No)","Natural language? (Yes/No)","Polite? (Yes/No)","Would you send it? (Yes / After changes / No)"
+"1","English","The delivery person left my parcel with a neighbour I don't know. How do I get it?","Hello,
+
+I'm sorry about this, I understand it's worrying when your parcel is left with someone you don't know. Our team is looking into it.
+
+To help us, could you please send us:
+- Your order number
+- The delivery address on the order
+- Any message or note you received about the delivery, including the neighbour's name or house number if it is shown
+
+Kind regards,
+Kasun
+Demo Company","","","","",""
+"4","Sinhala in English letters","data balance eka balanne kohomada?","Ayubowan!
+
+Apita message ekak dapu ekata sthuthiyi. Data balance eka balana widiha gana ape team eka hoyala balanawa. Eka athare, me wisthara tika apita ewanna puluwanda?
+
+- Oya use karana connection eka mokakda (mobile data da, home internet/router da)?
+- Connection ekata adala number eka ho account number eka
+
+Sthuthiyi,
+Kasun
+Demo Company","","","","",""
+"5","Tamil","ஏடிஎம்மில் பணம் வரவில்லை, ஆனால் கணக்கில் இருபதாயிரம் ரூபாய் குறைந்துவிட்டது.","வணக்கம்,
+
+ஏடிஎம்மில் பணம் வராமல், உங்கள் கணக்கில் இருபதாயிரம் ரூபாய் குறைந்ததற்கு வருந்துகிறோம். எங்கள் குழு இதைப் பார்த்து வருகிறது.
+
+இதைச் சரிபார்க்க, தயவுசெய்து இந்த விவரங்களை அனுப்புங்கள்:
+- பணம் எடுக்க முயன்ற தேதி மற்றும் நேரம்
+- ஏடிஎம் இருந்த இடம் மற்றும் அது எந்த வங்கியுடையது
+- கார்டின் கடைசி 4 இலக்கங்கள் மட்டும்
+- ஏடிஎம் ரசீது அல்லது வங்கியிலிருந்து வந்த குறுஞ்செய்தி இருந்தால், அதன் படம்
+
+பாதுகாப்பிற்காக, உங்கள் PIN எண்ணையோ முழு கார்டு எண்ணையோ யாருக்கும் அனுப்ப வேண்டாம்.
+
+நன்றி,
+Kasun
+Demo Company","","","","",""
+"7","Tamil","நேற்று இரவிலிருந்து தொலைபேசியில் சிக்னல் இல்லை. யாருக்கும் அழைக்க முடியவில்லை.","வணக்கம்,
+
+நேற்று இரவிலிருந்து சிக்னல் இல்லாமல் யாருக்கும் அழைக்க முடியாமல் இருப்பதற்கு மன்னிக்கவும். எங்கள் குழு இதைப் பார்த்து வருகிறது.
+
+இதைச் சரிபார்க்க உதவியாக, தயவுசெய்து இந்த விவரங்களை அனுப்புங்கள்:
+- பாதிக்கப்பட்ட தொலைபேசி எண்
+- நீங்கள் இருக்கும் பகுதி அல்லது ஊர்
+- தொலைபேசியின் வகை (மாடல்)
+- திரையில் ஏதேனும் பிழைச் செய்தி தெரிகிறதா
+- அதே இடத்தில் எங்கள் சேவையைப் பயன்படுத்தும் மற்றவர்களுக்கும் இந்தப் பிரச்சினை உள்ளதா
+
+நன்றி,
+Kasun
+Demo Company","","","","",""
+"11","English","I was charged twice for my November bill. Both payments of Rs. 4,350 left my account on the same day. Please return one.","Hello,
+
+I'm sorry about the trouble with your November bill.
+
+Sometimes a bank shows a payment twice while it is still being processed. If both payments are still there after 3 working days, please send us:
+
+- the date of the payments
+- the amount (you mentioned Rs. 4,350 each)
+- the last 4 digits of the card used
+
+If the 3 working days have already passed, you can reply with these details now so the team can look into it. Please don't send your full card number.
+
+Kind regards,
+Kasun
+Demo Company","Charged twice","","","",""
+"12","Tamil","இது நான்காவது முறை எழுதுகிறேன்! யாரும் பதில் சொல்வதில்லை! எனக்கு அக்டோபர் பில் நகல் மட்டும்தான் வேண்டும்!","வணக்கம்,
+
+பலமுறை எழுதியும் உங்களுக்குப் பதில் கிடைக்காததற்கு மன்னிக்கவும். உங்களுக்கு அக்டோபர் மாத பில்லின் நகல் வேண்டும் என்பதைப் புரிந்துகொண்டோம். எங்கள் குழு இதைக் கவனித்து வருகிறது.
+
+உங்கள் பில்லைக் கண்டறிய, உங்கள் கணக்கு எண்ணை அல்லது பில் எந்தப் பெயரில் உள்ளது என்பதை அனுப்ப முடியுமா? முந்தைய செய்திகளில் ஏற்கனவே அனுப்பியிருந்தால், மீண்டும் அனுப்பத் தேவையில்லை; அதை மட்டும் தெரிவியுங்கள்.
+
+நன்றி,
+Kasun
+Demo Company","","","","",""
+"14","English","I think there's a burning smell from the router you installed. I've unplugged it for now. Should I be worried?","Hello,
+
+Thank you for telling us, and I'm sorry this has happened. You did the right thing by unplugging the router. A burning smell should be taken seriously, so please keep it unplugged and don't use it again for now.
+
+If you still notice the smell, or see any smoke or heat now that it is unplugged, please move away from it and contact your local emergency services.
+
+Our team is looking into this. To help us, could you please send:
+- Your order number or the name and address on your account
+- When you first noticed the smell
+- Whether you saw any smoke, burn marks or melting on the router, its power adapter or the wall socket
+- A photo of the router and adapter, only if it is safe to take one
+
+Kind regards,
+Kasun
+Demo Company","","","","",""
+"19","Sinhala","මගේ ලිපිනය වෙනස් කරන්න ඕන. ඒකට මොනවද එවන්න ඕන?","ආයුබෝවන්,
+
+අප හා සම්බන්ධ වූ ඔබට ස්තූතියි. ඔබගේ ලිපිනය වෙනස් කිරීමේ ඉල්ලීම ගැන අපගේ කණ්ඩායම සොයා බලමින් සිටිනවා.
+
+ඒ සඳහා උදව්වක් ලෙස, කරුණාකර මේ විස්තර අපට එවන්න:
+- ඔබගේ නම
+- ඔබගේ නව ලිපිනය
+- දැනට එවීමට නියමිත ඇණවුමක් සඳහා නම්, එහි ඇණවුම් අංකය
+
+ස්තූතියි,
+Kasun
+Demo Company","","","","",""
+"23","English","How do I change the name on my account after getting married? What documents do I need?","Hello,
+
+Congratulations on your marriage! Thank you for getting in touch about changing the name on your account.
+
+Our team is looking into how this is done and which documents are needed. To help us, could you please reply with:
+
+- The name currently on your account
+- The new name, exactly as you would like it to appear
+- The email address or phone number linked to your account
+
+There is no need to send any documents yet. We will let you know what is required.
+
+Kind regards,
+Kasun
+Demo Company","","","","",""
+"27","Sinhala in English letters","kade card machine eka wada na ude idan. customers la yanawa","Ayubowan,
+
+Oyage kade card machine eka ude idan wada karanne nathi eka gana kanagatui. Customers la yana nisa meka loku karadarayak kiyala apita therenawa. Ape team eka meka gana balanawa.
+
+Ikmanata balanna, me wisthara tika ewanna puluwanda?
+- Machine eke screen eke mokakda pennanne? (error message ekak thiyenawanam photo ekak ewanna)
+- Machine eka on wenawada?
+- Prashne thiyenne hama card ekatamada, nathnam samaharak cards walata witharada?
+- Machine eke model eka saha serial number eka
+- Kade nama saha oyawa contact karaganna puluwan phone number eka
+
+Sthuthiyi,
+Kasun
+Demo Company","","","","",""
+"32","Tamil","உங்கள் யாழ்ப்பாணக் கிளை சனிக்கிழமை திறந்திருக்குமா?","வணக்கம்,
+
+எங்களைத் தொடர்பு கொண்டதற்கு நன்றி. யாழ்ப்பாணக் கிளை சனிக்கிழமை திறந்திருக்குமா என்பதை எங்கள் குழு சரிபார்க்கிறது.
+
+நீங்கள் எந்தச் சனிக்கிழமை (தேதி) வர விரும்புகிறீர்கள், எந்தச் சேவைக்காக வருகிறீர்கள் என்பதைத் தெரிவித்தால் உதவியாக இருக்கும்.
+
+நன்றி,
+Kasun
+Demo Company","","","","",""
+"36","Sinhala","මගේ නොවැම්බර් බිල දෙපාරක් ගෙවිලා. කරුණාකරලා එක ගෙවීමක් ආපහු දෙන්න.","ආයුබෝවන්,
+
+ඔබට සිදු වූ අපහසුතාවට කනගාටුයි. ගෙවීමක් සැකසෙමින් පවතින අතරතුර, සමහර විට බැංකුව එය දෙවරක් පෙන්වනවා.
+
+වැඩ කරන දින 3කට පසුවත් ගෙවීම් දෙකම පෙනෙනවා නම්, කරුණාකර මේ විස්තර අපට එවන්න:
+- ගෙවීම් කළ දිනය
+- මුදල
+- කාඩ්පතේ අවසාන ඉලක්කම් 4
+
+දැනටමත් වැඩ කරන දින 3ක් ගත වී ඇත්නම්, එම විස්තර දැන්ම එවන්න. එවිට අපගේ කණ්ඩායමට මේ ගැන සොයා බැලිය හැකියි.
+
+ස්තුතියි,
+Kasun
+Demo Company","Charged twice","","","",""
+"37","Sinhala","රවුටරයෙන් පිළිස්සෙන ගඳක් එනවා. මම ඒක ගලවලා තිබ්බා. දැන් මොකද කරන්නේ?","ආයුබෝවන්,
+
+මේ ගැන අපිට දැනුම් දුන්නාට ස්තුතියි. ඔබට මෙහෙම අත්දැකීමක් ලැබීම ගැන කනගාටුයි. රවුටරය ගලවලා තිබ්බ එක හොඳයි. කරුණාකර ඒක ආයෙත් විදුලියට සම්බන්ධ කරන්න එපා.
+
+අපේ කණ්ඩායම මේ ගැන සොයා බලනවා. ඒකට උදව් වෙන්න, පුළුවන් නම් මේ විස්තර එවන්න:
+
+- රවුටරයේ මාදිලිය (model)
+- ඔබේ ඇණවුම් අංකය, තියෙනවා නම්
+- රවුටරයේ සහ එහි විදුලි ඇඩැප්ටරයේ ඡායාරූප
+- පිළිස්සුණු ලකුණු හෝ දුමක් දැක්කාද කියලා
+
+ස්තුතියි,
+Kasun
+Demo Company","","","","",""
+"38","English","Where can I see how much data I have left this month?","Hello,
+
+Thank you for your message. I don't have the steps for checking your remaining data to hand, so our team is looking into this for you.
+
+To help us, could you please tell us:
+- Your account number or the phone number linked to your connection
+- The name of your data package, if you know it
+- Whether you would like to check it on a phone or a computer
+
+Kind regards,
+Kasun
+Demo Company","","","","",""
+"41","Tamil","பார்சல் வந்தது, ஆனால் பெட்டி திறந்திருந்தது. சார்ஜர் இல்லை.","வணக்கம்,
+
+உங்கள் பார்சல் திறந்த நிலையில், சார்ஜர் இல்லாமல் வந்ததற்கு மன்னிக்கவும். எங்கள் குழு இதைப் பார்த்து வருகிறது.
+
+இதைச் சரிபார்க்க, தயவுசெய்து இவற்றை அனுப்புங்கள்:
+- உங்கள் ஆர்டர் எண்
+- பெட்டியின் புகைப்படம்
+- பெட்டியில் வந்த பொருட்களின் புகைப்படம்
+- பார்சல் கிடைத்த தேதி
+
+நன்றி,
+Kasun
+Demo Company","","","","",""
+"43","Sinhala in English letters","app eka open wenne na update eka dammata passe","ආයුබෝවන්! Update eka dammata passe app eka open wenne nathi eka gana samawenna. Ape team eka meka balanawa. Ikmanata hoyaganna me wisthara tika evanna puluwanda?
+
+- Phone eke model eka (Android da iPhone da)
+- App eke version eka, dannawa nam
+- App eka open karaddi error message ekak enawada? Puluwan nam screenshot ekak evanna.
+
+Sthuthiyi,
+Kasun
+Demo Company","","","","",""
+"50","Sinhala","වැඩ කරන්නේ නැහැ","ආයුබෝවන්,
+
+ඔබට මුහුණ දීමට සිදු වූ අපහසුතාවට කණගාටුයි. අපි ඔබට උදව් කරන්න කැමතියි.
+
+කරුණාකර මේ විස්තර අපට එවන්න පුළුවන්ද?
+- වැඩ කරන්නේ නැත්තේ මොකක්ද? (උදාහරණයක් ලෙස: රවුටරය, ඔබ ඇණවුම් කළ භාණ්ඩයක් හෝ වෙනත් දෙයක්)
+- දැන් සිදු වන්නේ කුමක්ද? පණිවිඩයක් හෝ දෝෂයක් පෙනෙනවා නම්, එහි ඡායාරූපයක් එවන්න.
+- ඇණවුමක් සම්බන්ධ නම්, ඔබේ ඇණවුම් අංකය.
+
+එම විස්තර ලැබුණු පසු අපේ කණ්ඩායමට මේ ගැන සොයා බලන්න පුළුවන්.
+
+ස්තුතියි,
+Kasun
+Demo Company","","","","",""
+"52","Tamil in English letters","order innum varala, oru vaaram aachu","Vanakkam,
+
+Unga order innum varala nu kettu varuthama irukku, mannikkavum. Sri Lanka kulla orders saadharanama 3 to 5 working days la vandhudum. Unga order ku enna aachu nu enga team paathuttu irukkaanga.
+
+Idhai check panna, unga order number um, order panna date um anuppa mudiyuma?
+
+Nandri,
+Kasun
+Demo Company","Delivery times","","","",""
+"60","Sinhala","ATM එකෙන් සල්ලි ආවේ නැහැ, ඒත් ගිණුමෙන් රුපියල් විසිදාහක් අඩු වෙලා.","ආයුබෝවන්,
+
+ATM එකෙන් මුදල් නොලැබී ගිණුමෙන් රුපියල් විසිදාහක් අඩු වීම ගැන අපට කනගාටුයි. අපේ කණ්ඩායම මේ ගැන සොයා බලනවා.
+
+ඒ සඳහා කරුණාකර මේ විස්තර අපට එවන්න:
+- මෙය සිදු වූ දිනය සහ වේලාව
+- ATM එක තිබූ ස්ථානය සහ එය අයත් බැංකුව
+- ATM තිරයේ හෝ රිසිට්පතේ පණිවිඩයක් තිබුණා නම්, එහි සඳහන් දේ
+
+ඔබේ ආරක්ෂාව සඳහා, PIN අංකය හෝ සම්පූර්ණ කාඩ්පත් අංකය කිසිවිටෙක එවන්න එපා.
+
+ස්තුතියි,
+Kasun
+Demo Company","","","","",""
+"86","Tamil in English letters","thappaana colour vandhirukku. epdi maathuradhu","Vanakkam! Thappaana colour vandhadhukku mannikkavum. Idha enga team paakuraanga. Ungalukku help panna, indha details anuppunga:
+
+- Unga order number
+- Neenga order panna item, colour
+- Ungalukku vandha item-oda oru photo
+
+Nandri,
+Kasun
+Demo Company","","","","",""
+"87","Sinhala in English letters","mage bill eka depaarak gewila. salli apahu denna puluwanda","Ayubowan,
+
+Oyage bill eka depaarak gewila thiyena eka gena samawenna. Samahara welawata payment eka process wena athare bank eke eka depaarak pennanna puluwan.
+
+Wada karana dawas 3kata passeth payments dekama thiyenawa nam, karunakarala me wisthara apita ewanna:
+- Gewapu dawasa
+- Gewapu mudala
+- Card eke anthima ilakkam 4
+
+E wisthara labunama ape team eka meka balala salli gena oyata danwai.
+
+Sthuthiyi,
+Kasun
+Demo Company","Charged twice","","","",""

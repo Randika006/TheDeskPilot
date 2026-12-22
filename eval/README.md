@@ -21,6 +21,32 @@ They include angry messages about small things, polite messages about serious th
 
 The writer's own intention for each ticket is kept in a separate file. It is **not** the answer key. After labelling, we use it only to find tickets that people read differently from how they were meant.
 
+## Run it
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | *(people)* | Fill in `labels-person-1.xlsx` (all 120) and `labels-person-2.xlsx` (40) |
+| 2 | `npm run eval:labels` | Copies the answers to `labels.json`, without names. It lists tickets that are missing or misspelled |
+| 3 | `npm run eval:run practice` | Asks three models to sort the 40 practice tickets, with the same code as the live site |
+| 4 | `npm run eval:score practice` | Writes `results-practice.md` |
+| 5 | *(people)* | Improve the instructions in `src/lib/ai/triage.ts` if needed, then repeat steps 3 and 4 |
+| 6 | `npm run eval:run final`, then `npm run eval:score final` | The score we report. It works only once, and only after people have labelled the tickets |
+
+**Don't open `answers/` before you finish labelling.** It holds the AI's answers.
+
+`npm run eval:drafts` made `drafts-to-check.csv`: 21 draft replies in five kinds of writing. Fluent speakers fill in the last four columns, after the labelling. Save it as an Excel file, so that the letters stay correct.
+
+## What we measure
+
+- **Category, urgency and mood right:** the same answer as person 1.
+- **Urgent tickets caught:** the most important number. A missed emergency is the worst mistake.
+- **False alarms:** tickets marked urgent that are not urgent.
+- **Likely range:** with few tickets a score can be lucky. The real score is probably inside this range (95% Wilson interval).
+- **Keyword rule:** a simple search for words like "refund". If the AI isn't clearly better, we don't need it.
+- If the AI gives no answer, or says that no category fits, it counts as wrong.
+
+Test tickets have no title, but real ones do. So real tickets give the AI a little more to work with.
+
 ## Known weakness
 
 The tickets were written by the same family of AI that is being tested, so they may be easier for it than real messages. Human labels reduce this problem but don't remove it.

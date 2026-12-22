@@ -41,7 +41,17 @@ Nobody waits for it. The customer's report is saved first, with the category the
 
 **First check, not the final result.** A tester (another AI) invented 25 tickets in English, Sinhala, Tamil, French and mixed languages. It found every sorting sensible, and five attempts to control the AI all failed. An AI judging an AI is weak evidence, so we don't report it as accuracy.
 
-**The real measurement is not done yet.** The test set and method are in [eval/README.md](../eval/README.md). The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
+**The real measurement is not done yet.** The scripts are ready, but people must label the tickets first. The test set and method are in [eval/README.md](../eval/README.md).
+
+What we know already, from 40 practice tickets for each model on 22 December 2026:
+
+| Model | Answers that failed | Usual time | Slowest | Cost of 1,000 tickets |
+|---|---|---|---|---|
+| Claude Opus 5.6 | 0 of 40 | 1.8 s | 3.5 s | $6.19 |
+| Claude Sonnet 5.6 | 0 of 40 | 1.9 s | 4.0 s | $3.39 |
+| Claude Haiku 5.5 | 0 of 40 | 2.3 s | 69 s | $0.21 |
+
+This says nothing about which one is *right* more often. Costs use Anthropic's list prices. The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 

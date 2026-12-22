@@ -49,7 +49,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
 - Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
-- Only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions.
+- On the site, only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions. `scripts/demo.ts` also uses it, but only a person runs that, by hand.
 - Never send internal notes to `draftReply`. The customer will read the result.
 - Files in `src/lib/ai` import each other with `.ts` at the end, so a script can also run them without Next.js.
 - Runware doesn't accept Claude's `fallbacks` setting.
@@ -61,6 +61,8 @@ Newest first.
 
 ### 22 December 2026
 
+- **Day 6, measuring the AI:** scripts that ask three models and a simple keyword rule to sort the test tickets, and compare them with people's answers. Also a sheet for people to judge 21 draft replies. The method is in `eval/README.md`. **There are no scores yet, because no tickets are labelled.**
+- **Day 6, demo data:** two made-up companies, 9 accounts and a month of tickets, in `supabase/demo/demo-data.sql` and `scripts/demo.ts`. Not loaded into dev or live yet. Every page was checked at phone size.
 - **Fixes from testing our own system:** four AI testers attacked and used a local copy. Fixed: AI buttons that worked on another company's ticket, passwords in the web address if a form was sent too early, invitations that outlived the people involved, customers who couldn't accept an invitation, tickets stuck with former agents, unfair ratings in reports, lost drafts, and missing limits. New migration `..._found_by_testing.sql`, with a test for each database problem.
 - **Day 5, AI, ratings and reports:** the AI sorts new tickets, writes summaries and drafts replies from the company's articles. Customers rate solved tickets. Reports for team leaders and admins. Limits on tickets and AI requests. New migration `..._ai_ratings_reports.sql`, new `docs/AI.md`.
 - **AI test set:** 120 made-up tickets in `eval/`, with sheets for people to label. The method is in `eval/README.md`.
@@ -78,9 +80,10 @@ Newest first.
 - Password reset, and sending invitations by email
 - Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
 - Known and accepted: limits are for each account, and someone can make several accounts
-- People still have to label the test tickets in `eval/`
+- People still have to label the test tickets in `eval/` and judge the drafts in `eval/drafts-to-check.csv`
 - Emailing customers when an agent replies
-- Days 6 and 7 of `PLAN.md`: measuring the AI, demo data, final documents and video
+- Rest of Day 6: score the AI, choose the model, load the demo data
+- Day 7 of `PLAN.md`: final documents and video
 
 <!-- BEGIN:nextjs-agent-rules -->
 
