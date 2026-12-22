@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Label the tickets</title>
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px; color: #0f172a; background: #f8fafc; }
+  .top { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  progress { width: 100%; height: 8px; accent-color: #0f766e; }
+  #ticket { font-size: 22px; background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin: 16px 0 8px; }
+  fieldset { border: 0; padding: 0; margin: 18px 0; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  .choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+  button { font: inherit; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 8px; background: white; cursor: pointer; text-align: left; }
+  button[aria-pressed=true] { background: #0f766e; border-color: #0f766e; color: white; }
+  button small { display: block; font-size: 13px; opacity: .85; }
+  button:focus-visible { outline: 3px solid #5eead4; }
+  #status { color: #b91c1c; min-height: 1.5em; }
+  .help { color: #475569; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="top"><strong id="count"></strong><span><button id="back">Back</button> <button id="skip">Next</button></span></div>
+<progress id="progress"></progress>
+<div id="ticket"></div>
+<details class="help"><summary>English meaning (help only)</summary><p id="english"></p></details>
+<div id="questions"></div>
+<p id="status" role="status"></p>
+<p class="help">Choose your own answers. Don't ask an AI. Judge the problem, not how angry the person is. If there are two problems, choose the more serious one. You can also press the number keys. When every question has an answer, the page saves and shows the next ticket. To change an answer, press Back.</p>
+
+<script>
+const QUESTIONS = [
+  { field: "category", title: "What is it mainly about?", choices: [
+    ["Service not working", "Internet, phone, app, login or a machine"], ["Order or delivery", "Late, wrong, broken, cancel, exchange"],
+    ["Bill or payment", "Bills, charges, refunds, cards"], ["Question", "Information, a change, thanks, anything else"]] },
+  { field: "urgency", title: "How soon must the company act?", choices: [
+    ["urgent", "Waiting hours would do real harm"], ["high", "Tomorrow would be too late"],
+    ["medium", "Can wait until later today or tomorrow"], ["low", "A question, small request or thanks"]] },
+  { field: "mood", title: "How does the customer feel?", choices: [
+    ["calm", "Neutral or friendly"], ["unhappy", "Worried or annoyed, but polite"], ["angry", "Insults, shouting, bitter sarcasm"]] },
+  { field: "natural", title: "Could a real person write it like this?", choices: [[true, "Yes"], [false, "No, it sounds strange"]] },
+];
+const get = (id) => document.getElementById(id);
+let person, tickets, labels, index, answer;
+
+const questionsFor = (ticket) => QUESTIONS.filter(({ field }) => field !== "natural" || ticket.language !== "English");
+
+function show(newIndex) {
+  index = Math.max(0, Math.min(newIndex, tickets.length - 1));
+  const ticket = tickets[index];
+  answer = { ...labels[ticket.id] };
+  const done = tickets.filter(({ id }) => labels[id]).length;
+  get("count").textContent = done === tickets.length ? `Finished: all ${done} tickets. Thank you!`
+    : `Person ${person.slice(-1)}: ticket ${index + 1} of ${tickets.length} (${done} done)`;
+  get("progress").max = tickets.length;
+  get("progress").value = done;
+  get("ticket").textContent = ticket.text; // as text, never as HTML
+  document.querySelector("details").hidden = !ticket.english;
+  document.querySelector("details").open = false;
+  get("english").textContent = ticket.english ?? "";
+  draw();
+}
+
+function draw() {
+  let next = true; // the number keys answer the first open question
+  get("questions").replaceChildren(...questionsFor(tickets[index]).map(({ field, title, choices }) => {
+    const isNext = next && answer[field] === undefined;
+    if (isNext) next = false;
+    const group = document.createElement("fieldset");
+    group.innerHTML = `<legend>${title}</legend><div class="choices"></div>`;
+    group.lastChild.append(...choices.map(([value, help], number) => {
+      const button = document.createElement("button");
+      const name = typeof value === "boolean" ? help : value[0].toUpperCase() + value.slice(1);
+      button.innerHTML = `${isNext ? `${number + 1}. ` : ""}${name}${typeof value === "boolean" ? "" : `<small>${help}</small>`}`;
+      button.setAttribute("aria-pressed", String(answer[field] === value));
+      if (isNext) button.dataset.key = number + 1;
+      button.onclick = () => choose(field, value);
+      return button;
+    }));
+    return group;
+  }));
+}
+
+async function choose(field, value) {
+  answer[field] = value;
+  draw();
+  const { id } = tickets[index];
+  if (questionsFor(tickets[index]).some((question) => answer[question.field] === undefined)) return;
+
+  const label = { id, natural: true, ...answer };
+  const response = await fetch("/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(label) }).catch(() => null);
+  if (!response?.ok) return void (get("status").textContent = "Not saved. Is the program still running? Choose the answer again.");
+  get("status").textContent = "";
+  const isNew = !labels[id];
+  labels[id] = label;
+  if (isNew) show(index + 1);
+}
+
+get("back").onclick = () => show(index - 1);
+get("skip").onclick = () => show(index + 1);
+document.onkeydown = (event) => {
+  if (!event.repeat && !event.ctrlKey && !event.metaKey) document.querySelector(`[data-key="${event.key}"]`)?.click();
+};
+
+fetch("/data").then((response) => response.json()).then((data) => {
+  ({ person, tickets, labels } = data);
+  const firstOpen = tickets.findIndex(({ id }) => !labels[id]);
+  show(firstOpen === -1 ? 0 : firstOpen);
+});
+</script>
+</body>
+</html>

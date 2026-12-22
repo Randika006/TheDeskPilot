@@ -25,8 +25,8 @@ The writer's own intention for each ticket is kept in a separate file. It is **n
 
 | Step | Command | What it does |
 |---|---|---|
-| 1 | *(people)* | Fill in `labels-person-1.xlsx` (all 120) and `labels-person-2.xlsx` (40) |
-| 2 | `npm run eval:labels` | Copies the answers to `labels.json`, without names. It lists tickets that are missing or misspelled |
+| 1 | `npm run eval:label 1` | Opens a page at `localhost:4000` where person 1 labels all 120 tickets, practice tickets first. Every answer is saved in `labels.json`, without names. You can stop and continue later |
+| 2 | `npm run eval:label 2` | The same for person 2, with 40 tickets. Person 2 doesn't see person 1's answers |
 | 3 | `npm run eval:run practice` | Asks three models to sort the 40 practice tickets, with the same code as the live site |
 | 4 | `npm run eval:score practice` | Writes `results-practice.md` |
 | 5 | *(people)* | Improve the instructions in `src/lib/ai/triage.ts` if needed, then repeat steps 3 and 4 |
@@ -46,6 +46,10 @@ The writer's own intention for each ticket is kept in a separate file. It is **n
 - If the AI gives no answer, or says that no category fits, it counts as wrong.
 
 Test tickets have no title, but real ones do. So real tickets give the AI a little more to work with.
+
+## Trial with AI labels: not evidence
+
+On 22 December 2026 two Claude Sonnet 5.6 agents labelled the 40 practice tickets, only to try the scripts. Their labels are not in this folder and are not used for our result. The numbers are in [docs/AI.md](../docs/AI.md), marked as a trial.
 
 ## Known weakness
 

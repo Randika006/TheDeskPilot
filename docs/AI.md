@@ -51,7 +51,20 @@ What we know already, from 40 practice tickets for each model on 22 December 202
 | Claude Sonnet 5.6 | 0 of 40 | 1.9 s | 4.0 s | $3.39 |
 | Claude Haiku 5.5 | 0 of 40 | 2.3 s | 69 s | $0.21 |
 
-This says nothing about which one is *right* more often. Costs use Anthropic's list prices. The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
+This says nothing about which one is *right* more often. Costs use Anthropic's list prices.
+
+### Trial: AI compared with AI. This is not our result
+
+To try the scripts, two Claude Sonnet 5.6 agents labelled the 40 practice tickets. The first agent's labels were used as the "right" answers.
+
+| | Same category | Same urgency | Urgent caught | False alarms |
+|---|---|---|---|---|
+| Keyword rule (no AI) | 26 of 40 | 20 of 40 | 0 of 12 | 0 of 28 |
+| Claude Opus 5.6 | 39 of 40 | 35 of 40 | 10 of 12 | 0 of 28 |
+| Claude Sonnet 5.6 | 39 of 40 | 34 of 40 | 11 of 12 | 0 of 28 |
+| Claude Haiku 5.5 | 38 of 40 | 30 of 40 | 9 of 12 | 2 of 28 |
+
+**Why this proves little:** the tickets, the labels and the answers all come from the same family of AI, so they can share the same mistakes. Sonnet was even compared with itself. People's labels will replace this table. The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 
