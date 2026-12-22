@@ -2,7 +2,52 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 6 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines, escalation, AI, ratings and reports are built. The AI has been measured: see [docs/AI.md](docs/AI.md). See [PLAN.md](PLAN.md).
+**Live site:** https://thedeskpilot.net. Each company has its own address, such as `your-company.thedeskpilot.net`.
+
+| Document | What is in it |
+|---|---|
+| [docs/DECISIONS.md](docs/DECISIONS.md) | What we chose, why, and the other options |
+| [docs/AI.md](docs/AI.md) | Where we use AI, why, and how well it works |
+| [docs/GO-LIVE.md](docs/GO-LIVE.md) | How the site was put online, and how to load the demo |
+| [PLAN.md](PLAN.md) | The plan we started with, and what changed |
+
+## Try the demo
+
+Two made-up companies. The password is the same for every account, and is given to the markers separately.
+
+| Role | [kandy-connect.thedeskpilot.net](https://kandy-connect.thedeskpilot.net) | [ceylon-crafts.thedeskpilot.net](https://ceylon-crafts.thedeskpilot.net) |
+|---|---|---|
+| Customer | customer1@demo.thedeskpilot.net | customer1@demo.thedeskpilot.net |
+| Agent | agent1@demo.thedeskpilot.net | crafts-agent@demo.thedeskpilot.net |
+| Team leader | leader@demo.thedeskpilot.net | |
+| Admin | admin@demo.thedeskpilot.net | crafts-admin@demo.thedeskpilot.net |
+
+The demo is loaded shortly before the presentation. `customer1` is a customer of both companies and sees different tickets at each address. `agent1` works only at Kandy Connect and can't see any Ceylon Crafts ticket.
+
+## Who can do what
+
+| | Customer | Agent | Team leader | Admin |
+|---|---|---|---|---|
+| Report a problem, rate the service | Own | | | |
+| Read tickets and reply | Own | Company | Company | Company |
+| Internal notes, AI notes and drafts, urgency and category | | Yes | Yes | Yes |
+| Take a free ticket | | Yes | Yes | Yes |
+| Give a ticket to someone else, see reports | | | Yes | Yes |
+| Team, settings, articles, audit log | | | | Yes |
+
+## How it fits together
+
+```mermaid
+flowchart TD
+  B["Browser<br>company.thedeskpilot.net"] -->|every page and form| N["Next.js on Vercel<br>finds the company, checks the role"]
+  N -->|as the signed-in person| D[("Postgres on Supabase<br>checks every row")]
+  B -->|photos and files| F["Private file storage"]
+  D -->|something changed| B
+  C["pg_cron, every minute"] -->|warn, escalate, assign, close| D
+  N -->|new ticket, summary, draft| A["Claude, through Runware"]
+```
+
+Built with Next.js, TypeScript and Tailwind CSS. Supabase provides the database, logins, files and live updates.
 
 ## Run it on your computer
 
@@ -105,3 +150,12 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 | `supabase/demo`, `scripts` | Demo companies, accounts and tickets |
 | `docs` | Design decisions, AI and going-live steps |
 | `eval` | Test tickets and scripts for measuring the AI |
+
+## Known limits
+
+- No password reset yet, and customers are not emailed when an agent replies.
+- Invitations are not emailed. The admin sends the sign-up link.
+- Reply times count nights and weekends.
+- The inbox shows at most 100 tickets and has no search.
+- Vercel doesn't wait for the GitHub checks, so we run them before pushing.
+- The AI missed our own goals for accuracy. See [docs/AI.md](docs/AI.md).

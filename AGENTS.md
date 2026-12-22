@@ -61,6 +61,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Day 7, documents:** checked every point of the brief against the code and the live site. The README now has the demo accounts, a table of roles, a diagram and the known limits. `PLAN.md` says what we did differently and what is still open. No code changed.
 - **Second person's labels:** two people chose the same category for 85% of 40 tickets, and the same urgency for 70%. The AI is close to that for urgency, but not for category. Details are in `docs/AI.md`.
 - **AI measured, and the model changed to Claude Sonnet 5.6.** On the 80 final tickets it caught 84% of the urgent ones (keyword rule: 20%) and matched the person's category for 69% (keyword rule: 63%). Results and weak points are in `docs/AI.md`. The instructions now raise the urgency for customers who already waited or lost money by mistake. **The final tickets are used up: never run or tune on them again.**
 - **First real labels:** person 1 labelled all 120 test tickets. The AI's category matches in 93% of the practice tickets, but urgency in only 48%, partly because the first labels were not steady. Added `npm run eval:label again` for a second round. The reasons are in `eval/README.md`. 
@@ -87,8 +88,8 @@ Newest first.
 - People still have to judge the drafts in `eval/drafts-to-check.csv`
 - The AI should get a description of each category, not only its name. This needs new test tickets
 - Emailing customers when an agent replies
-- Rest of Day 6: judging the drafts, load the demo data
-- Day 7 of `PLAN.md`: final documents and video
+- Load the demo data into the live site
+- "My words" in `docs/DECISIONS.md`, the video and the presentation. See the checklist in `PLAN.md`
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -30,7 +30,7 @@ In Vercel, under Settings > Environment Variables, add `RUNWARE_API_KEY` for Pro
 
 ## Demo data
 
-Two made-up companies, Kandy Connect and Ceylon Crafts, with a month of tickets. Load it **on the day before the presentation**, because the new tickets become overdue after some hours.
+Two made-up companies, Kandy Connect and Ceylon Crafts, with a month of tickets. Load it **on the day you record the video**, shortly before the presentation. It works only once, and the tickets without an answer become overdue after 8 and 24 hours.
 
 1. Copy `.env.example` to `.env.demo`. Fill in the Supabase and Runware values of the project you want to use, and add a line `DEMO_PASSWORD=` with a password of at least 12 characters. This file is never uploaded.
 2. `npm run demo:accounts` creates 9 confirmed accounts.

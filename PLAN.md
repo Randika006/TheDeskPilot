@@ -2,6 +2,17 @@
 
 Based on the module brief ([DeskPilot.pdf](DeskPilot.pdf)). Platform limits and prices were checked against official docs on 22 December 2026.
 
+**This is the plan from day 1.** Sections 1 to 9 describe what we wanted to do, with small corrections made during the week. What we did differently:
+
+| Planned | What we did | Why |
+|---|---|---|
+| Playwright browser tests | Tested in a real browser by hand and with AI testers, plus 130 automated tests | The database rules are the biggest risk, and those tests run in seconds |
+| shadcn/ui | Tailwind only | A few small components were enough |
+| The every-minute job retries a failed AI request | It is retried when staff open the ticket | The database doesn't need to call the website |
+| Agents see their own report numbers | Reports are for team leaders and admins | The brief asks for reports for managers |
+| Merging applies database changes by itself | We load each change by hand, in dev first | Safer in a one-week project |
+| Claude Opus 5.6 | Claude Sonnet 5.6 | It won our own test. See [docs/AI.md](docs/AI.md) |
+
 ## 1. What the brief is really asking for
 
 A support-ticket website that many companies share. Each company has its own private space, its own web address and four kinds of user. It must be live, use AI where AI is useful, and be fully explainable by you.
@@ -212,11 +223,14 @@ Each day ends with something working on the live site, and an explanation sessio
 
 ## 10. Submission checklist
 
-- [ ] Live site with demo logins for customer, agent, team leader and admin, plus a second company to show separation
-- [ ] GitHub repo with a README: what it is, diagram, how to run it, how each part works, tests
-- [ ] `docs/DECISIONS.md`: choice, reason, alternatives, downside. **Write this in your own words**, a few lines each day
-- [ ] `docs/AI.md`: where, why, safeguards, evaluation results, failures
-- [ ] Video, 3 to 5 minutes: problem (20s), customer creates a Sinhala ticket (45s), live arrival and AI triage (60s), reply and rating (45s), escalation (30s), reports (30s), separation and evaluation results (30s)
+- [x] Live site: company sign-up, own domain, HTTPS, an address for each company, automatic deployment
+- [ ] Demo companies and logins loaded into the live site
+- [x] README: what it is, diagram, how to run it, how each part works, tests
+- [ ] Markers can open the GitHub repository (it is private)
+- [ ] `docs/DECISIONS.md`: facts are ready, "My words" must be written by the project owner
+- [x] `docs/AI.md`: where, why, safeguards, evaluation results, failures
+- [ ] Draft replies judged by people who read Sinhala and Tamil
+- [ ] Video, 3 to 5 minutes
 - [ ] Presentation, practised aloud at least twice
 
 **Practise these live changes:** add a ticket priority, add a ticket field, change the escalation percentage, add a report number, change who can reassign tickets, add a language to the AI triage. For each one, make the change, run the tests, push, and watch it go live.
