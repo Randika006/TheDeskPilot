@@ -1,3 +1,62 @@
+# DeskPilot: rules and change log
+
+DeskPilot is a customer support system that many companies share. It is a one-week campus project, and its owner must be able to explain every line. Read this file before changing anything. The brief is in `DeskPilot.pdf` and the plan is in `PLAN.md`.
+
+## Working rules
+
+1. **Commit only as the GitHub user `Randika006`.** The name and email are in this repository's local git config. Add no co-author lines.
+2. **Add an entry to the change log below in the same commit** as any change to features, the database, security or deployment.
+3. **Simple code beats clever code.** Someone will have to explain it and change it live. Use plain names and short comments that say why.
+4. **No secrets in the repository.** Keys go in `.env.local` or in Vercel and Supabase settings. Never commit an `.env` file except `.env.example`.
+5. **Use made-up customer data only.** Customer messages will go to an outside AI provider.
+6. **`docs/DECISIONS.md`:** add the facts for each new decision, but leave "My words" for the project owner to write.
+7. **Pushing to `main` updates the live site.** Run every check first.
+
+## Security rules
+
+1. Every table has a `company_id`, row level security switched on, and rules built on `private.my_role(company_id)`. `companies` uses its own `id`.
+2. In every migration, first take permissions away from `anon` and `authenticated`, then grant only what is needed. If server code needs the `service_role` key, grant that too, because the live project gives it nothing automatically.
+3. Every new table gets the audit trigger and tests that try to read and change another company's rows.
+4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
+5. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
+6. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
+7. AI output is a suggestion. A person approves every reply sent to a customer.
+
+## Changing the database
+
+1. Add a new file in `supabase/migrations`. Never edit one that has already been loaded.
+2. Run `npm test`. The tests load the real migration files.
+3. Load it into `deskpilot-dev` and try it.
+4. Load it into the live project **before** pushing code that needs it. Ask the project owner first.
+
+## Checks before every push
+
+`npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
+
+## Things that surprised us
+
+- After a form redirects, Next.js loads the next page through its own internal address. Always get the visitor's address from `getVisitorHost()`, never from the `host` header directly.
+- The company name rules exist twice: in `src/lib/company-address.ts` and in the database. A test fails if they differ.
+- `/auth/...` is not rewritten to a company page, so one route handles email links for every address.
+- `proxy.ts` is what older Next.js versions called `middleware.ts`.
+
+## Change log
+
+Newest first.
+
+### 22 December 2026
+
+- **Rules file:** added this file's rules and change log, and `CLAUDE.md`, which points here.
+- **Day 2, pages** (`50ae7fd`, `c884e31`): sign-up, login, new company, welcome, team, invitations and audit log pages. Loaded the tables into the live database. Fixed logging out of a company site showing the main page.
+- **Day 2, database** (`fce125f`): companies, memberships, invitations and audit log, with row level security and tests that try to break it.
+- **Day 1** (`cf2f678`): app skeleton, an address for each company, GitHub checks, automatic deployment to Vercel, and the domain `thedeskpilot.net`.
+
+### Not done yet
+
+- Password reset, and sending invitations by email
+- A real sign-up on the live site, which needs the email settings in `docs/GO-LIVE.md`
+- Days 3 to 7 of `PLAN.md`: tickets, automation, AI, ratings, reports, evaluation
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
