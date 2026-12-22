@@ -46,6 +46,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Speed:** `vercel.json` now runs the site's code in Dublin (`dub1`), next to the live database in Ireland. Before, it ran in the USA.
 - **Rules file:** added this file's rules and change log, and `CLAUDE.md`, which points here.
 - **Day 2, pages** (`50ae7fd`, `c884e31`): sign-up, login, new company, welcome, team, invitations and audit log pages. Loaded the tables into the live database. Fixed logging out of a company site showing the main page.
 - **Day 2, database** (`fce125f`): companies, memberships, invitations and audit log, with row level security and tests that try to break it.
