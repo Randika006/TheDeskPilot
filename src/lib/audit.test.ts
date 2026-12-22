@@ -41,6 +41,15 @@ describe("describeChange", () => {
       .toBe("changed the article Red light");
   });
 
+  it("doesn't show internal fields, and says clearly when a category is retired", () => {
+    const ticket = { number: 7, status: "open", late_replies: 0 };
+    expect(describeChange({ action: "UPDATE", table_name: "tickets", old_data: ticket, new_data: { ...ticket, status: "waiting", late_replies: 1 } }))
+      .toBe("changed ticket #7: status from open to waiting");
+    const category = { name: "Question", is_active: true };
+    expect(describeChange({ action: "UPDATE", table_name: "categories", old_data: category, new_data: { ...category, is_active: false } }))
+      .toBe("took the category Question out of use");
+  });
+
   it("describes joining and invitations", () => {
     const invitation = { email: "a@b.test", role: "agent", accepted_at: null };
     expect(describeChange({ action: "INSERT", table_name: "memberships", old_data: null, new_data: person }))

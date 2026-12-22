@@ -3,13 +3,14 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/components/action-form";
 import { requireMember } from "@/lib/access";
+import { readField } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveArticle(_: FormState, form: FormData): Promise<FormState> {
   const { company } = await requireMember(["admin"]);
   const id = String(form.get("id") ?? "");
-  const title = String(form.get("title") ?? "").trim();
-  const body = String(form.get("body") ?? "").trim();
+  const title = readField(form, "title");
+  const body = readField(form, "body");
   if (title.length < 3 || title.length > 120) return { error: "Use a title with 3 to 120 characters." };
   if (body.length < 10 || body.length > 4000) return { error: "Write an answer with 10 to 4,000 characters." };
 

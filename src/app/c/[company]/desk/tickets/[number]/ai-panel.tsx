@@ -35,7 +35,7 @@ export function AIPanel({ ticket, ai, messages }: { ticket: Ticket; ai: TicketAI
         </div>
       )}
       {/* The AI may raise the urgency by itself, but lowering it needs a person. */}
-      {ai.priority !== ticket.priority && ticket.reply_due_at && (
+      {ai.priority !== ticket.priority && ticket.status !== "solved" && ticket.status !== "closed" && (
         <ActionForm key={ticket.priority} action={changeDetails} button={`Change to ${PRIORITY_NAMES[ai.priority].toLowerCase()}`} buttonStyle={secondaryButton} className="space-y-2">
           <p>The AI would make this <strong>{PRIORITY_NAMES[ai.priority].toLowerCase()}</strong>, not {PRIORITY_NAMES[ticket.priority].toLowerCase()}.</p>
           <input type="hidden" name="ticket_id" value={ticket.id} />

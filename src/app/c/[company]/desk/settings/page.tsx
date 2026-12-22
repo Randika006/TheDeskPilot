@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { Field, inputStyle, secondaryButton } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { PRIORITIES, PRIORITY_NAMES, type Priority } from "@/lib/tickets";
 import { saveCategory, saveReplyRules } from "./actions";
+
+export const metadata: Metadata = { title: "Settings" };
 
 type Category = { id: string; name: string; priority: Priority; is_active: boolean };
 type Agent = { user_id: string; full_name: string };

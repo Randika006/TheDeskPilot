@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
+import { shortenFileName } from "@/lib/form";
 import { createClient } from "@/lib/supabase/browser";
 import type { FormAction } from "./action-form";
 import { inputStyle, primaryButton } from "./ui";
@@ -29,7 +30,7 @@ export function MessageForm({ action, folder, label, button, children }: {
 
   function send() {
     const data = new FormData(form.current!);
-    const files = data.getAll("files").filter((file): file is File => file instanceof File && file.size > 0);
+    const files = data.getAll("files").filter((file): file is File => file instanceof File && file.name !== ""); // no file chosen gives an empty one
     data.delete("files");
 
     const problem = findProblem(files);
@@ -48,7 +49,13 @@ export function MessageForm({ action, folder, label, button, children }: {
   }
 
   return (
-    <form ref={form} className="space-y-5" onSubmit={(event) => { event.preventDefault(); send(); }}>
+    <form
+      ref={form}
+      method="post" // see action-form.tsx
+      className="space-y-5"
+      onInput={() => setError(undefined)}
+      onSubmit={(event) => { event.preventDefault(); send(); }}
+    >
       {children}
       <div className="space-y-1.5">
         <label htmlFor="body" className="block font-medium">{label}</label>
@@ -70,6 +77,8 @@ export function MessageForm({ action, folder, label, button, children }: {
 
 function findProblem(files: File[]): string | undefined {
   if (files.length > MAX_FILES) return "Choose up to 5 files.";
+  const empty = files.find((file) => file.size === 0);
+  if (empty) return `${empty.name} is empty.`;
   const tooBig = files.find((file) => file.size > MAX_BYTES);
   if (tooBig) return `${tooBig.name} is larger than 5 MB.`;
   const wrongType = files.find((file) => !TYPES.includes(file.type));
@@ -83,5 +92,5 @@ async function upload(files: File[], folder: string) {
     uploaded.map(({ file, path }) => storage.upload(path, file, { contentType: file.type })),
   );
   if (results.some((result) => result.error)) return null;
-  return uploaded.map(({ file, path }) => ({ path, name: file.name }));
+  return uploaded.map(({ file, path }) => ({ path, name: shortenFileName(file.name) }));
 }

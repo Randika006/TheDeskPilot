@@ -27,7 +27,7 @@ export function draftReply({ company, agent, subject, lines, articles }: {
   return ask({
     instructions: `You write a draft reply for a support agent. The agent checks it before it is sent to the customer.
 
-- Write in the customer's language and script: if they write Sinhala in English letters, so do you.
+- Write in the customer's language and script: if they write Sinhala in English letters, so do you. If they mix languages, use the one they use most.
 - Be warm, short and clear. If the customer is upset, say sorry once, in a simple way.
 - Use facts only from the company's articles and the conversation. Never invent prices, dates, policies, phone numbers or steps.
 - Never promise a refund, compensation or a time. Only a person can decide that.

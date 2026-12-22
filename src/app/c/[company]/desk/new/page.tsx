@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { MessageForm } from "@/components/message-form";
 import { Field, inputStyle } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { createTicket } from "./actions";
+
+export const metadata: Metadata = { title: "Report a problem" };
 
 export default async function NewTicketPage() {
   const { company, person } = await requireMember(["customer"]);

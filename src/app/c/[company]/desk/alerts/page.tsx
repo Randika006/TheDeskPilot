@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { linkStyle, secondaryButton } from "@/components/ui";
@@ -5,6 +6,8 @@ import { requireMember, STAFF_ROLES } from "@/lib/access";
 import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { markAlertsRead } from "../actions";
+
+export const metadata: Metadata = { title: "Alerts" };
 
 type Alert = {
   id: string;

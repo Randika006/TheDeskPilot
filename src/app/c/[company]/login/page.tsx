@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LogInPage } from "@/components/auth-pages";
 import { getCompany } from "@/lib/access";
+
+export const metadata: Metadata = { title: "Log in" };
 
 const NOTICES: Record<string, string> = {
   new: "Your company is ready. Log in here with the same email and password.",

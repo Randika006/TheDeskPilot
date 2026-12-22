@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { inputStyle, secondaryButton } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { deleteArticle, saveArticle } from "./actions";
+
+export const metadata: Metadata = { title: "Articles" };
 
 type Article = { id: string; title: string; body: string };
 

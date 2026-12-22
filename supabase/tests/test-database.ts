@@ -22,7 +22,8 @@ const SUPABASE_STAND_IN = `
     id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]
   );
   create table storage.objects (
-    id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb, unique (bucket_id, name)
+    id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb,
+    created_at timestamptz default now(), unique (bucket_id, name)
   );
   alter table storage.objects enable row level security;
   grant all on storage.objects to anon, authenticated;

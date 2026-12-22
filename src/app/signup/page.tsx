@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { SignUpPage } from "@/components/auth-pages";
+
+export const metadata: Metadata = { title: "Sign up" };
 
 export default function Page() {
   return (

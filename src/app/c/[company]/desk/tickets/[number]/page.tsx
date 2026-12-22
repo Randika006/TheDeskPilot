@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { ActionForm } from "@/components/action-form";
@@ -20,6 +21,10 @@ type Attachment = { id: string; message_id: string; file_name: string; content_t
 type Message = {
   id: string; author_id: string; author_name: string; from_staff: boolean; is_internal: boolean; body: string; created_at: string;
 };
+
+export async function generateMetadata({ params }: PageProps<"/c/[company]/desk/tickets/[number]">): Promise<Metadata> {
+  return { title: `Ticket #${(await params).number}` };
+}
 
 export default async function TicketPage({ params }: PageProps<"/c/[company]/desk/tickets/[number]">) {
   const { company, person, membership } = await requireMember();
@@ -68,7 +73,7 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
 
         {isStaff && <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />}
 
-        <ol aria-label="Conversation" className="space-y-5">
+        <ol role="log" aria-label="Conversation" className="space-y-5">
           {messages.data.map((message) => (
             <MessageItem
               key={message.id}
@@ -93,7 +98,7 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
             <input type="hidden" name="ticket_id" value={ticket.id} />
             {isStaff && (
               <>
-                {ticket.status !== "closed" && <DraftButton key={messages.data.length} write={writeDraft.bind(null, ticket.id)} />}
+                {ticket.status !== "closed" && <DraftButton write={writeDraft.bind(null, ticket.id)} messages={messages.data.length} />}
                 <label className="flex items-center gap-2">
                   <input type="checkbox" name="is_internal" className="size-4 accent-teal-800" />
                   Internal note: the customer won&apos;t see it
@@ -166,7 +171,7 @@ async function StaffPanel({ companyId, ticket, myId, myRole }: { companyId: stri
           <input type="hidden" name="user_id" value={myId} />
         </ActionForm>
       )}
-      {canReassign && <AssignForm companyId={companyId} ticket={ticket} />}
+      {canReassign && <AssignForm companyId={companyId} ticket={ticket} names={names} />}
       <DetailsForm companyId={companyId} ticket={ticket} />
 
       {/* The key redraws the form when somebody else changes the status. */}
@@ -183,7 +188,7 @@ async function StaffPanel({ companyId, ticket, myId, myRole }: { companyId: stri
   );
 }
 
-async function AssignForm({ companyId, ticket }: { companyId: string; ticket: Ticket }) {
+async function AssignForm({ companyId, ticket, names }: { companyId: string; ticket: Ticket; names: Map<string, string> }) {
   const supabase = await createClient();
   const { data: staff, error } = await supabase
     .from("memberships").select("user_id, full_name")
@@ -197,6 +202,10 @@ async function AssignForm({ companyId, ticket }: { companyId: string; ticket: Ti
       <label htmlFor="user_id" className="block font-medium">Assigned to</label>
       <select id="user_id" name="user_id" defaultValue={ticket.assigned_to ?? ""} className={`w-full ${inputStyle}`}>
         <option value="">Nobody</option>
+        {/* Someone who left the staff may still have the ticket. */}
+        {ticket.assigned_to && !staff.some((member) => member.user_id === ticket.assigned_to) && (
+          <option value={ticket.assigned_to} disabled>{names.get(ticket.assigned_to)} (no longer has access)</option>
+        )}
         {staff.map((member) => <option key={member.user_id} value={member.user_id}>{member.full_name}</option>)}
       </select>
     </ActionForm>

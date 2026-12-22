@@ -4,7 +4,8 @@ import { getCompany } from "@/lib/access";
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
-  return { title: company ? `${company.name} support` : "Not found" };
+  const name = company ? `${company.name} support` : "Not found";
+  return { title: { default: name, template: `%s | ${name}` } };
 }
 
 // Wraps every page of a company's space. Unregistered companies show "not found".

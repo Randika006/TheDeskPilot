@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { primaryButton, secondaryButton } from "@/components/ui";
+import { linkStyle, primaryButton, secondaryButton } from "@/components/ui";
 import { requireMember, type Company } from "@/lib/access";
 import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +9,8 @@ import {
   CUSTOMER_STATUS, getNames, isOverdue, isView, PRIORITY_NAMES, STAFF_STATUS, TICKET_COLUMNS, VIEWS, type Ticket, type View,
 } from "@/lib/tickets";
 import { setAvailability } from "./actions";
+
+export const metadata: Metadata = { title: "Tickets" };
 
 const LIMIT = 100;
 
@@ -32,9 +35,15 @@ async function CustomerTickets({ company, personId }: { company: Company; person
     .order("updated_at", { ascending: false }).limit(LIMIT)
     .overrideTypes<Ticket[]>();
   if (error) throw new Error(`Could not load tickets: ${error.message}`);
+  const { data: invitedRole } = await supabase.rpc("my_invitation", { p_company_id: company.id });
 
   return (
     <div className="space-y-6">
+      {invitedRole && (
+        <p className="rounded-xl border border-teal-200 bg-teal-50 px-5 py-4">
+          {company.name} has invited you to join its team. <Link href="/welcome" className={linkStyle}>See the invitation</Link>
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Your tickets</h1>
         <Link href="/desk/new" className={primaryButton}>Report a problem</Link>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { Field, inputStyle, secondaryButton } from "@/components/ui";
 import { requireMember, ROLE_NAMES, STAFF_ROLES, type Role } from "@/lib/access";
@@ -5,6 +6,8 @@ import { siteUrl } from "@/lib/company-address";
 import { formatDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvitation, inviteStaff, updateMember } from "./actions";
+
+export const metadata: Metadata = { title: "Team" };
 
 type Member = { id: string; full_name: string; role: Role; is_active: boolean; is_available: boolean };
 type Invitation = { id: string; email: string; role: Role; expires_at: string };

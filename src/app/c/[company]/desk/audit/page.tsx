@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { requireMember } from "@/lib/access";
 import { describeChange, type AuditEntry } from "@/lib/audit";
 import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Audit log" };
 
 type Entry = AuditEntry & { id: number; actor_id: string | null; created_at: string };
 

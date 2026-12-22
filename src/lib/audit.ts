@@ -22,7 +22,7 @@ const FIELD_NAMES: Record<string, string> = {
   reply_minutes: "minutes",
 };
 // These always change together with something that matters more.
-const HIDDEN_FIELDS = ["updated_at", "solved_at", "assigned_at", "waiting_since", "reply_due_at", "escalation_level"];
+const HIDDEN_FIELDS = ["updated_at", "solved_at", "assigned_at", "waiting_since", "reply_due_at", "escalation_level", "late_replies"];
 
 const ESCALATIONS: Record<number, string> = {
   1: "warned that a reply is due soon on",
@@ -57,6 +57,10 @@ export function describeChange(
   }
   if (table_name === "agent_categories") {
     return `${show(row.user_id, names)} ${action === "DELETE" ? "no longer handles" : "now handles"} ${show(row.category_id, names)}`;
+  }
+
+  if (table_name === "categories" && action === "UPDATE" && old_data?.is_active !== row.is_active) {
+    return row.is_active ? `put the category ${row.name} back in use` : `took the category ${row.name} out of use`;
   }
 
   const subject = subjectOf(table_name, row);

@@ -19,10 +19,11 @@ export async function inviteStaff(_: FormState, form: FormData): Promise<FormSta
     .from("invitations")
     .insert({ company_id: company.id, email, role, invited_by: person.id });
   if (error?.code === "23505") return { error: "That person already has an open invitation." };
+  if (error?.code === "DP001") return { error: "That person is already on the team. Change their role or access in the list above." };
   if (error) return { error: "Check the email address and try again." };
 
   refresh();
-  return { message: `Invitation saved. Ask ${email} to create an account on this site with that address.` };
+  return { message: `Invitation saved. Ask ${email} to log in here, or to create an account with that address.` };
 }
 
 export async function cancelInvitation(_: FormState, form: FormData): Promise<FormState> {

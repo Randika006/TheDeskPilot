@@ -18,12 +18,14 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 2. In every migration, first take permissions away from `anon` and `authenticated`, then grant only what is needed. If server code needs the `service_role` key, grant that too, because the live project gives it nothing automatically.
 3. Every new table gets tests that try to read and change another company's rows. Tables whose rows can change also get the audit trigger. Messages and files can never change, so they are their own record.
 4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
-5. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
-6. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
-7. The correct answers in `eval/` come from people. Never fill them in with an AI, and never tune a prompt on the `final` tickets.
-8. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
-9. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
-10. AI output is a suggestion. A person approves every reply sent to a customer.
+5. When an action receives an id from the browser, always load the row with `company_id` too. Being staff of *a* company doesn't mean being staff of *that* company.
+6. Every `<form>` has `method="post"`, so nothing private can end up in the web address.
+7. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
+8. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
+9. The correct answers in `eval/` come from people. Never fill them in with an AI, and never tune a prompt on the `final` tickets.
+10. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
+11. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
+12. AI output is a suggestion. A person approves every reply sent to a customer.
 
 ## Changing the database
 
@@ -59,6 +61,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Fixes from testing our own system:** four AI testers attacked and used a local copy. Fixed: AI buttons that worked on another company's ticket, passwords in the web address if a form was sent too early, invitations that outlived the people involved, customers who couldn't accept an invitation, tickets stuck with former agents, unfair ratings in reports, lost drafts, and missing limits. New migration `..._found_by_testing.sql`, with a test for each database problem.
 - **Day 5, AI, ratings and reports:** the AI sorts new tickets, writes summaries and drafts replies from the company's articles. Customers rate solved tickets. Reports for team leaders and admins. Limits on tickets and AI requests. New migration `..._ai_ratings_reports.sql`, new `docs/AI.md`.
 - **AI test set:** 120 made-up tickets in `eval/`, with sheets for people to label. The method is in `eval/README.md`.
 - **Day 4, automation:** categories with a starting urgency, fair automatic assignment, agents can stop new tickets, reply deadlines per urgency, warnings and escalation every minute (`pg_cron`), alerts, a Settings page, and an Overdue list. Solved tickets close after 7 days. New migrations `..._automation.sql`, `..._cron.sql`, `..._audit_system_actions.sql`.
@@ -73,6 +76,8 @@ Newest first.
 ### Not done yet
 
 - Password reset, and sending invitations by email
+- Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
+- Known and accepted: limits are for each account, and someone can make several accounts
 - People still have to label the test tickets in `eval/`
 - Emailing customers when an agent replies
 - Days 6 and 7 of `PLAN.md`: measuring the AI, demo data, final documents and video

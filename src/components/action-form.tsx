@@ -18,6 +18,9 @@ export function ActionForm({ action, button, buttonStyle = primaryButton, classN
 
   return (
     <form
+      // Used only if someone submits before the page is ready. Without it, the
+      // browser would put the fields, even a password, in the web address.
+      method="post"
       className={className}
       // Handled here, not with action={run}, so that a mistake doesn't empty the form.
       onSubmit={(event) => {

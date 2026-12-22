@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { AI_MODEL, type Answer } from "./ask.ts";
-import { sortTicket } from "./triage.ts";
+import { NO_CATEGORY, sortTicket } from "./triage.ts";
 
 // Connects the AI to the database. This is the only file that uses the secret
 // key, and only to call the ai_... functions. They decide what the AI may
@@ -49,13 +49,15 @@ type TicketForAI = { company_id: string; subject: string; body: string; categori
 export async function triageTicket(ticketId: string): Promise<void> {
   try {
     const ticket = await call<TicketForAI | null>("ai_get_ticket", { p_ticket_id: ticketId });
-    if (!ticket) return; // already sorted
+    if (!ticket) return; // already sorted, or being sorted right now
 
     const result = await runAI("triage", ticket.company_id, () =>
       sortTicket({ subject: ticket.subject, body: ticket.body, categories: ticket.categories.map((category) => category.name) }));
     await call("ai_save_triage", {
       p_ticket_id: ticketId,
-      p_category_id: ticket.categories.find((category) => category.name === result.category)?.id ?? null,
+      p_category_id: result.category === NO_CATEGORY
+        ? null // keep the category the customer chose
+        : ticket.categories.find((category) => category.name === result.category)?.id ?? null,
       p_priority: result.urgency,
       p_mood: result.mood,
       p_language: result.language,

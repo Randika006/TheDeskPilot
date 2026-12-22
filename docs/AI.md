@@ -34,12 +34,14 @@ Nobody waits for it. The customer's report is saved first, with the category the
 
 - Model: Claude Opus 5.6 through Runware. `AI_MODEL` changes it.
 - Sorting one short Sinhala ticket used 474 tokens in and 75 out, about a third of a US cent.
-- Limits: 300 AI requests an hour for each company, and 30 tickets an hour for each customer.
+- Limits: 300 AI requests an hour for each company, 1,000 for all companies together, and 30 tickets an hour for each customer.
 - Every request is written down with its time, size and errors.
 
 ## How well does it work?
 
-**Not measured yet.** The test set and method are in [eval/README.md](../eval/README.md). The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
+**First check, not the final result.** A tester (another AI) invented 25 tickets in English, Sinhala, Tamil, French and mixed languages. It found every sorting sensible, and five attempts to control the AI all failed. An AI judging an AI is weak evidence, so we don't report it as accuracy.
+
+**The real measurement is not done yet.** The test set and method are in [eval/README.md](../eval/README.md). The results will go here: accuracy for each language, how many urgent tickets were caught, false alarms, mistakes, and a comparison of three models.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 

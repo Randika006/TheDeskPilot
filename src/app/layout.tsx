@@ -5,7 +5,7 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DeskPilot",
+  title: { default: "DeskPilot", template: "%s | DeskPilot" },
   description: "Customer support for businesses: every complaint tracked until it is solved.",
 };
 

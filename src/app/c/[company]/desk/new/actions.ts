@@ -5,12 +5,13 @@ import { after } from "next/server";
 import type { FormState } from "@/components/action-form";
 import { requireMember } from "@/lib/access";
 import { triageTicket } from "@/lib/ai/server";
+import { readField } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createTicket(_: FormState, form: FormData): Promise<FormState> {
   const { company } = await requireMember(["customer"]);
-  const subject = String(form.get("subject") ?? "").trim();
-  const body = String(form.get("body") ?? "").trim();
+  const subject = readField(form, "subject");
+  const body = readField(form, "body");
   if (subject.length < 3 || subject.length > 150) return { error: "Write a title with 3 to 150 characters." };
   if (!body || body.length > 5000) return { error: "Describe the problem, up to 5,000 characters." };
 

@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/access";
 import { formatDay, formatMinutes } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Reports" };
 
 // The shape of what the database function report() returns.
 type Group = { name: string; tickets: number; stars: number | null; ratings: number };
