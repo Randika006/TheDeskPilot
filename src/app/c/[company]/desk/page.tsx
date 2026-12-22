@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Badge, EmptyState, inputStyle, linkStyle, PageHeader, primaryButton, secondaryButton } from "@/components/ui";
 import { requireMember, type Company } from "@/lib/access";
-import { formatTime } from "@/lib/format";
+import { formatShortTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
   CUSTOMER_STATUS, getNames, isOverdue, isView, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS, STATUS_TONES, TICKET_COLUMNS,
@@ -191,10 +191,10 @@ function TicketList({ tickets, describe, details, isStaff }: {
               <span className="md:w-20"><Badge tone={PRIORITY_TONES[ticket.priority]}>{PRIORITY_NAMES[ticket.priority]}</Badge></span>
             )}
             <span className="md:w-40"><Badge tone={STATUS_TONES[ticket.status]}>{describe(ticket)}</Badge></span>
-            <span className={`text-sm tabular-nums md:w-60 md:text-right ${isStaff && isOverdue(ticket) ? "font-semibold text-red-700" : "text-muted"}`}>
+            <span className={`text-sm tabular-nums md:w-52 md:text-right ${isStaff && isOverdue(ticket) ? "font-semibold text-red-700" : "text-muted"}`}>
               {isStaff && ticket.reply_due_at
-                ? `${isOverdue(ticket) ? "Overdue since" : "Reply by"} ${formatTime(ticket.reply_due_at)}`
-                : `Updated ${formatTime(ticket.updated_at)}`}
+                ? `${isOverdue(ticket) ? "Overdue since" : "Reply by"} ${formatShortTime(ticket.reply_due_at)}`
+                : `Updated ${formatShortTime(ticket.updated_at)}`}
             </span>
           </Link>
         </li>

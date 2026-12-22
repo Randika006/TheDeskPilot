@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { TextPage } from "@/components/site";
+import { CONTACT_EMAIL } from "@/lib/contact";
+
+export const metadata: Metadata = { title: "Privacy", description: "What DeskPilot stores, who can read it, and how to have it deleted." };
+
+export default function PrivacyPage() {
+  return (
+    <TextPage
+      title="Privacy"
+      updated="23 December 2026"
+      intro="DeskPilot is a student project. Please don't put real private information in it, such as bank card or identity card numbers."
+      sections={[
+        {
+          title: "What we store",
+          text: (
+            <ul>
+              <li>Your name and email address. Your password is stored only in a scrambled form that nobody can read.</li>
+              <li>The problems, messages, files and ratings that you send.</li>
+              <li>A record of changes: who did what, and when.</li>
+            </ul>
+          ),
+        },
+        {
+          title: "Who can read it",
+          text: (
+            <ul>
+              <li>The staff of the company you wrote to. Other companies and other customers can&apos;t.</li>
+              <li>The person who runs this project, when something has to be repaired.</li>
+            </ul>
+          ),
+        },
+        {
+          title: "Services we use",
+          text: (
+            <>
+              <p>These companies process the information for us:</p>
+              <ul>
+                <li>Supabase stores the data and files, in Ireland.</li>
+                <li>Vercel runs the website, and Resend sends our emails.</li>
+                <li>Runware and Anthropic run the AI. It reads the text of tickets to sort, translate and summarise them and to draft replies. It doesn&apos;t get your email address or your files.</li>
+              </ul>
+              <p>Some of them work outside Sri Lanka.</p>
+            </>
+          ),
+        },
+        { title: "Cookies", text: <p>We use cookies only to keep you logged in. There are no adverts, and we don&apos;t follow you to other websites.</p> },
+        {
+          title: "Seeing, correcting or deleting your information",
+          text: (
+            <>
+              <p>
+                Messages and the record of changes can&apos;t be edited in DeskPilot, so that nobody can hide what happened.
+                You can still ask us to show, correct or delete your information, and we will do it by hand. We delete
+                everything when the project ends.
+              </p>
+              <p>
+                Ask the company you wrote to{CONTACT_EMAIL ? <>, or write to <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-brand underline">{CONTACT_EMAIL}</a></> : null}.
+              </p>
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}

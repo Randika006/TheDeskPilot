@@ -8,6 +8,12 @@ export const formatTime = (date: string) =>
 export const formatDay = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone });
 
+// For lists, where space is short: "14:30" today, "24 Dec, 09:00" on other days.
+export function formatShortTime(date: string, now = new Date()): string {
+  const time = new Date(date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  return formatDay(date) === formatDay(now.toISOString()) ? time : `${formatDay(date)}, ${time}`;
+}
+
 export function formatSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

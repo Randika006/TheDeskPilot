@@ -62,6 +62,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Marketing site:** a full front page with real product pictures and made-up data, privacy and terms pages, a better front page for each company, `sitemap.xml`, `robots.txt`, a sharing picture, and security headers in `next.config.ts`. Everything on the front page must be true, and its AI numbers must match `docs/AI.md`. `src/lib/contact.ts` holds the public contact address.
 - **New desk design:** side menu with icons, a menu button on phones, coloured status labels, search by title or ticket number, counts on each list, pages of 50 tickets, and helpful empty pages. Staff choose "Reply to customer" or "Internal note" before writing, and a note turns the box amber. Customers see their progress and when to expect a reply. New admins get a setup guide. Added `lucide-react` for icons. No database change.
 
 ### 22 December 2026

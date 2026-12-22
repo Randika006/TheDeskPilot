@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { siteUrl } from "@/lib/company-address";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl("/")),
   title: { default: "DeskPilot", template: "%s | DeskPilot" },
-  description: "Customer support for businesses: every complaint tracked until it is solved.",
+  description: "A support desk for your company. Customers report problems in one place, and every one is tracked until it is solved.",
+  openGraph: { siteName: "DeskPilot", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
