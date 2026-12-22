@@ -1,15 +1,31 @@
 import { MessageForm } from "@/components/message-form";
-import { Field } from "@/components/ui";
+import { Field, inputStyle } from "@/components/ui";
 import { requireMember } from "@/lib/access";
+import { createClient } from "@/lib/supabase/server";
 import { createTicket } from "./actions";
 
 export default async function NewTicketPage() {
   const { company, person } = await requireMember(["customer"]);
+  const supabase = await createClient();
+  const { data: categories, error } = await supabase
+    .from("categories").select("id, name")
+    .eq("company_id", company.id).eq("is_active", true).order("name")
+    .overrideTypes<{ id: string; name: string }[]>();
+  if (error) throw new Error(`Could not load categories: ${error.message}`);
 
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">Report a problem</h1>
       <MessageForm action={createTicket} folder={`${company.id}/${person.id}`} label="What happened?" button="Send report">
+        {categories.length > 0 && (
+          <div className="space-y-1.5">
+            <label htmlFor="category_id" className="block font-medium">What is it about?</label>
+            <select id="category_id" name="category_id" required defaultValue="" className={`w-full ${inputStyle}`}>
+              <option value="" disabled>Choose one</option>
+              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+          </div>
+        )}
         <Field label="Title" name="subject" minLength={3} maxLength={150} hint="For example: No internet since this morning." />
       </MessageForm>
     </div>

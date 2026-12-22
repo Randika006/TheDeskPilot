@@ -38,6 +38,20 @@ export async function changeStatus(_: FormState, form: FormData): Promise<FormSt
   return {};
 }
 
+export async function changeDetails(_: FormState, form: FormData): Promise<FormState> {
+  await requireMember(STAFF_ROLES);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_ticket_details", {
+    p_ticket_id: String(form.get("ticket_id")),
+    p_category_id: String(form.get("category_id")) || null,
+    p_priority: String(form.get("priority")),
+  });
+  if (error) return { error: "The change could not be saved." };
+
+  refresh();
+  return {};
+}
+
 export async function assignTicket(_: FormState, form: FormData): Promise<FormState> {
   await requireMember(STAFF_ROLES);
   const supabase = await createClient();

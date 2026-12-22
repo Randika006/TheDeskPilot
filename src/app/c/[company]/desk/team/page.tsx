@@ -6,14 +6,14 @@ import { formatDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvitation, inviteStaff, updateMember } from "./actions";
 
-type Member = { id: string; full_name: string; role: Role; is_active: boolean };
+type Member = { id: string; full_name: string; role: Role; is_active: boolean; is_available: boolean };
 type Invitation = { id: string; email: string; role: Role; expires_at: string };
 
 export default async function TeamPage() {
   const { company } = await requireMember(["admin"]);
   const supabase = await createClient();
   const [members, invitations] = await Promise.all([
-    supabase.from("memberships").select("id, full_name, role, is_active")
+    supabase.from("memberships").select("id, full_name, role, is_active, is_available")
       .eq("company_id", company.id).neq("role", "customer").order("full_name").overrideTypes<Member[]>(),
     supabase.from("invitations").select("id, email, role, expires_at")
       .eq("company_id", company.id).is("accepted_at", null).order("email").overrideTypes<Invitation[]>(),
@@ -29,7 +29,10 @@ export default async function TeamPage() {
         <ul className="divide-y divide-slate-300 border-y border-slate-300">
           {members.data.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-              <span className="min-w-40 flex-1 font-medium">{member.full_name}</span>
+              <span className="min-w-40 flex-1">
+                <span className="font-medium">{member.full_name}</span>
+                {member.role === "agent" && !member.is_available && <span className="block text-sm text-slate-600">Away, not getting new tickets</span>}
+              </span>
               <ActionForm action={updateMember} button="Save" buttonStyle={secondaryButton} className="flex flex-wrap items-center gap-4">
                 <input type="hidden" name="id" value={member.id} />
                 <RoleSelect label={`Role of ${member.full_name}`} defaultValue={member.role} />

@@ -129,7 +129,7 @@ Example defaults, which each company can edit: urgent 30 minutes, high 2 hours, 
 
 - A customer message starts the clock by setting `reply_due_at`. An agent reply clears it. If the customer sends several messages, the first unanswered one counts.
 - At 80% of the time: warn the agent.
-- At 100%: mark it overdue, raise the priority and notify the team leader.
+- At 100%: mark it overdue and notify the team leader. We don't raise the priority: it says how serious the problem is, and overdue tickets already come first in the inbox.
 - At 200%: notify the company admin.
 - Each step is recorded, so the every-minute check never sends the same warning twice.
 

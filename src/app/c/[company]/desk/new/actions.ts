@@ -17,6 +17,7 @@ export async function createTicket(_: FormState, form: FormData): Promise<FormSt
     p_company_id: company.id,
     p_subject: subject,
     p_body: body,
+    p_category_id: String(form.get("category_id") ?? "") || null,
     p_files: JSON.parse(String(form.get("uploaded") ?? "[]")),
   });
   if (error) return { error: "Your report could not be sent. Please try again." };

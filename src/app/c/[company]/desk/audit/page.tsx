@@ -8,14 +8,19 @@ type Entry = AuditEntry & { id: number; actor_id: string | null; created_at: str
 export default async function AuditPage() {
   const { company } = await requireMember(["admin"]);
   const supabase = await createClient();
-  const [entries, people] = await Promise.all([
+  const [entries, people, categories] = await Promise.all([
     supabase.from("audit_log").select("id, actor_id, action, table_name, old_data, new_data, created_at")
       .eq("company_id", company.id).order("id", { ascending: false }).limit(100).overrideTypes<Entry[]>(),
     supabase.from("memberships").select("user_id, full_name")
       .eq("company_id", company.id).overrideTypes<{ user_id: string; full_name: string }[]>(),
+    supabase.from("categories").select("id, name")
+      .eq("company_id", company.id).overrideTypes<{ id: string; name: string }[]>(),
   ]);
-  if (entries.error || people.error) throw new Error("Could not load the audit log");
-  const names = new Map(people.data.map((person) => [person.user_id, person.full_name]));
+  if (entries.error || people.error || categories.error) throw new Error("Could not load the audit log");
+  const names = new Map([
+    ...people.data.map((person) => [person.user_id, person.full_name] as const),
+    ...categories.data.map((category) => [category.id, category.name] as const),
+  ]);
 
   return (
     <div className="space-y-6">

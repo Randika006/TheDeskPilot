@@ -41,7 +41,9 @@ export async function createTestDatabase(): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(SUPABASE_STAND_IN);
   const folder = path.resolve(__dirname, "../migrations");
-  for (const file of readdirSync(folder).sort()) {
+  // The in-memory database has no scheduler, so skip the files that need one.
+  const files = readdirSync(folder).filter((file) => !file.endsWith("_cron.sql")).sort();
+  for (const file of files) {
     await db.exec(readFileSync(path.join(folder, file), "utf8"));
   }
   return db;

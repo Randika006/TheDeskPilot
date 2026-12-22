@@ -58,6 +58,8 @@ beforeAll(async () => {
   people.agent2 = await addMember(a, "agent", "agent2");
   people.customer = await addMember(a, "customer", "customer");
   people.customer2 = await addMember(a, "customer", "customer2");
+  // Automatic assignment has its own tests. Here everyone is away, so tickets stay free.
+  await db.query("update memberships set is_available = false");
   people.outsiderAdmin = await addMember(b, "admin", "outsider-admin");
   people.outsiderCustomer = await addMember(b, "customer", "outsider-customer");
 }, 30_000);

@@ -79,3 +79,27 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** one page asks the database several questions, so that distance counts many times. Company pages went from about 1.1 to 0.6 seconds.
 - **Against:** visitors in Sri Lanka are still far from Ireland. Mumbai would be closer, but the live database would have to be created again.
 - **My words:** _to write_
+
+## 11. Assignment is a fixed rule, not AI
+
+- **Chosen:** agents for the category first, then the least work, then who has waited longest for a ticket.
+- **Other options:** taking turns, letting agents pick, or AI.
+- **For:** the same situation always gives the same answer, it is tested, and we can explain it to an agent who complains.
+- **Against:** "right agent" beats "fair share". If only one agent handles bills, they get every bill.
+- **My words:** _to write_
+
+## 12. Deadlines are checked inside the database, every minute
+
+- **Chosen:** `pg_cron` in Supabase.
+- **Other options:** Vercel's own scheduler, or a separate server that is always on.
+- **For:** free, runs without the website, and close to the data. Vercel's free plan allows only one run a day.
+- **Against:** an alert can be up to a minute late, and the logic is written in SQL.
+- **My words:** _to write_
+
+## 13. Escalation tells people, and doesn't change the urgency
+
+- **Chosen:** alert the agent, then the team leader, then the admin. Each step is sent once.
+- **Other options:** raise the urgency when a ticket is late, or take it away from the agent.
+- **For:** urgency keeps its meaning (how serious the problem is), and reports stay honest.
+- **Against:** if everybody ignores the alerts, nothing else happens.
+- **My words:** _to write_

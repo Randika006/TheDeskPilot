@@ -22,6 +22,19 @@ describe("describeChange", () => {
     }, names)).toBe("changed ticket #7: status from new to waiting, assigned to from empty to Kamala");
   });
 
+  it("describes escalations, categories and reply times", () => {
+    const ticket = { number: 7, status: "new", escalation_level: 1, reply_due_at: "x" };
+    const names = new Map([["u1", "Kamala"], ["c1", "Bill"]]);
+    const link = { user_id: "u1", category_id: "c1" };
+    const rule = { priority: "urgent", reply_minutes: 30 };
+    expect(describeChange({ action: "UPDATE", table_name: "tickets", old_data: ticket, new_data: { ...ticket, escalation_level: 2 } }))
+      .toBe("told the team leader that a reply is overdue on ticket #7");
+    expect(describeChange({ action: "INSERT", table_name: "agent_categories", old_data: null, new_data: link }, names)).toBe("Kamala now handles Bill");
+    expect(describeChange({ action: "DELETE", table_name: "agent_categories", old_data: link, new_data: null }, names)).toBe("Kamala no longer handles Bill");
+    expect(describeChange({ action: "UPDATE", table_name: "reply_rules", old_data: rule, new_data: { ...rule, reply_minutes: 60 } }))
+      .toBe("changed the reply time for urgent tickets: minutes from 30 to 60");
+  });
+
   it("describes joining and invitations", () => {
     const invitation = { email: "a@b.test", role: "agent", accepted_at: null };
     expect(describeChange({ action: "INSERT", table_name: "memberships", old_data: null, new_data: person }))

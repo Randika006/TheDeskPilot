@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 3 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, and tickets with files and live updates are built. Automatic assignment and reply deadlines are next. See [PLAN.md](PLAN.md).
+**Status:** Day 4 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, tickets with files and live updates, automatic assignment, reply deadlines and escalation are built. AI, ratings and reports are next. See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 
@@ -59,6 +59,19 @@ Logging in to one company does not log you in to another, because each address k
 3. Replies go through `add_message`, which also moves the status: a staff reply makes it "Waiting for customer", and a customer reply makes it "Needs a reply".
 4. Internal notes are messages that only staff can read. The database hides them from customers.
 5. Files open through `/desk/files/<id>`, which checks permission and then sends the person to a link that works for one minute.
+
+## What happens by itself
+
+| When | What the system does |
+|---|---|
+| A ticket arrives | The category sets its urgency. It goes to the available agent for that category with the least work |
+| 80% of the reply time has passed | The agent is warned |
+| The reply time has passed | The team leader is alerted, and the ticket moves to Overdue |
+| Twice the reply time has passed | The admin is alerted |
+| An agent leaves, or everyone was away | Waiting tickets go to someone else |
+| 7 days after a ticket is solved | It closes |
+
+Work is counted by urgency: urgent 4, high 3, medium 2, low 1. The database runs `private.every_minute()` with `pg_cron`, so this works even when nobody has the site open. The rules are in [the automation migration](supabase/migrations/20261222071249_automation.sql). Admins change categories, agents and reply times on the Settings page.
 
 ## Commands
 

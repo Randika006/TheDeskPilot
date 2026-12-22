@@ -43,6 +43,9 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Live updates must call `supabase.realtime.setAuth()` before `subscribe()`. Otherwise the browser joins as an anonymous visitor and may receive nothing.
 - `select` boxes don't redraw when somebody else changes the value. Give the form a `key` that contains the value.
 - If a company address fails with `NXDOMAIN` on one network but works on another, that network's DNS is out of date. Compare it with `nslookup <address> 1.1.1.1`.
+- The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
+- Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
+- Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
 - `proxy.ts` is what older Next.js versions called `middleware.ts`.
 
 ## Change log
@@ -51,6 +54,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Day 4, automation:** categories with a starting urgency, fair automatic assignment, agents can stop new tickets, reply deadlines per urgency, warnings and escalation every minute (`pg_cron`), alerts, a Settings page, and an Overdue list. Solved tickets close after 7 days. New migrations `..._automation.sql`, `..._cron.sql`, `..._audit_system_actions.sql`.
 - **First real use of the live site:** sign-up, confirmation email, new company, customer sign-up, a ticket with a photo, a reply and live updates all worked. Email is sent through Resend. Removed an old copy of the domain's DNS from Cloudflare.
 - **Day 3, tickets:** customers report problems with photos and files, staff answer in an inbox that updates by itself, internal notes, statuses, taking and assigning tickets, an error page. New migration `20261222064615_tickets.sql`. Fixed a file link that the browser remembered for the next person on the same computer.
 - **Speed:** `vercel.json` now runs the site's code in Dublin (`dub1`), next to the live database in Ireland. Before, it ran in the USA.
@@ -62,8 +66,8 @@ Newest first.
 ### Not done yet
 
 - Password reset, and sending invitations by email
-- Hiding an internal note, checked by hand on the live site. The automated tests cover it
-- Days 4 to 7 of `PLAN.md`: automation, AI, ratings, reports, evaluation
+- Emailing customers when an agent replies
+- Days 5 to 7 of `PLAN.md`: AI, ratings, reports, evaluation
 
 <!-- BEGIN:nextjs-agent-rules -->
 

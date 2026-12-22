@@ -5,8 +5,10 @@ import { inputStyle, linkStyle, secondaryButton } from "@/components/ui";
 import { requireMember, type Role } from "@/lib/access";
 import { formatSize, formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { CUSTOMER_STATUS, getNames, STAFF_STATUS, TICKET_COLUMNS, type Ticket, type TicketStatus } from "@/lib/tickets";
-import { assignTicket, changeStatus, sendMessage } from "./actions";
+import {
+  CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, STAFF_STATUS, TICKET_COLUMNS, type Ticket, type TicketStatus,
+} from "@/lib/tickets";
+import { assignTicket, changeDetails, changeStatus, sendMessage } from "./actions";
 
 type Attachment = { id: string; message_id: string; file_name: string; content_type: string; size_bytes: number };
 type Message = {
@@ -127,6 +129,9 @@ async function StaffPanel({ companyId, ticket, myId, myRole }: { companyId: stri
       <dl className="space-y-3">
         <Detail name="Customer" value={names.get(ticket.customer_id) ?? "Unknown"} />
         <Detail name="Reported" value={formatTime(ticket.created_at)} />
+        {ticket.reply_due_at && (
+          <Detail name={isOverdue(ticket) ? "Reply overdue since" : "Reply by"} value={formatTime(ticket.reply_due_at)} isLate={isOverdue(ticket)} />
+        )}
         {!canReassign && <Detail name="Assigned to" value={ticket.assigned_to ? names.get(ticket.assigned_to) ?? "Unknown" : "Nobody"} />}
       </dl>
 
@@ -137,6 +142,7 @@ async function StaffPanel({ companyId, ticket, myId, myRole }: { companyId: stri
         </ActionForm>
       )}
       {canReassign && <AssignForm companyId={companyId} ticket={ticket} />}
+      <DetailsForm companyId={companyId} ticket={ticket} />
 
       {/* The key redraws the form when somebody else changes the status. */}
       <ActionForm key={ticket.status} action={changeStatus} button="Change status" buttonStyle={secondaryButton} className="space-y-3">
@@ -172,11 +178,39 @@ async function AssignForm({ companyId, ticket }: { companyId: string; ticket: Ti
   );
 }
 
-function Detail({ name, value }: { name: string; value: string }) {
+async function DetailsForm({ companyId, ticket }: { companyId: string; ticket: Ticket }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("categories").select("id, name, is_active").eq("company_id", companyId).order("name")
+    .overrideTypes<{ id: string; name: string; is_active: boolean }[]>();
+  if (error) throw new Error(`Could not load categories: ${error.message}`);
+  // A category that is no longer in use still shows on the tickets that have it.
+  const categories = data.filter((category) => category.is_active || category.id === ticket.category_id);
+
+  return (
+    <ActionForm
+      key={`${ticket.category_id} ${ticket.priority}`}
+      action={changeDetails} button="Save" buttonStyle={secondaryButton} className="space-y-3"
+    >
+      <input type="hidden" name="ticket_id" value={ticket.id} />
+      <label htmlFor="category_id" className="block font-medium">Category</label>
+      <select id="category_id" name="category_id" defaultValue={ticket.category_id ?? ""} className={`w-full ${inputStyle}`}>
+        <option value="">None</option>
+        {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+      </select>
+      <label htmlFor="priority" className="block font-medium">Urgency</label>
+      <select id="priority" name="priority" defaultValue={ticket.priority} className={`w-full ${inputStyle}`}>
+        {PRIORITIES.map((priority) => <option key={priority} value={priority}>{PRIORITY_NAMES[priority]}</option>)}
+      </select>
+    </ActionForm>
+  );
+}
+
+function Detail({ name, value, isLate }: { name: string; value: string; isLate?: boolean }) {
   return (
     <div>
       <dt className="text-sm text-slate-600">{name}</dt>
-      <dd className="font-medium break-words">{value}</dd>
+      <dd className={`font-medium break-words ${isLate ? "text-red-700" : ""}`}>{value}</dd>
     </div>
   );
 }

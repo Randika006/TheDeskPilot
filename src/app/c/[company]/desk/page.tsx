@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { primaryButton } from "@/components/ui";
+import { ActionForm } from "@/components/action-form";
+import { primaryButton, secondaryButton } from "@/components/ui";
 import { requireMember, type Company } from "@/lib/access";
 import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { CUSTOMER_STATUS, getNames, isView, STAFF_STATUS, TICKET_COLUMNS, VIEWS, type Ticket, type View } from "@/lib/tickets";
+import {
+  CUSTOMER_STATUS, getNames, isOverdue, isView, PRIORITY_NAMES, STAFF_STATUS, TICKET_COLUMNS, VIEWS, type Ticket, type View,
+} from "@/lib/tickets";
+import { setAvailability } from "./actions";
 
 const LIMIT = 100;
 
@@ -12,7 +16,12 @@ export default async function DeskPage({ searchParams }: PageProps<"/c/[company]
   if (membership.role === "customer") return <CustomerTickets company={company} personId={person.id} />;
 
   const { show } = await searchParams;
-  return <StaffInbox company={company} personId={person.id} view={isView(show) ? show : "reply"} />;
+  return (
+    <div className="space-y-6">
+      {membership.role === "agent" && <Availability companyId={company.id} personId={person.id} />}
+      <StaffInbox company={company} personId={person.id} view={isView(show) ? show : "reply"} />
+    </div>
+  );
 }
 
 async function CustomerTickets({ company, personId }: { company: Company; personId: string }) {
@@ -45,9 +54,12 @@ async function StaffInbox({ company, personId, view }: { company: Company; perso
     .eq("company_id", company.id).in("status", VIEWS[view].statuses);
   if (view === "mine") query = query.eq("assigned_to", personId);
 
-  // Whoever has waited longest comes first, except in the finished list.
+  if (view === "overdue") query = query.lt("reply_due_at", new Date().toISOString());
+
+  // The next reply that is due comes first. Finished and answered tickets have
+  // no deadline, so there the newest change comes first.
   const { data: tickets, error } = await query
-    .order("updated_at", { ascending: view !== "done" }).limit(LIMIT)
+    .order("reply_due_at", { ascending: true, nullsFirst: false }).order("updated_at", { ascending: false }).limit(LIMIT)
     .overrideTypes<Ticket[]>();
   if (error) throw new Error(`Could not load tickets: ${error.message}`);
   const names = await getNames(company.id, tickets.flatMap((ticket) => [ticket.customer_id, ticket.assigned_to]));
@@ -71,6 +83,7 @@ async function StaffInbox({ company, personId, view }: { company: Company; perso
         tickets={tickets}
         empty="No tickets in this list."
         describe={(ticket) => STAFF_STATUS[ticket.status]}
+        urgency={(ticket) => PRIORITY_NAMES[ticket.priority]}
         details={(ticket) =>
           `${names.get(ticket.customer_id)}, ${ticket.assigned_to ? `with ${names.get(ticket.assigned_to)}` : "nobody assigned"}`}
       />
@@ -78,10 +91,28 @@ async function StaffInbox({ company, personId, view }: { company: Company; perso
   );
 }
 
-function TicketList({ tickets, empty, describe, details }: {
+async function Availability({ companyId, personId }: { companyId: string; personId: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("memberships").select("is_available")
+    .eq("company_id", companyId).eq("user_id", personId).single<{ is_available: boolean }>();
+  if (error) throw new Error(`Could not load your availability: ${error.message}`);
+
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3 ${data.is_available ? "border-teal-200 bg-teal-50" : "border-amber-400 bg-amber-50"}`}>
+      <p>{data.is_available ? "You are getting new tickets." : "You are away. New tickets go to other agents."}</p>
+      <ActionForm action={setAvailability} button={data.is_available ? "Stop new tickets" : "I'm back"} buttonStyle={secondaryButton} className="">
+        <input type="hidden" name="is_available" value={String(!data.is_available)} />
+      </ActionForm>
+    </div>
+  );
+}
+
+function TicketList({ tickets, empty, describe, urgency, details }: {
   tickets: Ticket[];
   empty: string;
   describe: (ticket: Ticket) => string;
+  urgency?: (ticket: Ticket) => string; // only staff see how urgent it is
   details?: (ticket: Ticket) => string;
 }) {
   if (tickets.length === 0) return <p className="text-slate-600">{empty}</p>;
@@ -99,8 +130,17 @@ function TicketList({ tickets, empty, describe, details }: {
                 <span className="font-medium break-words">#{ticket.number} {ticket.subject}</span>
                 {details && <span className="block text-sm text-slate-600">{details(ticket)}</span>}
               </span>
+              {urgency && (
+                <span className={ticket.priority === "urgent" ? "font-semibold text-red-700" : "text-slate-700"}>{urgency(ticket)}</span>
+              )}
               <span className="font-medium text-teal-800">{describe(ticket)}</span>
-              <span className="text-sm text-slate-600 tabular-nums">{formatTime(ticket.updated_at)}</span>
+              {urgency && ticket.reply_due_at ? (
+                <span className={`text-sm tabular-nums ${isOverdue(ticket) ? "font-semibold text-red-700" : "text-slate-600"}`}>
+                  {isOverdue(ticket) ? "Overdue since" : "Reply by"} {formatTime(ticket.reply_due_at)}
+                </span>
+              ) : (
+                <span className="text-sm text-slate-600 tabular-nums">{formatTime(ticket.updated_at)}</span>
+              )}
             </Link>
           </li>
         ))}

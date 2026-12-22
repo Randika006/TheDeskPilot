@@ -16,11 +16,21 @@ const FIELD_NAMES: Record<string, string> = {
   accepted_at: "accepted",
   status: "status",
   assigned_to: "assigned to",
+  priority: "urgency",
+  category_id: "category",
+  is_available: "getting new tickets",
+  reply_minutes: "minutes",
 };
 // These always change together with something that matters more.
-const HIDDEN_FIELDS = ["updated_at", "solved_at"];
+const HIDDEN_FIELDS = ["updated_at", "solved_at", "assigned_at", "waiting_since", "reply_due_at", "escalation_level"];
 
-// names turns a user id into a name, for example to show who a ticket went to.
+const ESCALATIONS: Record<number, string> = {
+  1: "warned that a reply is due soon on",
+  2: "told the team leader that a reply is overdue on",
+  3: "told the admin that a customer waited too long on",
+};
+
+// names turns an id into a name, for example to show who a ticket went to.
 export function describeChange(
   { action, table_name, old_data, new_data }: AuditEntry,
   names = new Map<string, string>(),
@@ -37,13 +47,27 @@ export function describeChange(
 
   if (table_name === "tickets" && action === "INSERT") return `reported ticket #${row.number}: ${row.subject}`;
 
-  const subject = table_name === "tickets" ? `ticket #${row.number}` : String(row.full_name ?? row.name ?? row.email ?? table_name);
+  if (table_name === "tickets" && Number(row.escalation_level) > Number(old_data?.escalation_level)) {
+    return `${ESCALATIONS[Number(row.escalation_level)]} ticket #${row.number}`;
+  }
+  if (table_name === "categories" && action === "INSERT") return `added the category ${row.name}`;
+  if (table_name === "agent_categories") {
+    return `${show(row.user_id, names)} ${action === "DELETE" ? "no longer handles" : "now handles"} ${show(row.category_id, names)}`;
+  }
+
+  const subject = subjectOf(table_name, row);
   if (action === "DELETE") return `deleted ${subject}`;
 
   const changes = Object.keys(row)
     .filter((field) => !HIDDEN_FIELDS.includes(field) && old_data?.[field] !== new_data?.[field])
     .map((field) => `${FIELD_NAMES[field] ?? field} from ${show(old_data?.[field], names)} to ${show(new_data?.[field], names)}`);
   return `changed ${subject}: ${changes.join(", ")}`;
+}
+
+function subjectOf(table: string, row: Row): string {
+  if (table === "tickets") return `ticket #${row.number}`;
+  if (table === "reply_rules") return `the reply time for ${row.priority} tickets`;
+  return String(row.full_name ?? row.name ?? row.email ?? table);
 }
 
 function show(value: unknown, names?: Map<string, string>): string {

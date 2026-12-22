@@ -27,7 +27,8 @@ export function LiveUpdates({ companyId }: { companyId: string }) {
     const channel = supabase
       .channel(`company:${companyId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "tickets", filter }, refresh)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, refresh);
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, refresh)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "alerts", filter }, refresh);
 
     // Attach the login before joining. Otherwise we would join as an anonymous
     // visitor, who may not read any rows, and no updates would arrive.

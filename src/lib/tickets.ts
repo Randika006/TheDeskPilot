@@ -2,17 +2,25 @@ import { createClient } from "./supabase/server";
 
 export type TicketStatus = "new" | "open" | "waiting" | "solved" | "closed";
 
+export type Priority = "urgent" | "high" | "medium" | "low";
+export const PRIORITIES: Priority[] = ["urgent", "high", "medium", "low"];
+export const PRIORITY_NAMES: Record<Priority, string> = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low" };
+
 export type Ticket = {
   id: string;
   number: number;
   subject: string;
   status: TicketStatus;
+  priority: Priority;
+  category_id: string | null;
+  reply_due_at: string | null; // empty when nobody is waiting for a reply
   customer_id: string;
   assigned_to: string | null;
   created_at: string;
   updated_at: string;
 };
-export const TICKET_COLUMNS = "id, number, subject, status, customer_id, assigned_to, created_at, updated_at";
+export const TICKET_COLUMNS = 
+  "id, number, subject, status, priority, category_id, reply_due_at, customer_id, assigned_to, created_at, updated_at";
 
 // The same status is described from each side's point of view.
 export const STAFF_STATUS: Record<TicketStatus, string> = {
@@ -33,6 +41,7 @@ export const CUSTOMER_STATUS: Record<TicketStatus, string> = {
 // The lists in the staff inbox.
 export const VIEWS = {
   reply: { name: "Needs a reply", statuses: ["new", "open"] },
+  overdue: { name: "Overdue", statuses: ["new", "open"] },
   mine: { name: "Mine", statuses: ["new", "open", "waiting"] },
   waiting: { name: "Waiting for customer", statuses: ["waiting"] },
   done: { name: "Solved and closed", statuses: ["solved", "closed"] },
@@ -40,6 +49,8 @@ export const VIEWS = {
 export type View = keyof typeof VIEWS;
 
 export const isView = (value: unknown): value is View => typeof value === "string" && Object.hasOwn(VIEWS, value);
+
+export const isOverdue = (ticket: Ticket) => ticket.reply_due_at !== null && new Date(ticket.reply_due_at) < new Date();
 
 // Looks up the names of the people on a page: user id -> name.
 export async function getNames(companyId: string, userIds: (string | null)[]): Promise<Map<string, string>> {
