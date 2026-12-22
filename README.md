@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 2 of 7, in progress. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations and the audit log are built. Tickets are next. See [PLAN.md](PLAN.md).
+**Status:** Day 3 of 7. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations, the audit log, and tickets with files and live updates are built. Automatic assignment and reply deadlines are next. See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 
@@ -52,6 +52,14 @@ People cannot add themselves to a company directly. They use one of three databa
 
 Logging in to one company does not log you in to another, because each address keeps its own session cookie.
 
+## How a ticket works
+
+1. A customer sends a report from `/desk/new`. The browser uploads any files to private storage first, then calls the database function `create_ticket`.
+2. The new ticket appears in every staff inbox without a refresh. [LiveUpdates](src/components/live-updates.tsx) listens for changes and asks the server for fresh content.
+3. Replies go through `add_message`, which also moves the status: a staff reply makes it "Waiting for customer", and a customer reply makes it "Needs a reply".
+4. Internal notes are messages that only staff can read. The database hides them from customers.
+5. Files open through `/desk/files/<id>`, which checks permission and then sends the person to a link that works for one minute.
+
 ## Commands
 
 | Command | What it does |
@@ -70,6 +78,7 @@ GitHub runs the last four on every push to `main` and on every pull request.
 |---|---|
 | `src/app` | Pages |
 | `src/lib` | Shared logic, with its tests beside it |
+| `src/components` | Forms and other shared pieces of pages |
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |

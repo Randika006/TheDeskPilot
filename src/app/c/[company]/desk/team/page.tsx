@@ -2,6 +2,7 @@ import { ActionForm } from "@/components/action-form";
 import { Field, inputStyle, secondaryButton } from "@/components/ui";
 import { requireMember, ROLE_NAMES, STAFF_ROLES, type Role } from "@/lib/access";
 import { siteUrl } from "@/lib/company-address";
+import { formatDay } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cancelInvitation, inviteStaff, updateMember } from "./actions";
 
@@ -86,6 +87,3 @@ function RoleSelect({ label, defaultValue }: { label: string; defaultValue: Role
     </select>
   );
 }
-
-const formatDay = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Colombo" });

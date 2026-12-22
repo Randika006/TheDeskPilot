@@ -1,5 +1,6 @@
 import { requireMember } from "@/lib/access";
 import { describeChange, type AuditEntry } from "@/lib/audit";
+import { formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 type Entry = AuditEntry & { id: number; actor_id: string | null; created_at: string };
@@ -32,7 +33,7 @@ export default async function AuditPage() {
               <tr key={entry.id} className="align-top">
                 <td className="py-3 pr-6 whitespace-nowrap text-slate-600 tabular-nums">{formatTime(entry.created_at)}</td>
                 <td className="py-3 pr-6">{entry.actor_id ? names.get(entry.actor_id) ?? "Unknown person" : "System"}</td>
-                <td className="py-3">{describeChange(entry)}</td>
+                <td className="py-3">{describeChange(entry, names)}</td>
               </tr>
             ))}
           </tbody>
@@ -41,6 +42,3 @@ export default async function AuditPage() {
     </div>
   );
 }
-
-const formatTime = (date: string) =>
-  new Date(date).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" });

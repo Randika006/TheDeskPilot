@@ -16,11 +16,13 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 
 1. Every table has a `company_id`, row level security switched on, and rules built on `private.my_role(company_id)`. `companies` uses its own `id`.
 2. In every migration, first take permissions away from `anon` and `authenticated`, then grant only what is needed. If server code needs the `service_role` key, grant that too, because the live project gives it nothing automatically.
-3. Every new table gets the audit trigger and tests that try to read and change another company's rows.
+3. Every new table gets tests that try to read and change another company's rows. Tables whose rows can change also get the audit trigger. Messages and files can never change, so they are their own record.
 4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
 5. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
 6. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
-7. AI output is a suggestion. A person approves every reply sent to a customer.
+7. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
+8. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
+9. AI output is a suggestion. A person approves every reply sent to a customer.
 
 ## Changing the database
 
@@ -38,6 +40,8 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - After a form redirects, Next.js loads the next page through its own internal address. Always get the visitor's address from `getVisitorHost()`, never from the `host` header directly.
 - The company name rules exist twice: in `src/lib/company-address.ts` and in the database. A test fails if they differ.
 - `/auth/...` is not rewritten to a company page, so one route handles email links for every address.
+- Live updates must call `supabase.realtime.setAuth()` before `subscribe()`. Otherwise the browser joins as an anonymous visitor and may receive nothing.
+- `select` boxes don't redraw when somebody else changes the value. Give the form a `key` that contains the value.
 - `proxy.ts` is what older Next.js versions called `middleware.ts`.
 
 ## Change log
@@ -46,6 +50,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Day 3, tickets:** customers report problems with photos and files, staff answer in an inbox that updates by itself, internal notes, statuses, taking and assigning tickets, an error page. New migration `20261222064615_tickets.sql`. Fixed a file link that the browser remembered for the next person on the same computer.
 - **Speed:** `vercel.json` now runs the site's code in Dublin (`dub1`), next to the live database in Ireland. Before, it ran in the USA.
 - **Rules file:** added this file's rules and change log, and `CLAUDE.md`, which points here.
 - **Day 2, pages** (`50ae7fd`, `c884e31`): sign-up, login, new company, welcome, team, invitations and audit log pages. Loaded the tables into the live database. Fixed logging out of a company site showing the main page.
@@ -56,7 +61,8 @@ Newest first.
 
 - Password reset, and sending invitations by email
 - A real sign-up on the live site, which needs the email settings in `docs/GO-LIVE.md`
-- Days 3 to 7 of `PLAN.md`: tickets, automation, AI, ratings, reports, evaluation
+- Live updates tested against the real Supabase with two signed-in people
+- Days 4 to 7 of `PLAN.md`: automation, AI, ratings, reports, evaluation
 
 <!-- BEGIN:nextjs-agent-rules -->
 

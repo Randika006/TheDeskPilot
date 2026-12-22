@@ -47,3 +47,35 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** simple, works the same on a laptop, and a session on one company's site is never sent to another's.
 - **Against:** someone who belongs to two companies logs in twice, and so does a new admin after creating a company.
 - **My words:** _to write_
+
+## 7. The status says whose turn it is
+
+- **Chosen:** new, needs a reply, waiting for customer, solved, closed. Replies move the status automatically.
+- **Other options:** staff set every status by hand, or a longer list that includes "assigned" and "in progress".
+- **For:** the inbox always shows who is really waiting, and nobody has to remember to update it.
+- **Against:** a "thank you" from the customer opens a solved ticket again.
+- **My words:** _to write_
+
+## 8. Tickets change only through database functions
+
+- **Chosen:** functions such as `add_message` check the rules and make all the changes in one step.
+- **Other options:** let the website update the tables directly, with a security rule for each column.
+- **For:** the message, files and status are saved together or not at all, and the rules are in one place.
+- **Against:** more logic is written in SQL, which fewer people know well.
+- **My words:** _to write_
+
+## 9. Live updates tell the page to refresh
+
+- **Chosen:** when something changes, the page asks our server for fresh content.
+- **Other options:** build the new message in the browser from the live data, or check every few seconds.
+- **For:** one place decides what each person sees, so a note cannot leak through a second path.
+- **Against:** each change makes every open page of that company load again, which would be too much for a very busy company.
+- **My words:** _to write_
+
+## 10. The site runs next to its database
+
+- **Chosen:** the live site's code runs in Dublin, beside the database in Ireland.
+- **Other options:** the default (USA), or moving everything to Mumbai.
+- **For:** one page asks the database several questions, so that distance counts many times. Company pages went from about 1.1 to 0.6 seconds.
+- **Against:** visitors in Sri Lanka are still far from Ireland. Mumbai would be closer, but the live database would have to be created again.
+- **My words:** _to write_

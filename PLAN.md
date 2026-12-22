@@ -100,7 +100,9 @@ Supabase                                  Claude models, through Runware
 
 ### Ticket life cycle
 
-`New -> Assigned -> Waiting for customer <-> In progress -> Solved -> Closed`
+`New -> Waiting for customer <-> Needs a reply -> Solved -> Closed`
+
+The status says whose turn it is. Who the ticket is assigned to is stored separately.
 
 A customer reply to a solved ticket reopens it. A solved ticket closes after a set number of days.
 
