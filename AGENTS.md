@@ -20,9 +20,10 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
 5. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
 6. **Confirm email** stays on in Supabase, because staff invitations trust the confirmed address.
-7. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
-8. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
-9. AI output is a suggestion. A person approves every reply sent to a customer.
+7. The correct answers in `eval/` come from people. Never fill them in with an AI, and never tune a prompt on the `final` tickets.
+8. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
+9. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
+10. AI output is a suggestion. A person approves every reply sent to a customer.
 
 ## Changing the database
 
@@ -54,6 +55,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **AI test set:** 120 made-up tickets in `eval/`, with sheets for people to label. The method is in `eval/README.md`.
 - **Day 4, automation:** categories with a starting urgency, fair automatic assignment, agents can stop new tickets, reply deadlines per urgency, warnings and escalation every minute (`pg_cron`), alerts, a Settings page, and an Overdue list. Solved tickets close after 7 days. New migrations `..._automation.sql`, `..._cron.sql`, `..._audit_system_actions.sql`.
 - **First real use of the live site:** sign-up, confirmation email, new company, customer sign-up, a ticket with a photo, a reply and live updates all worked. Email is sent through Resend. Removed an old copy of the domain's DNS from Cloudflare.
 - **Day 3, tickets:** customers report problems with photos and files, staff answer in an inbox that updates by itself, internal notes, statuses, taking and assigning tickets, an error page. New migration `20261222064615_tickets.sql`. Fixed a file link that the browser remembered for the next person on the same computer.
@@ -66,6 +68,7 @@ Newest first.
 ### Not done yet
 
 - Password reset, and sending invitations by email
+- People still have to label the test tickets in `eval/`
 - Emailing customers when an agent replies
 - Days 5 to 7 of `PLAN.md`: AI, ratings, reports, evaluation
 

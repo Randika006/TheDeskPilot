@@ -42,3 +42,7 @@ next-env.d.ts
 
 # the example file has no secrets, so it is shared
 !.env.example
+
+# the labelling sheets contain the names of the people who filled them in
+/eval/*.xlsx
+~$*
