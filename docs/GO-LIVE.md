@@ -27,3 +27,5 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
 ## Database changes
 
 Every change is a file in `supabase/migrations`. Load it into `deskpilot-dev` first, test it, then load the same file into the live project **before** pushing code that needs it.
+
+The live project gives the server key (`service_role`) no automatic permissions on new tables or functions, but `deskpilot-dev` does. If server code needs that key, grant the permission in the migration itself. Otherwise it works in dev and fails on the live site.
