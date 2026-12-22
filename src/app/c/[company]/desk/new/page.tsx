@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { MessageForm } from "@/components/message-form";
-import { Field, inputStyle, PageHeader, Panel } from "@/components/ui";
+import { SubjectField } from "@/components/subject-field";
+import { inputStyle, PageHeader, Panel } from "@/components/ui";
 import { requireMember } from "@/lib/access";
+import { getHelp } from "@/lib/help";
 import { createClient } from "@/lib/supabase/server";
 import { createTicket } from "./actions";
 
@@ -9,6 +11,7 @@ export const metadata: Metadata = { title: "Report a problem" };
 
 export default async function NewTicketPage() {
   const { company, person } = await requireMember(["customer"]);
+  const { articles } = await getHelp();
   const supabase = await createClient();
   const { data: categories, error } = await supabase
     .from("categories").select("id, name")
@@ -30,7 +33,7 @@ export default async function NewTicketPage() {
             </select>
           </div>
         )}
-        <Field label="Title" name="subject" minLength={3} maxLength={150} hint="For example: No internet since this morning." />
+        <SubjectField articles={articles.map(({ id, title }) => ({ id, title }))} />
       </MessageForm>
       </Panel>
     </div>

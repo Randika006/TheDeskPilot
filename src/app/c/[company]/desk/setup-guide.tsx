@@ -22,7 +22,7 @@ export async function SetupGuide({ company }: { company: Company }) {
   const steps = [
     { done: agents.data.length > 0, href: "/desk/team", name: "Add your first agent", why: "New tickets are given to agents automatically." },
     { done: hasCategories, href: "/desk/settings", name: "Choose who handles what", why: "Then each problem goes to the right person." },
-    { done: hasArticles, href: "/desk/articles", name: "Write your first article", why: "The AI uses your articles when it drafts a reply." },
+    { done: hasArticles, href: "/desk/articles", name: "Write your first article", why: "It helps customers, and the AI uses it to draft replies." },
     { done: hasTickets, href: "/", name: "Share your address with customers", why: `They report problems at ${siteUrl("/", company.slug)}` },
   ];
   const finished = steps.filter((step) => step.done).length;

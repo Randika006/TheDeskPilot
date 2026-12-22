@@ -101,8 +101,8 @@ begin
     insert into public.memberships (company_id, user_id, role, full_name)
     select v_company, u.id, p.role, p.full_name
     from demo_people p join auth.users u on u.email = p.email where p.slug = v_slug;
-    insert into public.articles (company_id, title, body)
-    select v_company, title, body from demo_articles where slug = v_slug;
+    insert into public.articles (company_id, title, body, is_public)
+    select v_company, title, body, true from demo_articles where slug = v_slug;
 
     -- agent1 repairs things. Everybody else gets the other categories.
     insert into public.agent_categories (company_id, category_id, user_id)

@@ -11,13 +11,14 @@ export async function saveArticle(_: FormState, form: FormData): Promise<FormSta
   const id = String(form.get("id") ?? "");
   const title = readField(form, "title");
   const body = readField(form, "body");
+  const is_public = form.get("is_public") === "on";
   if (title.length < 3 || title.length > 120) return { error: "Use a title with 3 to 120 characters." };
   if (body.length < 10 || body.length > 4000) return { error: "Write an answer with 10 to 4,000 characters." };
 
   const supabase = await createClient();
   const { error } = id
-    ? await supabase.from("articles").update({ title, body }).eq("id", id).eq("company_id", company.id)
-    : await supabase.from("articles").insert({ company_id: company.id, title, body });
+    ? await supabase.from("articles").update({ title, body, is_public }).eq("id", id).eq("company_id", company.id)
+    : await supabase.from("articles").insert({ company_id: company.id, title, body, is_public });
   if (error) return { error: "The article could not be saved." };
 
   refresh();

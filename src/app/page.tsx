@@ -1,4 +1,4 @@
-import { Building2, ChartColumn, Clock, Languages, LockKeyhole, MessagesSquare, PenLine, ScrollText, Share2, ShieldCheck } from "lucide-react";
+import { Bell, BookOpen, Building2, ChartColumn, Clock, Languages, LockKeyhole, MessagesSquare, PenLine, ScrollText, Share2, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -21,6 +21,8 @@ const FEATURES = [
   { icon: <MessagesSquare />, title: "One place for every problem", text: "Messages, photos, files and private team notes stay together on one ticket. New messages appear without a refresh." },
   { icon: <Share2 />, title: "Work is shared fairly", text: "Each ticket goes to an agent who handles that kind of problem and has the least work." },
   { icon: <Clock />, title: "Nobody is forgotten", text: "You set the reply times. If a customer waits too long, the agent is warned, then the team leader, then the admin." },
+  { icon: <BookOpen />, title: "A help centre of your own", text: "Write answers to common questions once. Customers can search them, and the AI uses them to draft replies." },
+  { icon: <Bell />, title: "Customers stay informed", text: "They see how far their ticket is and when to expect an answer, and get an email when you reply." },
   { icon: <ChartColumn />, title: "Reports for managers", text: "See how many tickets came in, how fast they were solved, and where customers are unhappy." },
 ];
 
@@ -91,7 +93,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       </Section>
 
       <Section title="What your team gets">
-        <CardList items={FEATURES} className="sm:grid-cols-2" />
+        <CardList items={FEATURES} className="sm:grid-cols-2 lg:grid-cols-3" />
       </Section>
 
       <Section id="ai" title="AI does the reading and typing. People decide." isWhite>
