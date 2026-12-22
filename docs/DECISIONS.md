@@ -143,3 +143,27 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** it caught the most urgent tickets in our test (21 of 25), for about half the price of Opus.
 - **Against:** Opus caught 20, so the difference between them may be luck. Haiku costs 16 times less, but missed 9. We tested only sorting, not summaries or drafts.
 - **My words:** _to write_
+
+## 19. A marketing page with only true claims
+
+- **Chosen:** one page that explains the product, with real pictures of it and made-up data. It says that this is a student project and shows the weak points of the AI.
+- **Other options:** no marketing page, or a typical one with customer logos, quotes and three price plans.
+- **For:** a company must understand the product before it signs up, and we can defend every sentence.
+- **Against:** honest limits may make some visitors leave.
+- **My words:** _to write_
+
+## 20. The database decides who gets an email
+
+- **Chosen:** the website sends emails through Resend, but a database function checks the sender, the limits and the address first.
+- **Other options:** send from the database itself, or let the website read all addresses with the secret key.
+- **For:** a mistake in the website can't give away a list of addresses, and nobody can use our site to send spam.
+- **Against:** with 40 emails a day, some customers get none on a busy day. The reply is still on the site.
+- **My words:** _to write_
+
+## 21. Help articles are private until an admin publishes them
+
+- **Chosen:** one list of articles, with a switch "Show to customers" that is off at first.
+- **Other options:** make every article public, or keep two separate lists.
+- **For:** nothing written for the staff is published by accident, and the AI and the customers use the same answers.
+- **Against:** an admin can forget to publish a useful article.
+- **My words:** _to write_

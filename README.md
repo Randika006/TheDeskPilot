@@ -45,6 +45,7 @@ flowchart TD
   D -->|something changed| B
   C["pg_cron, every minute"] -->|warn, escalate, assign, close| D
   N -->|new ticket, summary, draft| A["Claude, through Runware"]
+  N -->|reply or invitation| E["Resend<br>sends the email"]
 ```
 
 Built with Next.js, TypeScript and Tailwind CSS. Supabase provides the database, logins, files and live updates.
@@ -105,6 +106,19 @@ Logging in to one company does not log you in to another, because each address k
 4. Internal notes are messages that only staff can read. The database hides them from customers.
 5. Files open through `/desk/files/<id>`, which checks permission and then sends the person to a link that works for one minute.
 
+The inbox in [desk/page.tsx](src/app/c/[company]/desk/page.tsx) shows 50 tickets on a page and searches titles and ticket numbers. Customers see their progress and when to expect a reply, but not how urgent we think the problem is.
+
+## Help articles
+
+Admins write answers on the Articles page. The AI uses all of them for its drafts. Those marked "Show to customers" are also public at `/help` on the company's address, through the database function `get_help_articles`. New articles are for staff only until an admin publishes them.
+
+## Emails and passwords
+
+- When staff reply, the customer gets an email with a link, but not the reply itself. Several replies in a row send one email.
+- Invited staff get an email with the sign-up link.
+- The database function decides if an email may be sent, and gives out one address at a time. [src/lib/email.ts](src/lib/email.ts) sends it. Without `RESEND_API_KEY`, everything else still works.
+- `/forgot-password` sends a link for a new password. Its answer is the same whether or not the account exists.
+
 ## What happens by itself
 
 | When | What the system does |
@@ -143,7 +157,9 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 | `src/app` | Pages |
 | `src/lib` | Shared logic, with its tests beside it |
 | `src/lib/ai` | The AI: instructions, requests and saving results |
-| `src/components` | Forms and other shared pieces of pages |
+| `src/components` | Forms and other shared pieces of pages. `ui.tsx` has the basic ones |
+| `src/app/globals.css` | The names of our colours |
+| `src/app/page.tsx` | The marketing page |
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |
@@ -153,9 +169,10 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 
 ## Known limits
 
-- No password reset yet, and customers are not emailed when an agent replies.
-- Invitations are not emailed. The admin sends the sign-up link.
+- We send at most 40 emails a day about replies and invitations, because of our free email plan. After that, people see the news on the site.
+- The buttons and menus are in English only. Messages can be in any language.
 - Reply times count nights and weekends.
-- The inbox shows at most 100 tickets and has no search.
+- The search looks at titles and ticket numbers, not inside messages.
+- No phone app, live chat, WhatsApp, Facebook or two-step login.
 - Vercel doesn't wait for the GitHub checks, so we run them before pushing.
 - The AI missed our own goals for accuracy. See [docs/AI.md](docs/AI.md).

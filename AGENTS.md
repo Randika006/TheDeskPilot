@@ -50,6 +50,8 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
 - Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
+- `src/app/c/[company]/desk/loading.tsx` lets a page start before its checks are finished. The layout still sends strangers to the login first. A missing ticket shows "We can't find that" with status 200.
+- `may_reset` is a cookie that `/auth/confirm` sets for 15 minutes. Without it, `/reset-password` doesn't open.
 - On the site, only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions. `scripts/demo.ts` also uses it, but only a person runs that, by hand.
 - Never send internal notes to `draftReply`. The customer will read the result.
 - Files in `src/lib/ai` import each other with `.ts` at the end, so a script can also run them without Next.js.
@@ -94,6 +96,7 @@ Newest first.
 - Known and accepted: limits are for each account, and someone can make several accounts
 - People still have to judge the drafts in `eval/drafts-to-check.csv`
 - The AI should get a description of each category, not only its name. This needs new test tickets
+- `src/lib/contact.ts` is still empty. The owner must choose a public contact address
 - Load the demo data into the live site
 - "My words" in `docs/DECISIONS.md`, the video and the presentation. See the checklist in `PLAN.md`
 

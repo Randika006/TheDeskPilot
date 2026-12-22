@@ -28,6 +28,14 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
 
 In Vercel, under Settings > Environment Variables, add `RUNWARE_API_KEY` for Production and mark it as sensitive. `SUPABASE_SECRET_KEY` is already there from the Supabase connection. Redeploy after adding a key. Without these keys the site works, with the AI switched off.
 
+## Email settings
+
+The site emails customers about replies and invites staff. In Resend, create a new API key with **sending access** only. In Vercel, add it as `RESEND_API_KEY` for Production, mark it as sensitive, and redeploy. Without the key, everything else works.
+
+The emails for sign-up and new passwords don't use this key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
+
+`src/lib/contact.ts` holds the address that the privacy page shows. Everybody can see it.
+
 ## Demo data
 
 Two made-up companies, Kandy Connect and Ceylon Crafts, with a month of tickets. Load it **on the day you record the video**, shortly before the presentation. It works only once, and the tickets without an answer become overdue after 8 and 24 hours.
