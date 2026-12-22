@@ -1,11 +1,15 @@
-// A speech bubble with a tick: a customer's message that was dealt with.
-// src/app/favicon.ico shows the same drawing.
-export function LogoMark({ className = "size-7" }: { className?: string }) {
+// Our logo: a speech bubble in the shape of a D, whose tail also makes it a P,
+// with a pilot's pointer cut out of it. It has only one colour and the pointer
+// is a real hole, so it works on every background. The same drawing is in
+// src/app/icon.svg and public/brand. See public/brand/README.md
+const LOGO_PATH =
+  "M4 5a3 3 0 0 1 3-3h9.5a12 12 0 0 1 0 24h-4.8l-6 4.62A1.06 1.06 0 0 1 4 29.78z" + // the bubble
+  "M23.3 7.1 7.9 13.2l6.7 2.7 2.7 6.7z"; // the pointer
+
+export function LogoMark({ className = "size-7 text-brand" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="8" className="fill-brand" />
-      <path d="M9 7h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5.5 4.2V22H9a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z" fill="#fff" />
-      <path d="m11.5 14.6 3.2 3.2 6-6.2" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="stroke-brand" />
+      <path fill="currentColor" fillRule="evenodd" d={LOGO_PATH} />
     </svg>
   );
 }

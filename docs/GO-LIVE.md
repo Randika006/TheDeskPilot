@@ -32,6 +32,14 @@ In Vercel, under Settings > Environment Variables, add `RUNWARE_API_KEY` for Pro
 
 The site emails customers about replies and invites staff. In Resend, create a new API key with **sending access** only. In Vercel, add it as `RESEND_API_KEY` for Production, mark it as sensitive, and redeploy. Without the key, everything else works.
 
+**Our design for the emails that Supabase sends:** in the live project, open Authentication > Emails. For each row, paste the subject and the whole content of the file, then save. Do this after the site is live, because the emails load the logo from there.
+
+| Template in Supabase | Subject | File in `supabase/email-templates` |
+|---|---|---|
+| Confirm sign up | Confirm your email address | `confirm-sign-up.html` |
+| Reset password | Choose a new password | `reset-password.html` |
+| Password changed (under security notifications, switch it on) | Your password was changed | `password-changed.html` |
+
 The emails for sign-up and new passwords don't use this key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
 
 `src/lib/contact.ts` holds the address that the privacy page shows. Everybody can see it.

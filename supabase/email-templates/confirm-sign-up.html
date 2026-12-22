@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirm your email address</title>
+<style>
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  .page { background: #0b1716 !important; }
+  .card { background: #13211f !important; border-color: #29403d !important; }
+  .ink { color: #f1f5f9 !important; }
+  .muted { color: #a8b8b6 !important; }
+  .link { color: #5eead4 !important; }
+  .button { background: #5eead4 !important; }
+  .button a { color: #0b1716 !important; }
+}
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#f6f8f8">
+<div style="display:none;max-height:0;overflow:hidden">One click, and your DeskPilot account is ready.</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8f8">
+<tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+<tr><td style="padding:0 0 20px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td><img src="https://thedeskpilot.net/email-logo.png" width="36" height="36" alt="" style="display:block;border:0"></td>
+<td class="ink" style="padding-left:10px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:18px;font-weight:600;color:#0f172a">DeskPilot</td>
+</tr></table>
+</td></tr>
+<tr><td class="card" style="background:#ffffff;border:1px solid #dbe2e6;border-radius:12px;padding:32px 28px 20px">
+<h1 class="ink" style="margin:0 0 16px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:24px;line-height:31px;font-weight:600;color:#0f172a">Confirm your email address</h1>
+<p class="ink" style="margin:0 0 16px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:16px;line-height:25px;color:#0f172a">Welcome to DeskPilot. You created an account with {{ .Email }}. Please confirm that this address is yours.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr>
+<td class="button" style="background:#115e59;border-radius:8px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 24px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none">Confirm my address</a></td>
+</tr></table>
+<p class="muted" style="margin:0 0 12px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:14px;line-height:21px;color:#475569">The link works once, and only for a short time.</p>
+<p class="muted" style="margin:0 0 12px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:14px;line-height:21px;color:#475569">If you didn&#39;t create an account, ignore this email. Nothing will happen.</p>
+<p class="muted" style="margin:0 0 12px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:14px;line-height:21px;color:#475569">If the button doesn&#39;t work, open this link:<br><a class="link" href="{{ .ConfirmationURL }}" style="color:#115e59;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+</td></tr>
+<tr><td style="padding:20px 4px 0">
+<p class="muted" style="margin:0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;font-size:13px;line-height:20px;color:#475569">Sent automatically by DeskPilot. Please don&#39;t answer this email, because nobody reads it. <a class="link" href="https://thedeskpilot.net/privacy" style="color:#115e59">Privacy</a></p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

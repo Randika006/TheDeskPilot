@@ -51,6 +51,8 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
 - Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
 - `src/app/c/[company]/desk/loading.tsx` lets a page start before its checks are finished. The layout still sends strangers to the login first. A missing ticket shows "We can't find that" with status 200.
+- Everything that a person typed goes through `escapeHtml` in `src/lib/email-design.ts` before it goes into an email.
+- The files in `supabase/email-templates` are written by a test. After changing the design, run `npx vitest run -u` and paste them into Supabase again.
 - `may_reset` is a cookie that `/auth/confirm` sets for 15 minutes. Without it, `/reset-password` doesn't open.
 - On the site, only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions. `scripts/demo.ts` also uses it, but only a person runs that, by hand.
 - Never send internal notes to `draftReply`. The customer will read the result.
@@ -64,6 +66,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Logo and email design:** a real logo, a D-shaped speech bubble with a pilot's pointer, for light and dark backgrounds. The files and rules are in `public/brand`. The browser icon follows the visitor's theme. All emails share one design in `src/lib/email-design.ts`, with dark mode and a plain-text version. **The files in `supabase/email-templates` must be pasted into the Supabase dashboard by hand.**
 - **Public help centre:** admins choose which articles customers can read at `/help` on the company's address, with search. Matching articles appear while a customer types the title of a new ticket. Articles are for staff only until an admin ticks "Show to customers". New migration `..._help_centre.sql`. The demo articles are public.
 - **Accounts and emails:** password reset, a My account page, an email to the customer when staff reply, and emailed invitations. The database gives out addresses and keeps the limits: 40 emails a day in total, and for each company 20 replies and 5 invitations. Emails never contain the reply itself. They need `RESEND_API_KEY`; without it the site works and sends nothing. New migration `..._emails_and_accounts.sql`.
 - **Marketing site:** a full front page with real product pictures and made-up data, privacy and terms pages, a better front page for each company, `sitemap.xml`, `robots.txt`, a sharing picture, and security headers in `next.config.ts`. Everything on the front page must be true, and its AI numbers must match `docs/AI.md`. `src/lib/contact.ts` holds the public contact address.

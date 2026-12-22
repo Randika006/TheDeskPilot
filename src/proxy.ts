@@ -53,6 +53,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API routes and static files.
-  matcher: ["/((?!api/|_next/|favicon.ico).*)"],
+  // Skip API routes, static files and the icons, which are the same everywhere.
+  matcher: ["/((?!api/|_next/|favicon.ico|icon.svg|apple-icon.png).*)"],
 };

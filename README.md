@@ -116,7 +116,7 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 
 - When staff reply, the customer gets an email with a link, but not the reply itself. Several replies in a row send one email.
 - Invited staff get an email with the sign-up link.
-- The database function decides if an email may be sent, and gives out one address at a time. [src/lib/email.ts](src/lib/email.ts) sends it. Without `RESEND_API_KEY`, everything else still works.
+- The database function decides if an email may be sent, and gives out one address at a time. [src/lib/email.ts](src/lib/email.ts) sends it, with the design in [src/lib/email-design.ts](src/lib/email-design.ts). Without `RESEND_API_KEY`, everything else still works.
 - `/forgot-password` sends a link for a new password. Its answer is the same whether or not the account exists.
 
 ## What happens by itself
@@ -160,6 +160,8 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 | `src/components` | Forms and other shared pieces of pages. `ui.tsx` has the basic ones |
 | `src/app/globals.css` | The names of our colours |
 | `src/app/page.tsx` | The marketing page |
+| `public/brand` | The logo, and how to use it |
+| `supabase/email-templates` | The emails that Supabase sends for us |
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |
