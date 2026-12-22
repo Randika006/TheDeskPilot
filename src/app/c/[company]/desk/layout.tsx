@@ -1,4 +1,4 @@
-import { Bell, BookOpen, ChartColumn, CirclePlus, Inbox, ScrollText, Settings, Users } from "lucide-react";
+import { Bell, BookOpen, ChartColumn, CirclePlus, CircleUser, Inbox, ScrollText, Settings, Users } from "lucide-react";
 import { logOut } from "@/app/auth/actions";
 import { DeskMenu, type MenuItem } from "@/components/desk-menu";
 import { LiveUpdates } from "@/components/live-updates";
@@ -28,8 +28,9 @@ export default async function DeskLayout({ children }: LayoutProps<"/c/[company]
 function menuFor(role: Role, unread: number): MenuItem[] {
   const icon = "size-5 shrink-0";
   const tickets = { href: "/desk", name: "Tickets", icon: <Inbox aria-hidden className={icon} /> };
+  const account = { href: "/desk/account", name: "My account", icon: <CircleUser aria-hidden className={icon} /> };
   if (role === "customer") {
-    return [tickets, { href: "/desk/new", name: "Report a problem", icon: <CirclePlus aria-hidden className={icon} /> }];
+    return [tickets, { href: "/desk/new", name: "Report a problem", icon: <CirclePlus aria-hidden className={icon} /> }, account];
   }
 
   const items: MenuItem[] = [tickets, { href: "/desk/alerts", name: "Alerts", icon: <Bell aria-hidden className={icon} />, count: unread }];
@@ -44,6 +45,7 @@ function menuFor(role: Role, unread: number): MenuItem[] {
       { href: "/desk/audit", name: "Audit log", icon: <ScrollText aria-hidden className={icon} /> },
     );
   }
+  items.push(account);
   return items;
 }
 

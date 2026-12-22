@@ -62,6 +62,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Accounts and emails:** password reset, a My account page, an email to the customer when staff reply, and emailed invitations. The database gives out addresses and keeps the limits: 40 emails a day in total, and for each company 20 replies and 5 invitations. Emails never contain the reply itself. They need `RESEND_API_KEY`; without it the site works and sends nothing. New migration `..._emails_and_accounts.sql`.
 - **Marketing site:** a full front page with real product pictures and made-up data, privacy and terms pages, a better front page for each company, `sitemap.xml`, `robots.txt`, a sharing picture, and security headers in `next.config.ts`. Everything on the front page must be true, and its AI numbers must match `docs/AI.md`. `src/lib/contact.ts` holds the public contact address.
 - **New desk design:** side menu with icons, a menu button on phones, coloured status labels, search by title or ticket number, counts on each list, pages of 50 tickets, and helpful empty pages. Staff choose "Reply to customer" or "Internal note" before writing, and a note turns the box amber. Customers see their progress and when to expect a reply. New admins get a setup guide. Added `lucide-react` for icons. No database change.
 
@@ -88,12 +89,10 @@ Newest first.
 
 ### Not done yet
 
-- Password reset, and sending invitations by email
 - Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
 - Known and accepted: limits are for each account, and someone can make several accounts
 - People still have to judge the drafts in `eval/drafts-to-check.csv`
 - The AI should get a description of each category, not only its name. This needs new test tickets
-- Emailing customers when an agent replies
 - Load the demo data into the live site
 - "My words" in `docs/DECISIONS.md`, the video and the presentation. See the checklist in `PLAN.md`
 

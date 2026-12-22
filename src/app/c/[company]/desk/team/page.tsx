@@ -57,7 +57,7 @@ export default async function TeamPage() {
           </div>
         </ActionForm>
         <p className="text-muted">
-          We don&apos;t email invitations yet. Send them this link: <span className="font-medium break-all text-slate-900">{siteUrl("/signup", company.slug)}</span>
+          We email them this link. If it doesn&apos;t arrive, send it yourself: <span className="font-medium break-all text-slate-900">{siteUrl("/signup", company.slug)}</span>
         </p>
       </Panel>
 

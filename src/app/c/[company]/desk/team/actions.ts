@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/components/action-form";
 import { requireMember, STAFF_ROLES, type Role } from "@/lib/access";
+import { emailInvitation } from "@/lib/email";
 import { createClient } from "@/lib/supabase/server";
 
 // Only admins get past requireMember(["admin"]). If this check were ever
@@ -15,15 +16,21 @@ export async function inviteStaff(_: FormState, form: FormData): Promise<FormSta
   if (!STAFF_ROLES.includes(role)) return { error: "Choose a role." };
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: invitation, error } = await supabase
     .from("invitations")
-    .insert({ company_id: company.id, email, role, invited_by: person.id });
+    .insert({ company_id: company.id, email, role, invited_by: person.id })
+    .select("id").single<{ id: string }>();
   if (error?.code === "23505") return { error: "That person already has an open invitation." };
   if (error?.code === "DP001") return { error: "That person is already on the team. Change their role or access in the list above." };
   if (error) return { error: "Check the email address and try again." };
 
+  const isSent = await emailInvitation(company, { id: invitation.id, email, role });
   refresh();
-  return { message: `Invitation saved. Ask ${email} to log in here, or to create an account with that address.` };
+  return {
+    message: isSent
+      ? `We have emailed the invitation to ${email}.`
+      : `Invitation saved, but no email was sent. Send ${email} the link below.`,
+  };
 }
 
 export async function cancelInvitation(_: FormState, form: FormData): Promise<FormState> {

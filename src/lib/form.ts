@@ -5,6 +5,14 @@ export function readField(form: FormData, name: string): string {
   return String(form.get(name) ?? "").replaceAll("\r\n", "\n").trim();
 }
 
+export const MIN_PASSWORD = 8;
+
+// Explains what is wrong with a new password, or returns nothing.
+export function findPasswordProblem(password: string): string | undefined {
+  if (password.length < MIN_PASSWORD) return `Use a password with at least ${MIN_PASSWORD} characters.`;
+  if (new TextEncoder().encode(password).length > 72) return "That password is too long. Use a shorter one.";
+}
+
 // Shortens a long file name in the middle, so that it keeps its ending (.jpg).
 export function shortenFileName(name: string, max = 100): string {
   if (name.length <= max) return name;

@@ -1,23 +1,27 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import type { FormState } from "@/components/action-form";
 import { requireMember, STAFF_ROLES } from "@/lib/access";
+import { emailCustomer } from "@/lib/email";
 import { readField } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 
 // The database functions check again that this person may touch this ticket.
 
 export async function sendMessage(_: FormState, form: FormData): Promise<FormState> {
-  await requireMember();
+  const { company, membership } = await requireMember();
+  const ticketId = String(form.get("ticket_id"));
+  const isInternal = form.get("is_internal") === "on";
   const body = readField(form, "body");
   if (!body || body.length > 5000) return { error: "Write a message, up to 5,000 characters." };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("add_message", {
-    p_ticket_id: String(form.get("ticket_id")),
+    p_ticket_id: ticketId,
     p_body: body,
-    p_is_internal: form.get("is_internal") === "on",
+    p_is_internal: isInternal,
     p_files: JSON.parse(String(form.get("uploaded") ?? "[]")),
   });
   if (error?.code === "54000") return { error: "You have sent many messages in the last hour. Please wait a little." };
@@ -25,10 +29,13 @@ export async function sendMessage(_: FormState, form: FormData): Promise<FormSta
 
   // If this started as an AI draft, remember whether the agent changed it.
   const draftId = form.get("draft_id");
-  if (draftId && form.get("is_internal") !== "on") {
+  if (draftId && !isInternal) {
     const isSame = readField(form, "draft_text") === body;
     await supabase.rpc("finish_draft", { p_draft_id: String(draftId), p_outcome: isSame ? "unchanged" : "edited" });
   }
+
+  // Afterwards, so that nobody waits for the email.
+  if (membership.role !== "customer" && !isInternal) after(() => emailCustomer(company, ticketId));
 
   refresh();
   return {};
