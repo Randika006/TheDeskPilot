@@ -1,0 +1,14 @@
+import { notFound } from "next/navigation";
+import { LogInPage } from "@/components/auth-pages";
+import { getCompany } from "@/lib/access";
+
+const NOTICES: Record<string, string> = {
+  new: "Your company is ready. Log in here with the same email and password.",
+  email: "Please log in to continue.",
+};
+
+export default async function Page({ searchParams }: PageProps<"/c/[company]/login">) {
+  const company = await getCompany();
+  if (!company) notFound();
+  return <LogInPage brand={company.name} notice={NOTICES[String((await searchParams).from)]} />;
+}

@@ -196,6 +196,16 @@ begin
 end
 $$;
 
+-- The role this person has been invited to, or empty if there is no invitation.
+create function public.my_invitation(p_company_id uuid)
+returns public.member_role
+language sql stable security definer set search_path = ''
+as $$
+  select i.role from public.invitations i join auth.users u on i.email = lower(u.email)
+  where u.id = auth.uid() and u.email_confirmed_at is not null
+    and i.company_id = p_company_id and i.accepted_at is null and i.expires_at > now()
+$$;
+
 -- Accept an invitation. It must match the person's own confirmed email, so
 -- "Confirm email" must stay switched on in Supabase.
 create function public.accept_invitation(p_company_id uuid, p_full_name text)
@@ -311,6 +321,7 @@ revoke execute on function
   public.get_company(text),
   public.create_company(text, text, text),
   public.join_as_customer(uuid, text),
+  public.my_invitation(uuid),
   public.accept_invitation(uuid, text)
 from public, anon, authenticated;
 
@@ -318,5 +329,6 @@ grant execute on function public.get_company(text) to anon, authenticated;
 grant execute on function
   public.create_company(text, text, text),
   public.join_as_customer(uuid, text),
+  public.my_invitation(uuid),
   public.accept_invitation(uuid, text)
 to authenticated;

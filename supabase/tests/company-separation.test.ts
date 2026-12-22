@@ -159,9 +159,14 @@ describe("invitations", () => {
     await expect(accept(stranger, a.company)).rejects.toThrow(/No open invitation/);
 
     const unconfirmed = await addUser(db, "new@alpha.test", false);
+    const invitedRole = async (user: string) =>
+      (await queryAs<{ role: string | null }>(db, user, "select public.my_invitation($1) as role", [a.company])).rows[0].role;
+    expect(await invitedRole(stranger)).toBeNull();
+    expect(await invitedRole(unconfirmed)).toBeNull();
     await expect(accept(unconfirmed, a.company)).rejects.toThrow(/No open invitation/);
 
     await db.query("update auth.users set email_confirmed_at = now() where id = $1", [unconfirmed]);
+    expect(await invitedRole(unconfirmed)).toBe("team_leader");
     await accept(unconfirmed, a.company);
     expect((await roleOf(unconfirmed, a.company)).role).toBe("team_leader");
     await expect(accept(unconfirmed, a.company)).rejects.toThrow(/No open invitation/); // used once

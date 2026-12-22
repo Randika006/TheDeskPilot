@@ -39,3 +39,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** fast, free, needs no keys, and cannot damage real data.
 - **Against:** it imitates Supabase's login part, so we must also test sign-in on the real project.
 - **My words:** _to write_
+
+## 6. A separate login for each company address
+
+- **Chosen:** the session cookie belongs to one address only.
+- **Other options:** one shared cookie for `*.thedeskpilot.net`, so people log in once.
+- **For:** simple, works the same on a laptop, and a session on one company's site is never sent to another's.
+- **Against:** someone who belongs to two companies logs in twice, and so does a new admin after creating a company.
+- **My words:** _to write_

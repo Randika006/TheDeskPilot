@@ -26,6 +26,12 @@ export function getRootDomain(): string {
   return process.env.ROOT_DOMAIN || "localhost:3000";
 }
 
+// The address the visitor typed. After a form redirects, Next.js loads the next
+// page through its own internal address and keeps the real one in this header.
+export function getVisitorHost(headers: Headers): string {
+  return headers.get("x-forwarded-host") ?? headers.get("host") ?? "";
+}
+
 export function readAddress(host: string, rootDomain: string): Address {
   const name = removePort(host);
   const root = removePort(rootDomain);
@@ -45,4 +51,11 @@ export function readAddress(host: string, rootDomain: string): Address {
 
 function removePort(host: string): string {
   return host.toLowerCase().replace(/:\d+$/, "");
+}
+
+// Full web address of the main site, or of one company.
+export function siteUrl(path: string, slug?: string): string {
+  const root = getRootDomain();
+  const protocol = root.startsWith("localhost") ? "http" : "https";
+  return `${protocol}://${slug ? `${slug}.` : ""}${root}${path}`;
 }

@@ -1,31 +1,55 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getRootDomain, readAddress } from "@/lib/company-address";
+import { getRootDomain, getVisitorHost, readAddress } from "@/lib/company-address";
 
-// Runs before every page. It reads the web address and picks the right space:
-//   thedeskpilot.net/            -> src/app/page.tsx
-//   dialog.thedeskpilot.net/     -> src/app/c/[company]/page.tsx, company = "dialog"
+// Runs before every page and does two jobs.
 //
-// This only chooses which page to show. It is NOT the security check: the
-// database decides what data each person may read.
-export function proxy(request: NextRequest) {
-  const address = readAddress(request.headers.get("host") ?? "", getRootDomain());
+// 1. Reads the web address and picks the right space:
+//      thedeskpilot.net/login         -> src/app/login
+//      dialog.thedeskpilot.net/login  -> src/app/c/[company]/login
+// 2. Keeps people signed in by renewing their session cookie.
+//
+// This is NOT the security check: the database decides what data each person
+// may read.
+export async function proxy(request: NextRequest) {
+  const address = readAddress(getVisitorHost(request.headers), getRootDomain());
   const url = request.nextUrl.clone();
 
   if (address.type === "unknown") {
     return new NextResponse("Address not found", { status: 404 });
   }
-
-  if (address.type === "company") {
-    url.pathname = `/c/${address.slug}${url.pathname}`;
-    return NextResponse.rewrite(url);
-  }
-
   // Company pages open only through the company's own address.
-  if (url.pathname === "/c" || url.pathname.startsWith("/c/")) {
+  if (address.type === "main" && (url.pathname === "/c" || url.pathname.startsWith("/c/"))) {
     return new NextResponse("Page not found", { status: 404 });
   }
 
-  return NextResponse.next();
+  // Links in emails (/auth/...) are handled by the same code for every address.
+  const showCompanyPage = address.type === "company" && !url.pathname.startsWith("/auth/");
+  if (showCompanyPage) url.pathname = `/c/${address.slug}${url.pathname}`;
+
+  const buildResponse = () =>
+    showCompanyPage ? NextResponse.rewrite(url, { request }) : NextResponse.next({ request });
+
+  let response = buildResponse();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet, headers) {
+          // Give the renewed session to the page, and also to the browser.
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = buildResponse();
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        },
+      },
+    },
+  );
+  await supabase.auth.getClaims(); // renews the session if it is about to end
+
+  return response;
 }
 
 export const config = {

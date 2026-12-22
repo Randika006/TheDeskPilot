@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidCompanySlug, readAddress } from "./company-address";
+import { getVisitorHost, isValidCompanySlug, readAddress } from "./company-address";
 
 const ROOT = "deskpilot.test";
 
@@ -32,6 +32,13 @@ describe("readAddress", () => {
     ]) {
       expect(readAddress(host, ROOT), host).toEqual({ type: "unknown" });
     }
+  });
+});
+
+describe("getVisitorHost", () => {
+  it("prefers the address the visitor typed over an internal one", () => {
+    expect(getVisitorHost(new Headers({ host: "localhost:3000", "x-forwarded-host": "acme.localhost:3000" }))).toBe("acme.localhost:3000");
+    expect(getVisitorHost(new Headers({ host: "acme.localhost:3000" }))).toBe("acme.localhost:3000");
   });
 });
 

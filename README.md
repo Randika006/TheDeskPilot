@@ -2,7 +2,7 @@
 
 An online customer support system that many companies can share. Customers report problems as tickets, and each company's staff answer them in that company's own private space.
 
-**Status:** Day 2 of 7, in progress. The site is live at https://thedeskpilot.net and every company address works. The database rules for companies and roles are written and tested, but not connected to the website yet. See [PLAN.md](PLAN.md).
+**Status:** Day 2 of 7, in progress. The site is live at https://thedeskpilot.net and every company address works. Company sign-up, login, roles, staff invitations and the audit log are built. Tickets are next. See [PLAN.md](PLAN.md).
 
 ## Run it on your computer
 
@@ -15,14 +15,17 @@ npm run dev
 ```
 
 - Main website: http://localhost:3000
-- A company's space: http://test.localhost:3000
+- A company's space, once you have created it: http://your-company.localhost:3000
+
+Fill in the two `NEXT_PUBLIC_SUPABASE_...` values in `.env.local` from the `deskpilot-dev` project. Supabase settings are listed in [docs/GO-LIVE.md](docs/GO-LIVE.md).
 
 ## How a company gets its own address
 
 1. A visitor opens `dialog.thedeskpilot.net`.
 2. [src/proxy.ts](src/proxy.ts) runs before the page and reads the address.
 3. [src/lib/company-address.ts](src/lib/company-address.ts) decides whether it is the main website, a company, or not ours.
-4. For a company, the proxy shows `src/app/c/[company]/page.tsx` with `company = "dialog"`. The visitor's address bar doesn't change.
+4. For a company, the proxy shows the pages in `src/app/c/[company]`. The visitor's address bar doesn't change.
+5. `getCompany()` in [src/lib/access.ts](src/lib/access.ts) looks the company up. If it isn't registered, the visitor sees "not found".
 
 This only chooses the page. Protecting each company's data is the database's job.
 
@@ -36,6 +39,18 @@ Every row belongs to a company. Postgres checks each query against one question,
 The tests run the real migration files in an in-memory Postgres (PGlite), so they need no accounts or keys.
 
 People cannot add themselves to a company directly. They use one of three database functions: `create_company`, `join_as_customer` or `accept_invitation`. Every change is written to `audit_log`, which nobody can edit.
+
+## Who can open which page
+
+`requireMember()` in [src/lib/access.ts](src/lib/access.ts) runs at the top of every private page and action. It asks: which company is this, who is signed in, and what is their role? Then it sends people to the right place:
+
+| Visitor | Goes to |
+|---|---|
+| Not signed in | `/login` |
+| Signed in, not a member | `/welcome`, to accept an invitation or continue as a customer |
+| Member with the wrong role | `/desk` |
+
+Logging in to one company does not log you in to another, because each address keeps its own session cookie.
 
 ## Commands
 

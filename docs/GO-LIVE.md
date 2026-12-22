@@ -9,3 +9,21 @@ Do these in order. Steps 1 to 3 need your own accounts.
 5. **Check automatic updates:** push a small change, then open `/api/health` on the live site. `version` should match the new commit on GitHub.
 
 If you change `ROOT_DOMAIN` in Vercel, redeploy so it takes effect.
+
+## Supabase settings
+
+Set these in both projects (`deskpilot-dev` and the live one), under Authentication.
+
+1. **Confirm email** must stay on. Staff invitations trust the confirmed email address, so switching it off would let someone claim another person's invitation.
+2. **URL configuration:**
+
+   | Setting | Live project | `deskpilot-dev` |
+   |---|---|---|
+   | Site URL | `https://thedeskpilot.net` | `http://localhost:3000` |
+   | Redirect URLs | `https://thedeskpilot.net/auth/confirm` and `https://*.thedeskpilot.net/auth/confirm` | `http://localhost:3000/auth/confirm` and `http://*.localhost:3000/auth/confirm` |
+
+3. **Email (SMTP):** host `smtp.resend.com`, port `465`, username `resend`, password: a Resend API key with sending access only. Sender: `no-reply@mail.thedeskpilot.net`, name `DeskPilot`.
+
+## Database changes
+
+Every change is a file in `supabase/migrations`. Load it into `deskpilot-dev` first, test it, then load the same file into the live project **before** pushing code that needs it.
