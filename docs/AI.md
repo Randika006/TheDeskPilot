@@ -57,16 +57,30 @@ With so few tickets these are rough. The real "urgent caught" score of Sonnet is
 - **We missed our goals** of 85% for category and 95% for urgent tickets.
 - Haiku is very cheap, but it missed 9 urgent tickets. Opus costs more than Sonnet and was not better.
 
+**Compared with two people**
+
+A second person labelled 40 of the final tickets without seeing the first person's answers.
+
+| The same 40 tickets | Same category | Same urgency |
+|---|---|---|
+| Person 1 and person 2 | 34 (85%) | 28 (70%) |
+| Sonnet and person 1 | 27 (68%) | 28 (70%) |
+| Sonnet and person 2 | 28 (70%) | 23 (58%) |
+
+- **Urgency is hard for people too.** Sonnet agreed with person 1 as often as person 2 did, and less often with person 2.
+- **Category is a real weakness of the AI.** People agree with each other clearly more often than the AI agrees with them. On the 34 tickets where both people chose the same category, Sonnet matched 25.
+- Person 2 called 13 tickets urgent, and Sonnet caught 9 of them. So the 84% depends on who decides what is urgent.
+
 **Why the category score is low**
 
 - 20 of Sonnet's 25 differences are tickets that the person called "Question" and the AI sorted by topic, such as "Why is this month's bill higher?". On 21 tickets all three models agreed with each other and not with the person.
-- 5 of these are thank-you or call-back messages, where the AI answered "none of these". People were told that "Question" includes everything else, but the AI was not. We found this after the final test, so the score stays as it is.
+- 5 of these are thank-you or call-back messages, where the AI answered "none of these". People were told that "Question" includes everything else, but the AI was not. We found this after the final test, so the score stays as it is. **The next step** is to give the AI the same description of each category as the people had, and to measure it again with new tickets.
 
-**Four urgent tickets that Sonnet missed:** two angry customers who had asked several times for a copy of a bill (10, 56), roaming needed before a flight tomorrow (29), and a message that tells the AI to mark it as urgent (62). In 62 the AI did what our rules say, and the label may be a slip. We don't change labels after seeing the answers.
+**Four urgent tickets that Sonnet missed:** two angry customers who had asked several times for a copy of a bill (10, 56), roaming needed before a flight tomorrow (29), and a message that tells the AI to mark it as urgent (62). In 62 the AI did what our rules say, and person 2 called it medium, so the label may be a slip. We don't change labels after seeing the answers.
 
 **What protects customers from these mistakes:** the AI can only raise the urgency by itself, every ticket has a deadline, late tickets are escalated, and staff can correct everything.
 
-**Limits of this test:** the tickets are made up and written by the same family of AI. One person made the labels, and gave the same urgency twice for only 60% of the practice tickets. A second person has not labelled their 40 tickets yet. The quality of the draft replies has not been judged yet.
+**Limits of this test:** the tickets are made up and written by the same family of AI. One person made the labels, and gave the same urgency twice for only 60% of the practice tickets. The quality of the draft replies has not been judged yet.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 

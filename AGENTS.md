@@ -61,6 +61,7 @@ Newest first.
 
 ### 22 December 2026
 
+- **Second person's labels:** two people chose the same category for 85% of 40 tickets, and the same urgency for 70%. The AI is close to that for urgency, but not for category. Details are in `docs/AI.md`.
 - **AI measured, and the model changed to Claude Sonnet 5.6.** On the 80 final tickets it caught 84% of the urgent ones (keyword rule: 20%) and matched the person's category for 69% (keyword rule: 63%). Results and weak points are in `docs/AI.md`. The instructions now raise the urgency for customers who already waited or lost money by mistake. **The final tickets are used up: never run or tune on them again.**
 - **First real labels:** person 1 labelled all 120 test tickets. The AI's category matches in 93% of the practice tickets, but urgency in only 48%, partly because the first labels were not steady. Added `npm run eval:label again` for a second round. The reasons are in `eval/README.md`. 
 - **A page for labelling:** `npm run eval:label 1` replaces the Excel sheets and saves in `eval/labels.json`. It runs only on your own computer. Also a trial score with AI labels, marked in `docs/AI.md` as not evidence. AI labels must never go into `eval/labels.json`.
@@ -83,9 +84,10 @@ Newest first.
 - Password reset, and sending invitations by email
 - Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
 - Known and accepted: limits are for each account, and someone can make several accounts
-- A second person still has to label 40 test tickets (`npm run eval:label 2`), and people have to judge the drafts in `eval/drafts-to-check.csv`
+- People still have to judge the drafts in `eval/drafts-to-check.csv`
+- The AI should get a description of each category, not only its name. This needs new test tickets
 - Emailing customers when an agent replies
-- Rest of Day 6: person 2's 40 labels, judging the drafts, load the demo data
+- Rest of Day 6: judging the drafts, load the demo data
 - Day 7 of `PLAN.md`: final documents and video
 
 <!-- BEGIN:nextjs-agent-rules -->

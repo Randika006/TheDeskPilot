@@ -29,6 +29,12 @@
 | claude-sonnet-5-6 | $3.48 | 1.7 s | 0 |
 | claude-haiku-5-5 | $0.22 | 2.2 s | 0 |
 
+## Two people, the same tickets
+
+| Category | Urgency | Mood |
+|---|---|---|
+| 85% (34/40) | 70% (28/40) | 75% (30/40) |
+
 ## Mistakes, by ticket number
 
 |  | Urgent tickets missed | Wrong category |
