@@ -59,10 +59,11 @@ describe("isEmail", () => {
 });
 
 describe("safeNext", () => {
-  it("allows only pages of the desk", () => {
+  it("allows only pages of the desk and the superadmin panel", () => {
     expect(safeNext("/desk/tickets/12")).toBe("/desk/tickets/12");
     expect(safeNext("/desk?show=mine")).toBe("/desk?show=mine");
-    for (const bad of ["https://evil.test", "//evil.test", "/desk//evil.test", "/desk/../login", "/deskx", "/desk\\evil", 7, undefined]) {
+    expect(safeNext("/platform/code")).toBe("/platform/code");
+    for (const bad of ["https://evil.test", "//evil.test", "/desk//evil.test", "/desk/../login", "/deskx", "/platformx", "/desk\\evil", 7, undefined]) {
       expect(safeNext(bad), String(bad)).toBeUndefined();
     }
   });

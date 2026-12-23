@@ -159,7 +159,7 @@ Every value is checked twice: by the page, to give a friendly message, and by th
 
 The owners of DeskPilot sign in to `thedeskpilot.net/platform`. They see how many companies, people and tickets there are, how much AI each company uses, and can **pause** a company (its desk closes, nothing is deleted) or switch its **AI** off. They never see any company's customers, tickets or messages: the database refuses it. A superadmin is not a company role, and is added only by hand in the database. Being a superadmin gives no access to any company; an owner who is also a member of a company sees it only in that role.
 
-The panel needs a normal login (password or emailed code) **and** a code from an authenticator app. The database checks the second step (the `aal2` mark in the login), not only the page. Supabase also asks for that code before such an account can change its password.
+The panel needs a normal login (password or emailed code) **and** a code from an authenticator app. Someone who isn't logged in is sent to the login and comes back to the panel afterwards; a logged-in person who isn't a superadmin sees "not found". The database checks the second step (the `aal2` mark in the login), not only the page. Supabase also asks for that code before such an account can change its password.
 
 ## AI
 

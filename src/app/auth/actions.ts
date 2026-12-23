@@ -36,8 +36,11 @@ async function isAllowed(email: string, kind: "code" | "reset" | "login" | "chec
 // After logging in: the page they wanted, or their first page. On a company's
 // site, /desk/overview sends agents and customers on to /desk.
 async function firstPage(form?: FormData): Promise<string> {
-  if (!(await getCompany())) return "/companies";
-  return safeNext(form?.get("next")) ?? "/desk/overview";
+  const next = safeNext(form?.get("next"));
+  // On the main site the only page to come back to is the superadmin panel.
+  // Desk pages belong to a company's own address.
+  if (!(await getCompany())) return next?.startsWith("/platform") ? next : "/companies";
+  return next?.startsWith("/desk") ? next : "/desk/overview";
 }
 
 export async function logIn(_: FormState, form: FormData): Promise<FormState> {
@@ -98,7 +101,7 @@ export async function checkCode(_: FormState, form: FormData): Promise<FormState
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error || !data.user) return { error: "That code is wrong or too old. Check it, or ask for a new one." };
-  if (!company) redirect("/companies");
+  if (!company) redirect(await firstPage(form));
 
   // Someone who was invited to the staff decides on the welcome page.
   const { data: invitedRole } = await supabase.rpc("my_invitation", { p_company_id: company.id });

@@ -42,7 +42,7 @@ export function isEmail(email: string): boolean {
 // such as another website, is ignored.
 export function safeNext(path: unknown): string | undefined {
   if (typeof path !== "string" || path.includes("//") || path.includes("..")) return undefined;
-  return /^\/desk([/?][\w\-./%?=&]*)?$/.test(path) ? path : undefined;
+  return /^\/(desk|platform)([/?][\w\-./%?=&]*)?$/.test(path) ? path : undefined;
 }
 
 export type Upload = { path: string; name: string };

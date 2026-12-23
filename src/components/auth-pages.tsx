@@ -12,11 +12,11 @@ import { Field, FormPage, linkStyle, secondaryButton } from "./ui";
 // Signing up needs no password: an emailed code proves the address first. A
 // password chosen before that could belong to a stranger, so people choose one
 // afterwards on My account (see supabase/migrations/..._no_password_before_confirming.sql).
-export function SignUpPage({ brand, title, intro }: { brand?: string; title: string; intro: string }) {
+export function SignUpPage({ brand, title, intro, next }: { brand?: string; title: string; intro: string; next?: string }) {
   return (
     <FormPage brand={brand} title={title} intro={intro}>
       <FlightPaths />
-      <CodeLogin button="Continue" hint="Already have an account? Use the same email, and the code logs you in." />
+      <CodeLogin next={next} button="Continue" hint="Already have an account? Use the same email, and the code logs you in." />
       <p className="text-sm text-muted">
         By continuing you accept the <a href={siteUrl("/terms")} className={linkStyle}>terms</a>. See also our <a href={siteUrl("/privacy")} className={linkStyle}>privacy page</a>.
       </p>
@@ -39,7 +39,7 @@ export function LogInPage({ brand, notice, next }: { brand?: string; notice?: st
           Customer? Get a code by email
         </Link>
       ) : (
-        <Link href="/signup" className={`w-full ${secondaryButton}`}>No password? Get a code by email</Link>
+        <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className={`w-full ${secondaryButton}`}>No password? Get a code by email</Link>
       )}
       <ActionForm action={logIn} button="Log in">
         {next && <input type="hidden" name="next" value={next} />}

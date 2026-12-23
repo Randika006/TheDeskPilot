@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { logOut } from "@/app/auth/actions";
 import { FormPage, secondaryButton } from "@/components/ui";
-import { getPlatformAccess } from "@/lib/platform";
+import { getPlatformAccess, sendStrangersToLogin } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { checkAppCode } from "../actions";
 import { AppCode, AppSetup } from "./app-setup";
@@ -13,7 +13,10 @@ export const metadata: Metadata = { title: "Second step" };
 // The second step of the superadmin's login: a code from an authenticator app.
 export default async function CodePage() {
   const access = await getPlatformAccess();
-  if (access === "none") notFound();
+  if (access === "none") {
+    await sendStrangersToLogin();
+    notFound();
+  }
   if (access === "open") redirect("/platform");
 
   const supabase = await createClient();
