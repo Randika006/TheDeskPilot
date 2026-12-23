@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import type { FormState } from "@/components/action-form";
 import { requireMember, STAFF_ROLES } from "@/lib/access";
-import { draftReply, summarise, type Line } from "@/lib/ai/conversation";
+import { draftReply, summarise, translate, type Line } from "@/lib/ai/conversation";
 import { runAI, saveDraft, saveSummary } from "@/lib/ai/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,7 +50,8 @@ export async function writeDraft(ticketId: string): Promise<Draft> {
     const supabase = await createClient();
     const [{ subject, lines }, articles] = await Promise.all([
       loadConversation(company.id, ticketId),
-      supabase.from("articles").select("title, body").eq("company_id", company.id).order("title").limit(50)
+      // Only articles that customers may read: a draft must never quote a staff-only one.
+      supabase.from("articles").select("title, body").eq("company_id", company.id).eq("is_public", true).order("title").limit(50)
         .overrideTypes<{ title: string; body: string }[]>(),
     ]);
     const draft = await runAI("draft", company.id, () =>
@@ -67,5 +68,25 @@ export async function writeDraft(ticketId: string): Promise<Draft> {
   } catch (error) {
     console.error("The AI could not write a draft:", error);
     return { error: "A draft isn't available right now. Please write the reply yourself." };
+  }
+}
+
+export type Translation = { language: string; english: string } | { error: string };
+
+// Translates one customer message for staff. It is shown under the message and
+// not saved, like a dictionary next to the page.
+export async function translateMessage(messageId: string): Promise<Translation> {
+  const { company } = await requireMember(STAFF_ROLES);
+  try {
+    // Loaded as this staff member, with the company: the database returns
+    // nothing if they may not see it.
+    const supabase = await createClient();
+    const { data: message } = await supabase.from("messages").select("body")
+      .eq("company_id", company.id).eq("id", messageId).eq("from_staff", false).maybeSingle<{ body: string }>();
+    if (!message) throw new Error("Message not found");
+    return await runAI("translate", company.id, () => translate(message.body));
+  } catch (error) {
+    console.error("The AI could not translate a message:", error);
+    return { error: "A translation isn't available right now." };
   }
 }

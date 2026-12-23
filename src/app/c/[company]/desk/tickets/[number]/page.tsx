@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { DraftButton } from "@/components/draft-button";
 import { KeepAtEnd } from "@/components/keep-at-end";
 import { MessageForm } from "@/components/message-form";
+import { TranslateButton } from "@/components/translate-button";
 import { Badge, inputStyle, linkStyle, Panel, secondaryButton } from "@/components/ui";
 import { requireMember, type Role } from "@/lib/access";
 import { triageTicket } from "@/lib/ai/server";
@@ -17,7 +18,7 @@ import {
   type Ticket, type TicketStatus,
 } from "@/lib/tickets";
 import { assignTicket, changeDetails, changeStatus, sendMessage } from "./actions";
-import { writeDraft } from "./ai-actions";
+import { translateMessage, writeDraft, type Translation } from "./ai-actions";
 import { AI_COLUMNS, AIPanel, type TicketAI } from "./ai-panel";
 import { Progress } from "./progress";
 import { RatingBox, type Rating } from "./rating";
@@ -98,6 +99,8 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
               isMine={message.author_id === person.id}
               isChat={!isStaff}
               files={files.data.filter((file) => file.message_id === message.id)}
+              // Staff can translate any customer message, while the AI is on.
+              translate={isAIOn && !message.from_staff ? translateMessage.bind(null, message.id) : undefined}
             />
           ))}
         </ol>
@@ -164,7 +167,10 @@ async function isAIEnabled(companyId: string): Promise<boolean> {
 const isOlderThanAMinute = (date: string) => Date.now() - new Date(date).getTime() > 60_000;
 
 // Customers see a chat, with their own messages on the right.
-function MessageItem({ message, isMine, isChat, files }: { message: Message; isMine: boolean; isChat: boolean; files: Attachment[] }) {
+function MessageItem({ message, isMine, isChat, files, translate }: {
+  message: Message; isMine: boolean; isChat: boolean; files: Attachment[];
+  translate?: () => Promise<Translation>;
+}) {
   const color = message.is_internal
     ? "border-amber-400 bg-amber-50"
     : message.from_staff ? "border-brand-line bg-brand-soft" : "border-line bg-white";
@@ -177,6 +183,7 @@ function MessageItem({ message, isMine, isChat, files }: { message: Message; isM
         <time dateTime={message.created_at}>{formatTime(message.created_at)}</time>
       </p>
       <p className="whitespace-pre-wrap break-words">{message.body}</p>
+      {translate && <TranslateButton translate={translate} />}
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-4">
           {files.map((file) => (

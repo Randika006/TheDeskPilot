@@ -115,7 +115,7 @@ Admins get a chat link and a one-line website snippet on the Share page. The sni
 
 ## Help articles
 
-Admins write answers on the Articles page. The AI uses all of them for its drafts. Those marked "Show to customers" are also public at `/help` on the company's address, through the database function `get_help_articles`. New articles are for staff only until an admin publishes them.
+Admins write answers on the Articles page. Those marked "Show to customers" are public at `/help` on the company's address, through the database function `get_help_articles`. New articles are for staff only until an admin publishes them. The AI drafts replies only from public articles, so a draft can never quote a staff-only one.
 
 ## Signing in
 
@@ -127,6 +127,7 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 ## Emails and passwords
 
 - When staff reply, the customer gets an email with a link, but not the reply itself. Several replies in a row send one email.
+- When staff mark a ticket solved, the customer gets an email that asks them to rate the service. Once for each time it is solved.
 - Invited staff get an email with the sign-up link.
 - The database function decides if an email may be sent, and gives out one address at a time. [src/lib/email.ts](src/lib/email.ts) sends it, with the design in [src/lib/email-design.ts](src/lib/email-design.ts). Without `RESEND_API_KEY`, everything else still works.
 - `/forgot-password` sends a link for a new password. Its answer is the same whether or not the account exists.
@@ -140,6 +141,7 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 | The reply time has passed | The team leader is alerted, and the ticket moves to Overdue |
 | Twice the reply time has passed | The admin is alerted |
 | An agent leaves, or everyone was away | Waiting tickets go to someone else |
+| Staff change the category of a ticket that needs an answer | If its agent doesn't handle the new category and an available agent does, the ticket moves to that agent |
 | 7 days after a ticket is solved | It closes |
 
 Work is counted by urgency: urgent 4, high 3, medium 2, low 1. The database runs `private.every_minute()` with `pg_cron`, so this works even when nobody has the site open. The rules are in [the automation migration](supabase/migrations/20261222071249_automation.sql). Admins change categories, agents and reply times on the Settings page.
@@ -153,7 +155,7 @@ Every value is checked twice: by the page, to give a friendly message, and by th
 - Uploads must be stored as `company/person/random id`, and file names can't contain control characters.
 - Search words and page numbers are cut to sensible limits, without splitting an emoji in two.
 
-**Login limits:** `allow_auth_request` counts requests for codes, accounts, password links, logins and code checks, for each email and each visitor's internet address. For example, 5 codes an hour for one email. Supabase's own limits can't do this, because all requests reach it from our server.
+**Login limits:** `allow_auth_request` counts requests for codes, accounts, password links, logins and code checks, for each email and each visitor's internet address. For example, 5 codes an hour for one email. Supabase's own limits can't do this, because all requests reach it from our server. Only our server may call it, with the secret key in [src/lib/server-key.ts](src/lib/server-key.ts), so nobody can use up someone else's limit by calling the database directly.
 
 ## Running DeskPilot itself (superadmin)
 
@@ -163,7 +165,7 @@ The panel needs a normal login (password or emailed code) **and** a code from an
 
 ## AI
 
-Claude models, through Runware, sort new tickets, summarise long conversations and draft replies. A person approves everything a customer reads, and the site works without the AI. See [docs/AI.md](docs/AI.md) for what it may do, how mistakes are caught, and how it is measured.
+Claude models, through Runware, sort new tickets, summarise long conversations, draft replies, and translate any customer message into English when staff ask. A person approves everything a customer reads, and the site works without the AI. See [docs/AI.md](docs/AI.md) for what it may do, how mistakes are caught, and how it is measured.
 
 ## Commands
 

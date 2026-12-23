@@ -216,3 +216,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** small change, one place to read, easy to test. Single columns can't be hidden, because staff and customers use the same database role. A separate table would change many functions late in the week.
 - **Against:** customers get no live updates for ticket changes, only for new messages. A ticket closed without a message shows up on their next page load. Every customer page must use the function, not the table.
 - **My words:** _to write_
+
+## 28. Staff translate a customer message only when they ask
+
+- **Chosen:** a "Translate to English" button under each customer message, for staff. The AI translates that one message, and the answer is shown under it, not saved.
+- **Other options:** translate every message automatically when it arrives; save each translation; no translation after the first message.
+- **For:** no cost for messages that are already in English or that staff can read, nothing new to store or protect, and the original always stays in view. Customers often write a later reply in Sinhala or Tamil, which the sorting step never saw.
+- **Against:** staff wait a few seconds, and translating the same message twice costs twice. Translations have not been measured.
+- **My words:** _to write_

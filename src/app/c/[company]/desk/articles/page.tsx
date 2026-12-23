@@ -20,7 +20,7 @@ export default async function ArticlesPage() {
     <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Articles"
-        intro="Your company's answers to common problems. The AI uses all of them when it drafts a reply. You choose which ones customers can read in your help centre."
+        intro="Your company's answers to common problems. You choose which ones customers can read in your help centre. The AI drafts replies only from those, so it never quotes a staff-only article."
       />
       {articles.length > 0 && (
         <Panel title="Your articles">

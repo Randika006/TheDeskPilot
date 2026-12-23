@@ -63,7 +63,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Everything that a person typed goes through `escapeHtml` in `src/lib/email-design.ts` before it goes into an email.
 - The files in `supabase/email-templates` are written by a test. After changing the design, run `npx vitest run -u` and paste them into Supabase again.
 - `may_reset` is a cookie that `/auth/confirm` sets for 15 minutes. Without it, `/reset-password` doesn't open.
-- On the site, only `src/lib/ai/server.ts` may use `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions. `scripts/demo.ts` also uses it, but only a person runs that, by hand.
+- On the site, only `src/lib/server-key.ts` may read `SUPABASE_SECRET_KEY`, and only to call the `ai_...` functions and `allow_auth_request`. Those functions are granted to `service_role` only. `scripts/demo.ts` also uses the key, but only a person runs that, by hand.
 - Never send internal notes to `draftReply`. The customer will read the result.
 - Files in `src/lib/ai` import each other with `.ts` at the end, so a script can also run them without Next.js.
 - Runware doesn't accept Claude's `fallbacks` setting.
@@ -81,6 +81,16 @@ Newest first.
 
 ### 23 December 2026
 
+- **Fixes from checking the brief** (four AI reviewers compared every point of `DeskPilot.pdf` with the code and the live site). New migration `..._review_fixes.sql`, tests in `review-fixes.test.ts` (217 tests).
+  - **Login limit:** anyone could call `allow_auth_request` with someone else's email and use up their hourly limit, which locked them out. Now only our server may call it, through `src/lib/server-key.ts`, which also holds the AI's use of the secret key.
+  - **AI drafts** use only articles that are shown to customers, so a draft can't quote a staff-only article.
+  - **Translate any message:** staff can press "Translate to English" under any customer message. The answer is shown under the message and not saved. New AI feature `translate`.
+  - **Reports:** each agent's usual time to solve, and ratings of 1 or 2 by category, which also count when the AI is off.
+  - **Changing the category** moves a ticket that still needs an answer to an available agent who handles the new category, if its agent doesn't.
+  - **Email when solved:** the customer is asked to rate the service, once for each time the ticket is solved. It shares the limit of 20 reply emails a day.
+  - **Ticket buttons** (rate, status, details, assign) now check that the ticket belongs to this company's address first (security rule 5).
+  - **Audit log** has pages instead of only the latest 100 changes.
+  - **Docs:** `AI.md` now covers translation, privacy in detail, what was never measured, and the staff-only article risk. The front page no longer says that every message is translated. `GO-LIVE.md` step 4 is up to date.
 - **Urgency hidden from customers:** customers could read their own ticket's urgency and deadline counters by calling the database directly. Staff and customers share one database role, so a single column can't be hidden from one of them. Now only staff may read the `tickets` table. Customers read their tickets through `my_tickets(company)`, which leaves out `priority`, `escalation_level`, `late_replies`, `waiting_since` and `assigned_at`, and the messages rule uses `private.is_my_ticket()`. The reply-by time stays visible, because it is our promise to the customer. Customers no longer get live events for the tickets table, only for new messages. New migration `..._hide_urgency_from_customers.sql`, tests in `tickets.test.ts` (209 tests).
 - **Superadmin login fix:** `/platform` and `/platform/code` showed "We can't find that" whenever the visitor wasn't logged in, for example after the login ran out. Now they go to the login and come back to the panel afterwards, with a password or an emailed code. Only a logged-in person who isn't a superadmin still sees "not found". `safeNext()` now also accepts `/platform` pages, and the main site's login and sign-up keep `next`. No database change.
 - **No passwords before confirming:** a stranger who signed up first with someone's email could keep their own password after the real owner confirmed, and use their account or take a staff invitation (tested on `deskpilot-dev`). Sign-up now uses only an emailed code, on the main site and on company sites. People choose a password afterwards on My account, if they want one. A new trigger on `auth.users` clears any password when an account is confirmed. Demo accounts, which are created already confirmed, keep theirs. New migration `..._no_password_before_confirming.sql`.

@@ -49,6 +49,23 @@ export async function emailCustomer(company: Company, ticketId: string): Promise
   });
 }
 
+// Staff have just marked a ticket solved: ask the customer to rate the service.
+export async function emailSolved(company: Company, ticketId: string): Promise<void> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("start_solved_email", { p_ticket_id: ticketId }).maybeSingle<{ email: string; number: number; subject: string }>();
+  if (error) return console.error("Could not start an email:", error.message);
+  if (!data) return; // already sent, or the limit is reached
+
+  await sendEmail(data.email, `${company.name} solved ticket #${data.number}`, {
+    preview: `"${data.subject}" is solved. How was the service?`,
+    title: "Your problem is solved",
+    text: [`${company.name} has marked your ticket #${data.number}, "${data.subject}", as solved.`, "Tell us how the service was, or write back if the problem isn't solved."],
+    button: { name: "Rate the service", url: siteUrl(`/desk/tickets/${data.number}`, company.slug) },
+    notes: ["If you write back, the ticket opens again."],
+  });
+}
+
 export async function emailInvitation(company: Company, invitation: { id: string; email: string; role: Role }): Promise<boolean> {
   const supabase = await createClient();
   const { data: isAllowed, error } = await supabase.rpc("start_invitation_email", { p_invitation_id: invitation.id });

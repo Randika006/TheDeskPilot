@@ -6,6 +6,7 @@ import type { FormState } from "@/components/action-form";
 import { getCompany, homeOf, type Role } from "@/lib/access";
 import { getVisitorIp, siteUrl } from "@/lib/company-address";
 import { findPasswordProblem, isEmail, safeNext, toName } from "@/lib/form";
+import { callAsServer } from "@/lib/server-key";
 import { createClient } from "@/lib/supabase/server";
 
 // Sign-up and login, shared by the main site and every company's own site.
@@ -24,13 +25,18 @@ export const needsAppCode = async () =>
 // reaches Supabase from our server, so Supabase's own limits can't tell visitors
 // apart. If the check itself fails, we let the request through: Supabase's
 // limits still apply, and people aren't locked out by a hiccup.
+// Only our server may count login requests, so that nobody can use up someone
+// else's limit by calling the database directly.
 async function isAllowed(email: string, kind: "code" | "reset" | "login" | "check"): Promise<boolean> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("allow_auth_request", {
-    p_email: email, p_ip: getVisitorIp(await headers()), p_kind: kind,
-  });
-  if (error) console.error("Could not check the login limit:", error.message);
-  return error ? true : data === true;
+  try {
+    return await callAsServer<boolean>("allow_auth_request", {
+      p_email: email, p_ip: getVisitorIp(await headers()), p_kind: kind,
+    });
+  } catch (error) {
+    // If the check itself fails, let the person in: Supabase still has its own limits.
+    console.error("Could not check the login limit:", error);
+    return true;
+  }
 }
 
 // After logging in: the page they wanted, or their first page. On a company's

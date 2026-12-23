@@ -34,7 +34,7 @@ const SECURITY = [
 
 const QUESTIONS = [
   { question: "Do my customers need to install anything?", answer: "No. They open your chat in a browser, on a phone or a computer, and type a code that we send to their email. They don't need a password." },
-  { question: "Can customers write in Sinhala or Tamil?", answer: "Yes, also with English letters. Staff see an English translation next to the message. The buttons and menus are in English only for now." },
+  { question: "Can customers write in Sinhala or Tamil?", answer: "Yes, also with English letters. Staff see an English translation of the first message, and can translate any later message with one click. The buttons and menus are in English only for now." },
   { question: "Does the AI answer my customers?", answer: "No. It suggests a reply, and a person reads it, changes it and sends it. Everything also works when the AI is switched off." },
   { question: "How good is the AI?", answer: "We tested it with 80 made-up tickets that a person had labelled. It caught 21 of the 25 urgent ones, and a simple word search caught 5. It is weaker at choosing the category: right in 69% of the tickets, and the word search in 63%." },
   { question: "What is missing?", answer: "There is no phone app, and no connection to WhatsApp and Facebook. The button on your website opens the chat in a new tab, not in a small window. Reply times also count nights and weekends." },

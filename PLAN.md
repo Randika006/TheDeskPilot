@@ -6,7 +6,7 @@ Based on the module brief ([DeskPilot.pdf](DeskPilot.pdf)). Platform limits and 
 
 | Planned | What we did | Why |
 |---|---|---|
-| Playwright browser tests | Tested in a real browser by hand and with AI testers, plus 209 automated tests | The database rules are the biggest risk, and those tests run in seconds |
+| Playwright browser tests | Tested in a real browser by hand and with AI testers, plus 217 automated tests | The database rules are the biggest risk, and those tests run in seconds |
 | shadcn/ui | Tailwind only | A few small components were enough |
 | The every-minute job retries a failed AI request | It is retried when staff open the ticket | The database doesn't need to call the website |
 | Agents see their own report numbers | Reports are for team leaders and admins | The brief asks for reports for managers |

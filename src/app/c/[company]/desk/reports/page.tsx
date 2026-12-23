@@ -14,8 +14,8 @@ type Report = {
   first_reply_minutes: number | null; solve_minutes: number | null;
   stars: number | null; ratings: number;
   days: { day: string; tickets: number }[];
-  agents: (Group & { solved: number; late: number; first_reply_minutes: number | null })[];
-  categories: (Group & { unhappy: number; angry: number })[];
+  agents: (Group & { solved: number; late: number; first_reply_minutes: number | null; solve_minutes: number | null })[];
+  categories: (Group & { unhappy: number; angry: number; low_ratings: number })[];
   ai: {
     sorted: number; category_changed: number; urgency_changed: number;
     drafts: number; drafts_unchanged: number; drafts_edited: number; calls: number; failed: number;
@@ -62,17 +62,17 @@ export default async function ReportsPage({ searchParams }: PageProps<"/c/[compa
         <DayChart days={report.days} />
       </Panel>
 
-      <Panel title="Where customers are unhappy" intro="The category with the most unhappy customers comes first. The AI reads the mood from the first message.">
+      <Panel title="Where customers are unhappy" intro="The category with the most unhappy customers comes first: an unhappy or angry first message, as the AI reads it, or a rating of 1 or 2.">
         <Table
-          label="Unhappy customers by category" heads={["Category", "Tickets", "Unhappy", "Of those, angry", "Rating"]}
-          rows={report.categories.map((row) => [row.name, row.tickets, row.unhappy, row.angry, stars(row)])}
+          label="Unhappy customers by category" heads={["Category", "Tickets", "Unhappy", "Of those, angry", "Rated 1 or 2", "Rating"]}
+          rows={report.categories.map((row) => [row.name, row.tickets, row.unhappy, row.angry, row.low_ratings, stars(row)])}
         />
       </Panel>
 
       <Panel title="Agents" intro="Compare with care. Someone with difficult tickets may solve fewer of them, and a few ratings don't say much.">
         <Table
-          label="Agents" heads={["Name", "Tickets", "Solved", "Late", "Usual first reply", "Rating"]}
-          rows={report.agents.map((row) => [row.name, row.tickets, row.solved, row.late, formatMinutes(row.first_reply_minutes), `${stars(row)} (${row.ratings})`])}
+          label="Agents" heads={["Name", "Tickets", "Solved", "Late", "Usual first reply", "Usual time to solve", "Rating"]}
+          rows={report.agents.map((row) => [row.name, row.tickets, row.solved, row.late, formatMinutes(row.first_reply_minutes), formatMinutes(row.solve_minutes), `${stars(row)} (${row.ratings})`])}
         />
       </Panel>
 

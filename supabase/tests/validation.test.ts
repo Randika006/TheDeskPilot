@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { addUser, createTestDatabase, queryAs } from "./test-database";
+import { addUser, createTestDatabase, queryAs, queryAsServer } from "./test-database";
 
 // The database checks every value itself, because anyone can call Supabase
 // directly with the public key and skip our pages.
@@ -104,8 +104,16 @@ it("keeps a blocked customer blocked when they join again", async () => {
 });
 
 describe("the limit on login emails", () => {
+  // Only our server may ask. Otherwise anyone could use up someone else's limit.
   const ask = async (email: string, kind = "code", ip = "1.2.3.4") =>
-    (await queryAs<{ ok: boolean }>(db, null, "select allow_auth_request($1, $2, $3) as ok", [email, ip, kind])).rows[0].ok;
+    (await queryAsServer<{ ok: boolean }>(db, "select allow_auth_request($1, $2, $3) as ok", [email, ip, kind])).rows[0].ok;
+
+  it("can't be used up by a visitor or a signed-in person calling the database directly", async () => {
+    for (const user of [null, customer]) {
+      await expect(queryAs(db, user, "select allow_auth_request('victim@example.test', '1.2.3.4', 'code')"))
+        .rejects.toThrow(/permission denied/);
+    }
+  });
 
   it("allows 5 codes an hour for one email, then says no", async () => {
     const answers = [];

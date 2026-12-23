@@ -1,24 +1,11 @@
-import { createClient } from "@supabase/supabase-js";
+import { callAsServer as call } from "../server-key.ts";
 import { AI_MODEL, type Answer } from "./ask.ts";
 import { NO_CATEGORY, sortTicket } from "./triage.ts";
 
-// Connects the AI to the database. This is the only file that uses the secret
-// key, and only to call the ai_... functions. They decide what the AI may
-// change. See supabase/migrations/..._ai_ratings_reports.sql
+// Connects the AI to the database, through the ai_... functions. They decide
+// what the AI may change. See supabase/migrations/..._ai_ratings_reports.sql
 
-function connect() {
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!key) throw new Error("SUPABASE_SECRET_KEY is not set");
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } });
-}
-
-async function call<T>(name: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await connect().rpc(name, args);
-  if (error) throw new Error(`${name}: ${error.message}`);
-  return data as T;
-}
-
-type Feature = "triage" | "summary" | "draft";
+type Feature = "triage" | "summary" | "draft" | "translate";
 
 // Runs one AI request: checks the company's limit, measures it and writes it
 // down, whether it worked or not.

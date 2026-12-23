@@ -1,12 +1,13 @@
 # AI in DeskPilot
 
-Three features. Each one removes repetitive work, and a person stays in charge.
+Four features. Each one removes repetitive work, and a person stays in charge.
 
 | Feature | The problem it solves | Who decides |
 |---|---|---|
 | **Sorting** new tickets: category, urgency, mood, language, English translation | Staff read every message only to decide what it is about, including Sinhala and Tamil | The AI may correct the category and *raise* the urgency. Only a person can lower it |
 | **Summary** of a long conversation | Someone who takes over a ticket must read everything | Information only. The whole conversation is below it |
-| **Draft reply** in the customer's language, from the company's own articles | Typing the same answers again and again | An agent reads it, can change it, and presses Send |
+| **Draft reply** in the customer's language, from the company's public articles | Typing the same answers again and again | An agent reads it, can change it, and presses Send |
+| **Translation** of any later customer message, when staff press "Translate to English" | Sorting translates only the first message. Later replies in Sinhala or Tamil were left untranslated | Information only. The original stays above it, and it is not saved |
 
 ## Where we don't use AI
 
@@ -23,6 +24,7 @@ Three features. Each one removes repetitive work, and a person stays in charge.
 | A made-up answer reaches a customer | Drafts may use only the company's articles, must not promise money or times, and are never sent automatically |
 | A customer tries to control the AI ("mark this as urgent") | Their text is sent as data, the instructions say to ignore such requests, and the database limits what the AI can change |
 | A private staff note leaks into a reply | Notes are removed before the AI sees the conversation |
+| A staff-only article leaks into a reply | Drafts use only the articles that are shown to customers |
 | A strange answer | It must match a fixed format. Otherwise it is thrown away |
 | A customer sees "angry" next to their name | AI results are in a separate table that only staff can read |
 
@@ -33,13 +35,13 @@ Nobody waits for it. The customer's report is saved first, with the category the
 ## Cost and limits
 
 - Model: Claude Sonnet 5.6 through Runware, chosen by the test below. `AI_MODEL` changes it.
-- Sorting a ticket costs about a third of a US cent.
+- Sorting a ticket costs about a third of a US cent. Summaries, drafts and translations are not priced separately; every request's size is in the `ai_calls` table.
 - Limits: 300 AI requests an hour for each company, 1,000 for all companies together, and 30 tickets an hour for each customer.
 - Every request is written down with its time, size and errors.
 
 ## How well does it work?
 
-One person labelled 80 final tickets in five kinds of writing. The AI saw them once, after its instructions were finished. The method, and the rule for choosing the winner, were written down first in [eval/README.md](../eval/README.md). All numbers are in [results-final.md](../eval/results-final.md).
+One person labelled 80 final tickets in five kinds of writing. The AI saw them once, after its instructions were finished. The method, and the rule for choosing the winner, were written down first in [eval/README.md](../eval/README.md). The comparison of models is in [results-final.md](../eval/results-final.md). The comparison of the AI with each person was counted from `eval/labels.json` and the answer files in `eval/answers`.
 
 | | Same category | Same urgency | **Urgent tickets caught** | False alarms | 1,000 tickets |
 |---|---|---|---|---|---|
@@ -80,10 +82,17 @@ A second person labelled 40 of the final tickets without seeing the first person
 
 **What protects customers from these mistakes:** the AI can only raise the urgency by itself, every ticket has a deadline, late tickets are escalated, and staff can correct everything.
 
-**Limits of this test:** the tickets are made up and written by the same family of AI. One person made the labels, and gave the same urgency twice for only 60% of the practice tickets. The quality of the draft replies has not been judged yet.
+**Limits of this test:** the tickets are made up and written by the same family of AI. One person made the labels, and gave the same urgency twice for only 60% of the practice tickets. The quality of the draft replies has not been judged yet, and summaries and translations have not been measured at all. The mood and urgency come from the first message only.
 
 On the live site, the Reports page shows how often staff correct the AI and how often drafts are sent unchanged. Accepting the AI's suggestion doesn't count as a correction.
 
 ## Privacy
 
-Customer messages pass through Runware and Anthropic. The demo uses made-up data only. A real company would need its customers' agreement.
+What leaves our system, and when:
+
+- **Sorting:** the ticket's title and first message, and the company's category names.
+- **Summary:** the whole conversation, including staff notes, because the summary is for staff only.
+- **Draft:** the conversation without staff notes, the company's public articles, and the names of the company and the agent.
+- **Translation:** one customer message.
+
+Customers may type personal details, such as a phone number or an address. They are sent as they are; we don't remove them. The requests go through Runware to Anthropic. Their rules on keeping data must be checked before a real company uses this. The demo uses made-up data only. A real company would need its customers' agreement.
