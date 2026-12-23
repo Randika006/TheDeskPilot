@@ -16,6 +16,9 @@ const SUPABASE_STAND_IN = `
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.user_id', true), '')::uuid
   $$;
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select jsonb_build_object('aal', nullif(current_setting('request.aal', true), ''))
+  $$;
   create schema storage;
   grant usage on schema storage to anon, authenticated, service_role;
   create table storage.buckets (
@@ -56,15 +59,17 @@ export async function addUser(db: PGlite, email: string, confirmed = true): Prom
   return id;
 }
 
-// Runs a query exactly as a signed-in person would, or as a visitor if userId is null.
+// Runs a query exactly as a signed-in person would, or as a visitor if userId is
+// null. "aal2" means that they also used a code from an authenticator app.
 export async function queryAs<T = Record<string, unknown>>(
   db: PGlite,
   userId: string | null,
   sql: string,
   params: unknown[] = [],
+  aal: "aal1" | "aal2" = "aal1",
 ) {
   return db.transaction(async (tx: Transaction) => {
-    await tx.query("select set_config('request.user_id', $1, true)", [userId ?? ""]);
+    await tx.query("select set_config('request.user_id', $1, true), set_config('request.aal', $2, true)", [userId ?? "", aal]);
     await tx.exec(`set local role ${userId ? "authenticated" : "anon"}`);
     return tx.query<T>(sql, params);
   });

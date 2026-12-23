@@ -59,6 +59,11 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Files in `src/lib/ai` import each other with `.ts` at the end, so a script can also run them without Next.js.
 - Runware doesn't accept Claude's `fallbacks` setting.
 - `proxy.ts` is what older Next.js versions called `middleware.ts`.
+- The login cookie is shared across `*.thedeskpilot.net` through one helper, `src/lib/supabase/login-cookie.ts`, used by the proxy, the server client and the browser client. The browser needs the domain too, so `next.config.ts` copies `ROOT_DOMAIN` into `NEXT_PUBLIC_ROOT_DOMAIN`. Browsers don't share cookies between `localhost` addresses, so on a laptop each address still logs in on its own.
+- A superadmin is a row in `platform_admins`, not a company role. `private.is_platform_admin()` also requires `aal2` (an authenticator-app code), so every `platform_...` function and the `/platform` pages need both the row and the second login step.
+- Pausing a company works through `private.my_role()` returning nothing when `companies.paused_at` is set, which closes almost every rule at once. The few functions that read `memberships` without `my_role` (joining, invitations, uploads, help, AI, the every-minute check) check `private.is_paused` themselves, and triggers `stop_when_paused` block writes to memberships, tickets and messages.
+- An unconfirmed `signUp` password is discarded by Supabase as soon as the real owner asks for a login code, so someone who signs up with another person's email can't keep a working password. Tested on `deskpilot-dev`.
+- A chat ticket has no title field: `makeTitle()` in `src/lib/form.ts` turns the first message into one, and `desk/new/actions.ts` uses it when the form has no `subject`.
 
 ## Change log
 
@@ -66,6 +71,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Easy customer chat, company dashboard and superadmin panel:** customers now start a chat at `/chat` with just a name and an emailed 6-digit code (no password); the message's start becomes the ticket title and the AI picks the category. Admins share the chat with a link or a one-line website button (`public/chat-button.js`). Login is now shared across all addresses (one cookie for `*.thedeskpilot.net`; this changes decision 6), and `/companies` lets people with several companies choose one. Team leaders and admins get an Overview dashboard, admins get a Customers page (block/unblock) and can rename the company. New superadmin panel at `/platform` for the owners of DeskPilot: numbers only, pause a company, switch its AI off; guarded by an authenticator-app code (`aal2`) checked in the database. New migrations `..._platform.sql`, `..._dashboard.sql`, `..._platform_cron.sql`, with tests in `platform.test.ts` and `dashboard.test.ts`. Supabase email templates now carry a login code; the new "Magic Link" template is `login-code.html`.
 - **Flight paths:** the log in, sign-up and password pages have a background where messages fly to the form (`src/components/flight-paths.tsx`). Keep it under 5 seconds in total: longer movement needs a pause button. Phones don't show it, and people who ask for less motion see the finished picture.
 - **Logo and email design:** a real logo, a D-shaped speech bubble with a pilot's pointer, for light and dark backgrounds. The files and rules are in `public/brand`. The browser icon follows the visitor's theme. All emails share one design in `src/lib/email-design.ts`, with dark mode and a plain-text version. **The files in `supabase/email-templates` must be pasted into the Supabase dashboard by hand.**
 - **Public help centre:** admins choose which articles customers can read at `/help` on the company's address, with search. Matching articles appear while a customer types the title of a new ticket. Articles are for staff only until an admin ticks "Show to customers". New migration `..._help_centre.sql`. The demo articles are public.

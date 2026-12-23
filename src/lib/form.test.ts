@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { readField, shortenFileName } from "./form";
+import { makeTitle, readField, shortenFileName } from "./form";
+
+describe("makeTitle", () => {
+  it("uses the start of the message, cut between two words", () => {
+    expect(makeTitle("  No internet\nsince  today ")).toBe("No internet since today");
+    expect(makeTitle("one two three four", 10)).toBe("one two…");
+    expect(makeTitle("x".repeat(200))).toHaveLength(81);
+  });
+  it("always gives a title that the database accepts", () => {
+    expect(makeTitle("Hi")).toBe("Chat: Hi");
+  });
+});
 
 describe("readField", () => {
   it("counts a line break as one character, and trims", () => {

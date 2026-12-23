@@ -23,6 +23,6 @@ export async function GET(request: NextRequest) {
 
   // There is also an error when the link is opened in a different browser. A new
   // address is confirmed by then, so those people only need to log in.
-  const next = error ? "/login?from=email" : company ? "/desk" : "/new-company";
+  const next = error ? "/login?from=email" : company ? "/desk" : "/companies";
   return Response.redirect(siteUrl(next, company?.slug));
 }

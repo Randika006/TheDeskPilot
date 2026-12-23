@@ -40,12 +40,12 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **Against:** it imitates Supabase's login part, so we must also test sign-in on the real project.
 - **My words:** _to write_
 
-## 6. A separate login for each company address
+## 6. One login shared across all addresses
 
-- **Chosen:** the session cookie belongs to one address only.
-- **Other options:** one shared cookie for `*.thedeskpilot.net`, so people log in once.
-- **For:** simple, works the same on a laptop, and a session on one company's site is never sent to another's.
-- **Against:** someone who belongs to two companies logs in twice, and so does a new admin after creating a company.
+- **Chosen:** the session cookie is set for `*.thedeskpilot.net`, so logging in once works on the main site and every company address. After login, `/companies` sends people to their company, or lets them choose.
+- **Other options:** a separate cookie per address, so people log in again on each one (this is what we built first, and it is why a new admin used to log in twice).
+- **For:** one login for people who belong to several companies, and no second login after creating a company. The database still checks the role on every request, so companies stay separate.
+- **Against:** a bug on one company's page could reach the login that also opens that person's other companies. The separate cookie was safer here, but worse to use.
 - **My words:** _to write_
 
 ## 7. The status says whose turn it is
@@ -166,4 +166,28 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **Other options:** make every article public, or keep two separate lists.
 - **For:** nothing written for the staff is published by accident, and the AI and the customers use the same answers.
 - **Against:** an admin can forget to publish a useful article.
+- **My words:** _to write_
+
+## 11. Customers log in with a code, not a password
+
+- **Chosen:** a customer enters a name and email, gets a 6-digit code by email, and is in. They become a customer of that company automatically. Staff keep passwords.
+- **Other options:** a password for everyone (what we had), or no account at all.
+- **For:** nothing to remember, five steps become three, and we never store a customer password. The same answer for every email, so nobody learns who has an account.
+- **Against:** every code is an email, and our free plan sends 100 a day. Someone could waste them by asking for many codes; a CAPTCHA would be the next step.
+- **My words:** _to write_
+
+## 12. A superadmin panel outside the companies
+
+- **Chosen:** a separate list of owners in the database and a panel at `/platform`. They see numbers and can pause a company or switch its AI off, but never read tickets or messages. `private.my_role()` doesn't know them.
+- **Other options:** a fifth company role, or no panel (use the Supabase dashboard).
+- **For:** a real platform needs a way to stop misuse. Keeping it outside the company roles means the brief's separation still holds: an owner is not a member of any company.
+- **Against:** more code and tests, and a new kind of power that must be guarded well.
+- **My words:** _to write_
+
+## 13. The superadmin panel needs a second step
+
+- **Chosen:** a password plus a code from an authenticator app. The database checks it (the `aal2` mark in the login), so a stolen password alone is not enough.
+- **Other options:** a password only, or email codes like the customers.
+- **For:** this one account can pause any company, so it deserves more protection. Checking it in the database means a mistake on the page can't skip it.
+- **Against:** the owner must set up an app and carry their phone. There is no "forgot my phone" path yet.
 - **My words:** _to write_

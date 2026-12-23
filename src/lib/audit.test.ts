@@ -50,6 +50,17 @@ describe("describeChange", () => {
       .toBe("took the category Question out of use");
   });
 
+  it("describes what a superadmin did", () => {
+    const company = { name: "Dialog", paused_at: null, pause_reason: null, ai_enabled: true };
+    const paused = { ...company, paused_at: "2026-12-23", pause_reason: "Sending spam" };
+    const describeCompany = (old_data: object, new_data: object) =>
+      describeChange({ action: "UPDATE", table_name: "companies", old_data: { ...old_data }, new_data: { ...new_data } });
+    expect(describeCompany(company, paused)).toBe("paused the company. Reason: Sending spam");
+    expect(describeCompany(paused, company)).toBe("opened the company again");
+    expect(describeCompany(company, { ...company, ai_enabled: false })).toBe("switched the AI off");
+    expect(describeCompany(company, { ...company, name: "Dialog Axiata" })).toBe("changed Dialog Axiata: name from Dialog to Dialog Axiata");
+  });
+
   it("describes joining and invitations", () => {
     const invitation = { email: "a@b.test", role: "agent", accepted_at: null };
     expect(describeChange({ action: "INSERT", table_name: "memberships", old_data: null, new_data: person }))

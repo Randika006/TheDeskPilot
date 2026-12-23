@@ -1,4 +1,4 @@
-import { CirclePlus, Inbox } from "lucide-react";
+import { Inbox, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { ArticleList, CompanyFrame } from "@/components/company-frame";
 import { linkStyle, primaryButton } from "@/components/ui";
@@ -18,8 +18,8 @@ export default async function CompanyPage() {
         <p className="max-w-prose text-lg text-muted">
           Tell {company.name} about a problem and follow it here until it is solved.
         </p>
-        <Link href={person ? "/desk/new" : "/signup"} className={primaryButton}>Report a problem</Link>
-        {!person && <p className="text-muted">You need an account, so that only you can see your tickets.</p>}
+        <Link href={person ? "/desk/chat" : "/chat"} className={primaryButton}><MessageCircle aria-hidden className="size-5" /> Chat with us</Link>
+        {!person && <p className="text-muted">You only need your email address. There is no password to remember.</p>}
       </div>
       {articles.length > 0 && (
         <section className="space-y-4">
@@ -30,7 +30,7 @@ export default async function CompanyPage() {
       )}
       <ul className="grid gap-4 sm:grid-cols-2">
         <li className="space-y-2 rounded-xl border border-line bg-white p-6">
-          <CirclePlus aria-hidden className="text-brand" />
+          <MessageCircle aria-hidden className="text-brand" />
           <h2 className="text-lg font-semibold">Something is wrong?</h2>
           <p className="text-muted">Describe it in English, Sinhala or Tamil, and add photos if they help.</p>
         </li>

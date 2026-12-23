@@ -13,6 +13,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The browser needs our main domain for the login cookie. It isn't secret.
+  env: { NEXT_PUBLIC_ROOT_DOMAIN: process.env.ROOT_DOMAIN || "localhost:3000" },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   turbopack: {
     rules: {

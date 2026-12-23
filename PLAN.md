@@ -225,6 +225,7 @@ Each day ends with something working on the live site, and an explanation sessio
 ## 10. Submission checklist
 
 - [x] Live site: company sign-up, own domain, HTTPS, an address for each company, automatic deployment
+- [x] Easy customer chat (email code, no password), company dashboard, customer list, share page, superadmin panel
 - [ ] Demo companies and logins loaded into the live site
 - [x] README: what it is, diagram, how to run it, how each part works, tests
 - [ ] Markers can open the GitHub repository (it is private)

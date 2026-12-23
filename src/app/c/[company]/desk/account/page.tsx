@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { NewPassword } from "@/components/auth-pages";
-import { Field, PageHeader, Panel } from "@/components/ui";
+import { Field, linkStyle, PageHeader, Panel } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { changeName, changePassword } from "./actions";
 
@@ -23,6 +24,9 @@ export default async function AccountPage() {
           <Field label="Current password" name="current" type="password" autoComplete="current-password" />
           <NewPassword label="New password" />
         </ActionForm>
+        <p className="text-sm text-muted">
+          Do you log in with a code, or did you forget it? <Link href="/forgot-password" className={linkStyle}>Choose a password by email</Link>
+        </p>
       </Panel>
     </div>
   );

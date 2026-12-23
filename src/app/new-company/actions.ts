@@ -23,5 +23,5 @@ export async function createCompany(_: FormState, form: FormData): Promise<FormS
   if (error?.code === "23505") return { error: "That web address is already taken. Try another one." };
   if (error) return { error: "The company could not be created. Please try again." };
 
-  redirect(siteUrl("/login?from=new", slug));
+  redirect(siteUrl("/desk/overview", slug));
 }

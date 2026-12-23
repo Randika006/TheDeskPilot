@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogInLink } from "./login-link";
 import { Logo } from "./logo";
 import { linkStyle, primaryButton } from "./ui";
 
@@ -24,7 +25,7 @@ export function SitePage({ children }: { children: ReactNode }) {
             {LINKS.map((link) => <Link key={link.href} href={link.href} className={plainLink}>{link.name}</Link>)}
           </nav>
           <div className="flex items-center gap-5">
-            <Link href="/login" className={plainLink}>Log in</Link>
+            <LogInLink className={plainLink} />
             <span className="hidden sm:block"><Link href="/signup" className={primaryButton}>Set up your company</Link></span>
           </div>
         </div>

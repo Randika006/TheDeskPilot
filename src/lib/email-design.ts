@@ -9,7 +9,8 @@ export type Email = {
   preview: string; // the grey text next to the subject in an inbox
   title: string;
   text: string[]; // paragraphs
-  button: { name: string; url: string };
+  code?: string; // shown big, to type on the site
+  button?: { name: string; url: string };
   notes: string[]; // smaller paragraphs under the button
 };
 
@@ -23,8 +24,8 @@ export function escapeHtml(text: string): string {
 
 const FONT = "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif";
 
-export function toHtml({ preview, title, text, button, notes }: Email): string {
-  const url = escapeHtml(button.url);
+export function toHtml({ preview, title, text, code, button, notes }: Email): string {
+  const url = button ? escapeHtml(button.url) : "";
   const paragraph = (content: string) =>
     `<p class="ink" style="margin:0 0 16px;${FONT};font-size:16px;line-height:25px;color:#0f172a">${escapeHtml(content)}</p>`;
   const note = (content: string) =>
@@ -64,12 +65,13 @@ export function toHtml({ preview, title, text, button, notes }: Email): string {
 </td></tr>
 <tr><td class="card" style="background:#ffffff;border:1px solid #dbe2e6;border-radius:12px;padding:32px 28px 20px">
 <h1 class="ink" style="margin:0 0 16px;${FONT};font-size:24px;line-height:31px;font-weight:600;color:#0f172a">${escapeHtml(title)}</h1>
-${text.map(paragraph).join("\n")}
+${text.map(paragraph).join("\n")}${code ? `
+<p class="ink" style="margin:8px 0 24px;font-family:Consolas,Menlo,monospace;font-size:34px;line-height:42px;font-weight:700;letter-spacing:6px;color:#0f172a">${escapeHtml(code)}</p>` : ""}${button ? `
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr>
 <td class="button" style="background:#115e59;border-radius:8px"><a href="${url}" style="display:inline-block;padding:13px 24px;${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none">${escapeHtml(button.name)}</a></td>
-</tr></table>
-${notes.map(note).join("\n")}
-<p class="muted" style="margin:0 0 12px;${FONT};font-size:14px;line-height:21px;color:#475569">If the button doesn&#39;t work, open this link:<br><a class="link" href="${url}" style="color:#115e59;word-break:break-all">${url}</a></p>
+</tr></table>` : ""}
+${notes.map(note).join("\n")}${button ? `
+<p class="muted" style="margin:0 0 12px;${FONT};font-size:14px;line-height:21px;color:#475569">If the button doesn&#39;t work, open this link:<br><a class="link" href="${url}" style="color:#115e59;word-break:break-all">${url}</a></p>` : ""}
 </td></tr>
 <tr><td style="padding:20px 4px 0">
 <p class="muted" style="margin:0;${FONT};font-size:13px;line-height:20px;color:#475569">Sent automatically by DeskPilot. Please don&#39;t answer this email, because nobody reads it. <a class="link" href="https://thedeskpilot.net/privacy" style="color:#115e59">Privacy</a></p>
@@ -83,9 +85,9 @@ ${notes.map(note).join("\n")}
 }
 
 // The same email without design, for programs that show only text.
-export function toText({ title, text, button, notes }: Email): string {
+export function toText({ title, text, code, button, notes }: Email): string {
   return [
-    title, ...text, `${button.name}:\n${button.url}`, ...notes,
+    title, ...text, ...(code ? [code] : []), ...(button ? [`${button.name}:\n${button.url}`] : []), ...notes,
     "Sent automatically by DeskPilot. Please don't answer this email, because nobody reads it.",
   ].join("\n\n");
 }
@@ -93,14 +95,31 @@ export function toText({ title, text, button, notes }: Email): string {
 // Supabase sends these itself. It replaces the parts in {{ }}. The tests write
 // them to supabase/email-templates, ready to paste into the dashboard.
 export const SUPABASE_EMAILS: Record<string, { subject: string; email: Email }> = {
+  // For everybody who is new, also when they start in a company's chat.
   "confirm-sign-up": {
-    subject: "Confirm your email address",
+    subject: "{{ .Token }} is your DeskPilot code",
     email: {
-      preview: "One click, and your DeskPilot account is ready.",
+      preview: "Please confirm that this email address is yours.",
       title: "Confirm your email address",
-      text: ["Welcome to DeskPilot. You created an account with {{ .Email }}. Please confirm that this address is yours."],
+      text: ["Welcome to DeskPilot. Please confirm that {{ .Email }} is your address.", "Does the page ask for a code? Type this one. If not, press the button."],
+      code: "{{ .Token }}",
       button: { name: "Confirm my address", url: "{{ .ConfirmationURL }}" },
-      notes: ["The link works once, and only for a short time.", "If you didn't create an account, ignore this email. Nothing will happen."],
+      notes: ["The code and the link work once, and only for a short time.", "If you didn't ask for this, ignore this email. Nothing will happen."],
+    },
+  },
+  // For people who already have an account. In Supabase it is called "Magic Link".
+  "login-code": {
+    subject: "{{ .Token }} is your DeskPilot code",
+    email: {
+      preview: "Type this code to open your chat.",
+      title: "Your login code",
+      text: ["Type this code on the page where you asked for it."],
+      code: "{{ .Token }}",
+      notes: [
+        "The code works once, and only for a short time.",
+        "Never give it to anyone, also not to someone who says they work for DeskPilot.",
+        "If you didn't ask for it, ignore this email. Nobody can log in without the code.",
+      ],
     },
   },
   "reset-password": {

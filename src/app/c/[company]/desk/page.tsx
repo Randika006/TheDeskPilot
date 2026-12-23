@@ -1,8 +1,10 @@
-import { Inbox, Search, SearchX } from "lucide-react";
+import { Inbox, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { Badge, EmptyState, inputStyle, linkStyle, PageHeader, primaryButton, secondaryButton } from "@/components/ui";
+import {
+  Badge, EmptyState, linkStyle, PageHeader, Pages, PAGE_SIZE, primaryButton, readPage, SearchForm, secondaryButton,
+} from "@/components/ui";
 import { requireMember, type Company } from "@/lib/access";
 import { formatShortTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -11,25 +13,21 @@ import {
   VIEWS, type Ticket, type View,
 } from "@/lib/tickets";
 import { setAvailability } from "./actions";
-import { SetupGuide } from "./setup-guide";
 
 export const metadata: Metadata = { title: "Tickets" };
 
-const LIMIT = 50; // tickets on one page
-
 export default async function DeskPage({ searchParams }: PageProps<"/c/[company]/desk">) {
   const { company, person, membership } = await requireMember();
-  const { show, search, page } = await searchParams;
-  const pageNumber = Math.min(Math.max(Math.floor(Number(page)) || 1, 1), 1000);
-  if (membership.role === "customer") return <CustomerTickets company={company} personId={person.id} page={pageNumber} />;
+  const params = await searchParams;
+  const { search, page } = readPage(params);
+  if (membership.role === "customer") return <CustomerTickets company={company} personId={person.id} page={page} />;
 
   return (
     <div className="space-y-6">
-      {membership.role === "admin" && <SetupGuide company={company} />}
       {membership.role === "agent" && <Availability companyId={company.id} personId={person.id} />}
       <StaffInbox
-        company={company} personId={person.id} page={pageNumber}
-        view={isView(show) ? show : "reply"} search={typeof search === "string" ? search.trim().slice(0, 150) : ""}
+        company={company} personId={person.id} page={page}
+        view={isView(params.show) ? params.show : "reply"} search={search}
       />
     </div>
   );
@@ -53,7 +51,7 @@ async function CustomerTickets({ company, personId, page }: { company: Company; 
         </p>
       )}
       <PageHeader title="Your tickets" intro="Everything you have reported, and what is happening with it.">
-        <Link href="/desk/new" className={primaryButton}>Report a problem</Link>
+        <Link href="/desk/chat" className={primaryButton}>New chat</Link>
       </PageHeader>
       {tickets.length === 0 && page === 1 ? (
         <EmptyState icon={<Inbox />} title="You haven't reported any problems yet">
@@ -62,7 +60,7 @@ async function CustomerTickets({ company, personId, page }: { company: Company; 
       ) : (
         <TicketList tickets={tickets} describe={(ticket) => CUSTOMER_STATUS[ticket.status]} />
       )}
-      <Pages page={page} hasMore={tickets.length > LIMIT} link={(number) => `/desk?page=${number}`} />
+      <Pages page={page} hasMore={tickets.length > PAGE_SIZE} link={(number) => `/desk?page=${number}`} />
     </div>
   );
 }
@@ -76,6 +74,7 @@ async function StaffInbox({ company, personId, view, search, page }: {
   const listOf = (list: View, columns: string, options?: { count: "exact"; head: true }) => {
     let query = supabase.from("tickets").select(columns, options)
       .eq("company_id", company.id).in("status", VIEWS[list].statuses);
+    if (list === "unassigned") query = query.is("assigned_to", null);
     if (list === "mine") query = query.eq("assigned_to", personId);
     if (list === "overdue") query = query.lt("reply_due_at", new Date().toISOString());
     return query;
@@ -89,7 +88,7 @@ async function StaffInbox({ company, personId, view, search, page }: {
 
   // The next reply that is due comes first. Finished and answered tickets have
   // no deadline, so there the newest change comes first.
-  const counted: View[] = ["reply", "overdue", "mine", "waiting"];
+  const counted: View[] = ["reply", "overdue", "unassigned", "mine", "waiting"];
   const [{ data: tickets, error }, ...counts] = await Promise.all([
     (search ? found() : listOf(view, TICKET_COLUMNS))
       .order("reply_due_at", { ascending: true, nullsFirst: false }).order("updated_at", { ascending: false }).order("number")
@@ -102,14 +101,7 @@ async function StaffInbox({ company, personId, view, search, page }: {
   return (
     <div className="space-y-5">
       <PageHeader title="Tickets">
-        {/* The words are shown in the web address, so that the back button works. */}
-        <form action="/desk" role="search" className="flex w-full gap-2 sm:w-auto">
-          <input
-            type="search" name="search" key={search} defaultValue={search} maxLength={150} required
-            aria-label="Search by title or ticket number" placeholder="Title or ticket number" className={`min-w-0 flex-1 sm:w-64 ${inputStyle}`}
-          />
-          <button className={secondaryButton}><Search aria-hidden className="size-4" /> Search</button>
-        </form>
+        <SearchForm action="/desk" search={search} label="Title or ticket number" isRequired />
       </PageHeader>
       {search ? (
         <p>Results for <strong className="break-words">{search}</strong>. <Link href="/desk" className={linkStyle}>Clear the search</Link></p>
@@ -144,7 +136,7 @@ async function StaffInbox({ company, personId, view, search, page }: {
         />
       )}
       <Pages
-        page={page} hasMore={tickets.length > LIMIT}
+        page={page} hasMore={tickets.length > PAGE_SIZE}
         link={(number) => `/desk?${new URLSearchParams(search ? { search, page: String(number) } : { show: view, page: String(number) })}`}
       />
     </div>
@@ -177,7 +169,7 @@ function TicketList({ tickets, describe, details, isStaff }: {
 }) {
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-      {tickets.slice(0, LIMIT).map((ticket) => (
+      {tickets.slice(0, PAGE_SIZE).map((ticket) => (
         <li key={ticket.id}>
           <Link
             href={`/desk/tickets/${ticket.number}`}
@@ -204,15 +196,4 @@ function TicketList({ tickets, describe, details, isStaff }: {
 }
 
 // Asks for one ticket too many, to find out if there is another page.
-const rangeOf = (page: number): [number, number] => [(page - 1) * LIMIT, page * LIMIT];
-
-function Pages({ page, hasMore, link }: { page: number; hasMore: boolean; link: (page: number) => string }) {
-  if (page === 1 && !hasMore) return null;
-  return (
-    <nav aria-label="Pages" className="flex items-center gap-4">
-      {page > 1 && <Link href={link(page - 1)} className={secondaryButton}>Previous</Link>}
-      <span className="text-muted">Page {page}</span>
-      {hasMore && <Link href={link(page + 1)} className={secondaryButton}>Next</Link>}
-    </nav>
-  );
-}
+const rangeOf = (page: number): [number, number] => [(page - 1) * PAGE_SIZE, page * PAGE_SIZE];

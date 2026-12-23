@@ -14,7 +14,7 @@ export async function CompanyFrame({ name, children }: { name: string; children:
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="font-semibold break-words focus-visible:outline-2 focus-visible:outline-brand">{name}</Link>
-          <Link href={person ? "/desk" : "/login"} className={secondaryButton}>{person ? "Open my desk" : "Log in"}</Link>
+          <Link href={person ? "/desk/overview" : "/login"} className={secondaryButton}>{person ? "Open my desk" : "Log in"}</Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-10 px-4 py-10 sm:px-6 sm:py-16">{children}</main>

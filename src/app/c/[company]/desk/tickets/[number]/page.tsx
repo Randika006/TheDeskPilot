@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { ActionForm } from "@/components/action-form";
 import { DraftButton } from "@/components/draft-button";
+import { KeepAtEnd } from "@/components/keep-at-end";
 import { MessageForm } from "@/components/message-form";
 import { Badge, inputStyle, linkStyle, Panel, secondaryButton } from "@/components/ui";
 import { requireMember, type Role } from "@/lib/access";
@@ -88,10 +89,12 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
               key={message.id}
               message={message}
               isMine={message.author_id === person.id}
+              isChat={!isStaff}
               files={files.data.filter((file) => file.message_id === message.id)}
             />
           ))}
         </ol>
+        {!isStaff && <KeepAtEnd messages={messages.data.length} />}
         </div>
 
         {(isDone || rating) && <RatingBox ticketId={ticket.id} rating={rating} isCustomer={!isStaff} />}
@@ -147,13 +150,14 @@ function ReplyOrNote({ canReply }: { canReply: boolean }) {
 
 const isOlderThanAMinute = (date: string) => Date.now() - new Date(date).getTime() > 60_000;
 
-function MessageItem({ message, isMine, files }: { message: Message; isMine: boolean; files: Attachment[] }) {
+// Customers see a chat, with their own messages on the right.
+function MessageItem({ message, isMine, isChat, files }: { message: Message; isMine: boolean; isChat: boolean; files: Attachment[] }) {
   const color = message.is_internal
     ? "border-amber-400 bg-amber-50"
     : message.from_staff ? "border-brand-line bg-brand-soft" : "border-line bg-white";
 
   return (
-    <li className={`space-y-3 rounded-xl border px-5 py-4 ${color}`}>
+    <li className={`space-y-3 rounded-xl border px-5 py-4 ${color} ${isChat ? `w-fit max-w-[85%] ${isMine ? "ml-auto rounded-br-sm" : "rounded-bl-sm"}` : ""}`}>
       <p className="flex flex-wrap gap-x-3 text-sm text-slate-700">
         <span className="font-semibold text-slate-900">{isMine ? "You" : message.author_name}</span>
         {message.is_internal && <span className="font-semibold text-amber-900">Internal note</span>}

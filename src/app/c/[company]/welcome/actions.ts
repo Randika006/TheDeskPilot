@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/action-form";
-import { getCompany, getMembership, getPerson } from "@/lib/access";
+import { getCompany, getMembership, getPerson, homeOf } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 
 async function join(action: "accept_invitation" | "join_as_customer"): Promise<FormState> {
@@ -14,8 +14,9 @@ async function join(action: "accept_invitation" | "join_as_customer"): Promise<F
   if (error) return { error: "That didn't work. Refresh the page and try again." };
 
   // Joining again doesn't bring back someone whose access was switched off.
-  if (!(await getMembership())) return { error: `Your access is switched off. Please contact ${company.name}.` };
-  redirect("/desk");
+  const membership = await getMembership();
+  if (!membership) return { error: `Your access is switched off. Please contact ${company.name}.` };
+  redirect(membership.role === "customer" ? "/desk/chat" : homeOf(membership.role));
 }
 
 export async function acceptInvitation() {

@@ -15,7 +15,7 @@ export default function PrivacyPage() {
           title: "What we store",
           text: (
             <ul>
-              <li>Your name and email address. Your password is stored only in a scrambled form that nobody can read.</li>
+              <li>Your name and email address. If you choose a password, it is stored only in a scrambled form that nobody can read.</li>
               <li>The problems, messages, files and ratings that you send.</li>
               <li>A record of changes: who did what, and when.</li>
             </ul>
@@ -25,8 +25,9 @@ export default function PrivacyPage() {
           title: "Who can read it",
           text: (
             <ul>
-              <li>The staff of the company you wrote to. Other companies and other customers can&apos;t.</li>
-              <li>The person who runs this project, when something has to be repaired.</li>
+              <li>The staff of the company you wrote to. Its admins also see your email address. Other companies and other customers see nothing.</li>
+              <li>The owners of DeskPilot see how much each company uses it, and the names and email addresses of its admins. Their panel shows no customers and no messages.</li>
+              <li>The person who runs this project, can open the database when something has to be repaired.</li>
             </ul>
           ),
         },
@@ -44,7 +45,7 @@ export default function PrivacyPage() {
             </>
           ),
         },
-        { title: "Cookies", text: <p>We use cookies only to keep you logged in. There are no adverts, and we don&apos;t follow you to other websites.</p> },
+        { title: "Cookies", text: <p>We use cookies only to keep you logged in, on our main site and on every company&apos;s address. There are no adverts, and we don&apos;t follow you to other websites.</p> },
         {
           title: "Seeing, correcting or deleting your information",
           text: (

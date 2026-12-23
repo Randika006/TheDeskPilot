@@ -55,6 +55,10 @@ export const VIEWS = {
     name: "Overdue", statuses: ["new", "open"],
     empty: "Nothing is overdue", about: "A ticket comes here when its reply time has passed.",
   },
+  unassigned: {
+    name: "Unassigned", statuses: ["new", "open"],
+    empty: "Every ticket has an owner", about: "A ticket comes here when no agent is available.",
+  },
   mine: {
     name: "Mine", statuses: ["new", "open", "waiting"],
     empty: "You have no open tickets", about: "Tickets that are assigned to you appear here.",

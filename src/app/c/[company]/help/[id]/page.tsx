@@ -29,7 +29,7 @@ export default async function ArticlePage({ params }: PageProps<"/c/[company]/he
       </article>
       <div className="space-y-3 rounded-xl border border-line bg-white p-6">
         <h2 className="text-lg font-semibold">Didn&apos;t this help?</h2>
-        <Link href="/desk/new" className={primaryButton}>Report a problem</Link>
+        <Link href="/chat" className={primaryButton}>Chat with us</Link>
       </div>
     </CompanyFrame>
   );

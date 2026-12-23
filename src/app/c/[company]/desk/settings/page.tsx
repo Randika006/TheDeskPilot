@@ -4,7 +4,7 @@ import { Field, inputStyle, PageHeader, Panel, secondaryButton } from "@/compone
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { PRIORITIES, PRIORITY_NAMES, type Priority } from "@/lib/tickets";
-import { saveCategory, saveReplyRules } from "./actions";
+import { renameCompany, saveCategory, saveReplyRules } from "./actions";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -29,6 +29,12 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader title="Settings" />
+
+      <Panel title="Company name" intro="Customers see it on every page and in every email. Your web address stays the same.">
+        <ActionForm action={renameCompany} button="Save name">
+          <Field label="Name" name="company_name" autoComplete="organization" minLength={2} maxLength={80} defaultValue={company.name} />
+        </ActionForm>
+      </Panel>
 
       <Panel
         title="Reply times"

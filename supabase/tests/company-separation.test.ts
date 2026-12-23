@@ -93,9 +93,9 @@ describe("visitors who are not signed in", () => {
     await expect(queryAs(db, null, `select * from ${table}`)).rejects.toThrow(/permission denied/);
   });
 
-  it("can look up only a company's public name", async () => {
+  it("can look up only a company's public name and whether it is paused", async () => {
     const found = await queryAs(db, null, "select * from public.get_company('alpha')");
-    expect(found.rows).toEqual([{ id: a.company, name: "Company alpha", slug: "alpha" }]);
+    expect(found.rows).toEqual([{ id: a.company, name: "Company alpha", slug: "alpha", is_paused: false }]);
   });
 
   it("cannot create or join a company", async () => {

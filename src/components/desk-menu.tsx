@@ -19,7 +19,7 @@ export function DeskMenu({ company, items, children }: { company: string; items:
   return (
     <header className="border-b border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
       <div className="flex items-center justify-between gap-4 px-4 py-3 lg:px-6 lg:py-5">
-        <Link href="/desk" className="min-w-0 font-semibold break-words focus-visible:outline-2 focus-visible:outline-brand">{company}</Link>
+        <Link href={items[0].href} className="min-w-0 font-semibold break-words focus-visible:outline-2 focus-visible:outline-brand">{company}</Link>
         <button
           type="button" aria-expanded={isOpen} aria-controls="desk-menu" onClick={() => setIsOpen(!isOpen)}
           className="relative inline-flex items-center gap-2 rounded-lg border border-field px-3 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:hidden"

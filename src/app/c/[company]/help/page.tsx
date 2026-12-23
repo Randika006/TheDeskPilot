@@ -29,7 +29,7 @@ export default async function HelpPage({ searchParams }: PageProps<"/c/[company]
       {found.length > 0 ? <ArticleList articles={found} /> : (
         <EmptyState icon={<BookOpen />} title={search ? "No article has these words" : "There are no articles yet"}>
           <p>{search ? "Try fewer or other words, or ask us directly." : "Ask us directly, and we will help you."}</p>
-          <Link href="/desk/new" className={primaryButton}>Report a problem</Link>
+          <Link href="/chat" className={primaryButton}>Chat with us</Link>
         </EmptyState>
       )}
     </CompanyFrame>

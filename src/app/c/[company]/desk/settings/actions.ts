@@ -6,6 +6,19 @@ import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 import { PRIORITIES, type Priority } from "@/lib/tickets";
 
+export async function renameCompany(_: FormState, form: FormData): Promise<FormState> {
+  const { company } = await requireMember(["admin"]);
+  const name = String(form.get("company_name") ?? "").trim();
+  if (name.length < 2 || name.length > 80) return { error: "Enter a company name with 2 to 80 characters." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("companies").update({ name }).eq("id", company.id).select("id");
+  if (error || data.length === 0) return { error: "The name could not be saved." };
+
+  refresh();
+  return { message: "Saved." };
+}
+
 export async function saveCategory(_: FormState, form: FormData): Promise<FormState> {
   const { company } = await requireMember(["admin"]);
   const name = String(form.get("name") ?? "").trim();

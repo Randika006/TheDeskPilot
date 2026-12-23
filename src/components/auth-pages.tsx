@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/company-address";
 import { MIN_PASSWORD } from "@/lib/form";
 import { ActionForm } from "./action-form";
 import { FlightPaths } from "./flight-paths";
-import { Field, FormPage, linkStyle } from "./ui";
+import { Field, FormPage, linkStyle, secondaryButton } from "./ui";
 
 export function SignUpPage({ brand, title, intro }: { brand?: string; title: string; intro: string }) {
   return (
@@ -34,6 +34,8 @@ export function LogInPage({ brand, notice }: { brand?: string; notice?: string }
         <Field label="Password" name="password" type="password" autoComplete="current-password" />
       </ActionForm>
       <p><Link href="/forgot-password" className={linkStyle}>Forgot your password?</Link></p>
+      {/* Only a company's own site has a chat. */}
+      {brand && <Link href="/chat" className={`w-full ${secondaryButton}`}>Email me a code instead</Link>}
       <p>New here? <Link href="/signup" className={linkStyle}>Create an account</Link></p>
     </FormPage>
   );

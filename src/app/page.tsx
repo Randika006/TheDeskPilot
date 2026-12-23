@@ -14,7 +14,7 @@ import { openCompany } from "./actions";
 const STEPS = [
   { title: "Open your support desk", text: "Create an account, name your company and choose its web address. It works straight away." },
   { title: "Invite your team", text: "Add agents and team leaders, choose who handles which problems, and set how fast customers must get a reply." },
-  { title: "Share your address", text: "Customers report problems there, add photos, and follow each one until it is solved." },
+  { title: "Share your chat", text: "Send customers a link, or add a \"Chat with us\" button to your own website. They write to you there and follow each problem until it is solved." },
 ];
 
 const FEATURES = [
@@ -33,11 +33,11 @@ const SECURITY = [
 ];
 
 const QUESTIONS = [
-  { question: "Do my customers need to install anything?", answer: "No. They open your address in a browser, on a phone or a computer, and create an account with their email." },
+  { question: "Do my customers need to install anything?", answer: "No. They open your chat in a browser, on a phone or a computer, and type a code that we send to their email. They don't need a password." },
   { question: "Can customers write in Sinhala or Tamil?", answer: "Yes, also with English letters. Staff see an English translation next to the message. The buttons and menus are in English only for now." },
   { question: "Does the AI answer my customers?", answer: "No. It suggests a reply, and a person reads it, changes it and sends it. Everything also works when the AI is switched off." },
   { question: "How good is the AI?", answer: "We tested it with 80 made-up tickets that a person had labelled. It caught 21 of the 25 urgent ones, and a simple word search caught 5. It is weaker at choosing the category: right in 69% of the tickets, and the word search in 63%." },
-  { question: "What is missing?", answer: "There is no phone app, live chat, or connection to WhatsApp and Facebook. Reply times also count nights and weekends." },
+  { question: "What is missing?", answer: "There is no phone app, and no connection to WhatsApp and Facebook. The button on your website opens the chat in a new tab, not in a small window. Reply times also count nights and weekends." },
 ];
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {

@@ -7,9 +7,10 @@ export type FormState = { error?: string; message?: string };
 export type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
 
 // A form that runs a server action and shows its error or success message.
-export function ActionForm({ action, button, buttonStyle = primaryButton, className = "space-y-5", children }: {
+export function ActionForm({ action, button, buttonLabel, buttonStyle = primaryButton, className = "space-y-5", children }: {
   action: FormAction;
   button: string;
+  buttonLabel?: string; // for screen readers, when many buttons have the same name
   buttonStyle?: string;
   className?: string;
   children?: ReactNode;
@@ -30,7 +31,7 @@ export function ActionForm({ action, button, buttonStyle = primaryButton, classN
       }}
     >
       {children}
-      <button disabled={isPending} className={buttonStyle}>{isPending ? "Please wait…" : button}</button>
+      <button disabled={isPending} aria-label={buttonLabel} className={buttonStyle}>{isPending ? "Please wait…" : button}</button>
       {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       {state.message && <p role="status" className="text-brand">{state.message}</p>}
     </form>

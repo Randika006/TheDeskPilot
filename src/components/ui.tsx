@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Logo } from "./logo";
@@ -88,4 +89,70 @@ export type Tone = keyof typeof TONES;
 // A small label. The words carry the meaning, and the colour only helps.
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return <span className={`inline-block rounded-md px-2 py-0.5 text-sm font-medium whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
+}
+
+// One number. With href, the whole box is a link to the list behind it.
+export function Figure({ name, value, note, href, isBad }: { name: string; value: string | number; note?: string; href?: string; isBad?: boolean }) {
+  return (
+    <div className={`relative rounded-xl border bg-white p-4 sm:p-5 ${isBad ? "border-red-700" : "border-line"} ${href ? "hover:bg-slate-50" : ""}`}>
+      <dt className="text-muted">
+        {href ? <Link href={href} className={`after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand`}>{name}</Link> : name}
+      </dt>
+      <dd className={`text-2xl font-semibold tracking-tight sm:text-3xl ${isBad ? "text-red-700" : ""}`}>{value}</dd>
+      {note && <dd className="text-sm text-muted">{note}</dd>}
+    </div>
+  );
+}
+
+export function Table({ heads, rows }: { heads: string[]; rows: ReactNode[][] }) {
+  if (rows.length === 0) return <p className="text-muted">Nothing to show.</p>;
+
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${heads[0]} table`}>
+      <table className="w-full text-left">
+        <thead className="border-b border-field">
+          <tr>{heads.map((head) => <th key={head} className="py-2 pr-6 font-semibold">{head}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.map((row, index) => (
+            <tr key={index}>{row.map((cell, column) => <td key={column} className="py-3 pr-6 tabular-nums">{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export const PAGE_SIZE = 50;
+
+// Reads the search words and the page number from the web address.
+export function readPage({ search, page }: Record<string, string | string[] | undefined>): { search: string; page: number } {
+  return {
+    search: typeof search === "string" ? search.trim().slice(0, 150) : "",
+    page: Math.min(Math.max(Math.floor(Number(page)) || 1, 1), 1000),
+  };
+}
+
+// The words are shown in the web address, so that the back button works.
+export function SearchForm({ action, search, label, isRequired }: { action: string; search: string; label: string; isRequired?: boolean }) {
+  return (
+    <form action={action} role="search" className="flex w-full gap-2 sm:w-auto">
+      <input
+        type="search" name="search" key={search} defaultValue={search} maxLength={150} required={isRequired}
+        aria-label={`Search by ${label.toLowerCase()}`} placeholder={label} className={`min-w-0 flex-1 sm:w-64 ${inputStyle}`}
+      />
+      <button className={secondaryButton}><Search aria-hidden className="size-4" /> Search</button>
+    </form>
+  );
+}
+
+export function Pages({ page, hasMore, link }: { page: number; hasMore: boolean; link: (page: number) => string }) {
+  if (page === 1 && !hasMore) return null;
+  return (
+    <nav aria-label="Pages" className="flex items-center gap-4">
+      {page > 1 && <Link href={link(page - 1)} className={secondaryButton}>Previous</Link>}
+      <span className="text-muted">Page {page}</span>
+      {hasMore && <Link href={link(page + 1)} className={secondaryButton}>Next</Link>}
+    </nav>
+  );
 }

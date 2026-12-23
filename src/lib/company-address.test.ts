@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getVisitorHost, isValidCompanySlug, readAddress } from "./company-address";
+import { getVisitorHost, isValidCompanySlug, readAddress, suggestSlug } from "./company-address";
 
 const ROOT = "deskpilot.test";
 
@@ -54,4 +54,10 @@ describe("isValidCompanySlug", () => {
       expect(isValidCompanySlug(slug), slug).toBe(false);
     }
   });
+});
+
+it("suggests an address for a company name", () => {
+  expect(suggestSlug(" Dialog (Pvt) Ltd. ")).toBe("dialog-pvt-ltd");
+  expect(suggestSlug("ලංකා")).toBe(""); // the person types one
+  expect(suggestSlug("a".repeat(39) + " bc")).toBe("a".repeat(39));
 });

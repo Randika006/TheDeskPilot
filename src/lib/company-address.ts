@@ -21,6 +21,11 @@ export function isValidCompanySlug(slug: string): boolean {
   );
 }
 
+// Turns a company name into an address: "Dialog (Pvt) Ltd" -> "dialog-pvt-ltd".
+export function suggestSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").slice(0, 40).replace(/-$/, "");
+}
+
 // The main domain, for example "thedeskpilot.net". It is "localhost:3000" on a laptop.
 export function getRootDomain(): string {
   return process.env.ROOT_DOMAIN || "localhost:3000";

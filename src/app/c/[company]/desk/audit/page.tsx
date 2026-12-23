@@ -9,6 +9,12 @@ export const metadata: Metadata = { title: "Audit log" };
 
 type Entry = AuditEntry & { id: number; actor_id: string | null; created_at: string };
 
+// Only DeskPilot itself can change a company without belonging to it.
+function whoDid(entry: Entry, names: Map<string, string>): string {
+  if (!entry.actor_id) return "System";
+  return names.get(entry.actor_id) ?? (entry.table_name === "companies" ? "DeskPilot" : "Unknown person");
+}
+
 export default async function AuditPage() {
   const { company } = await requireMember(["admin"]);
   const supabase = await createClient();
@@ -38,7 +44,7 @@ export default async function AuditPage() {
             {entries.data.map((entry) => (
               <tr key={entry.id} className="align-top">
                 <td className="py-3 pr-6 whitespace-nowrap text-muted tabular-nums">{formatTime(entry.created_at)}</td>
-                <td className="py-3 pr-6">{entry.actor_id ? names.get(entry.actor_id) ?? "Unknown person" : "System"}</td>
+                <td className="py-3 pr-6">{whoDid(entry, names)}</td>
                 <td className="py-3">{describeChange(entry, names)}</td>
               </tr>
             ))}

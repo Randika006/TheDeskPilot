@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader, Panel } from "@/components/ui";
+import { Figure, PageHeader, Panel, Table } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { formatDay, formatMinutes } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -93,16 +93,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/c/[compa
 const share = (part: number, whole: number) => (whole === 0 ? undefined : `${Math.round((part / whole) * 100)}%`);
 const stars = ({ stars }: { stars: number | null }) => (stars === null ? "None yet" : `${stars} of 5`);
 
-function Figure({ name, value, note }: { name: string; value: string; note?: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
-      <dt className="text-muted">{name}</dt>
-      <dd className="text-2xl font-semibold tracking-tight sm:text-3xl">{value}</dd>
-      {note && <dd className="text-sm text-muted">{note}</dd>}
-    </div>
-  );
-}
-
 // One bar for each day. Point at a bar to see its number.
 function DayChart({ days }: { days: Report["days"] }) {
   const highest = Math.max(...days.map((day) => day.tickets));
@@ -130,24 +120,5 @@ function DayChart({ days }: { days: Report["days"] }) {
         <Table heads={["Day", "Tickets"]} rows={days.map(({ day, tickets }) => [formatDay(day), tickets])} />
       </details>
     </figure>
-  );
-}
-
-function Table({ heads, rows }: { heads: string[]; rows: (string | number)[][] }) {
-  if (rows.length === 0) return <p className="text-muted">Nothing to show for this period.</p>;
-
-  return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${heads[0]} table`}>
-      <table className="w-full text-left">
-        <thead className="border-b border-field">
-          <tr>{heads.map((head) => <th key={head} className="py-2 pr-6 font-semibold">{head}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {rows.map((row, index) => (
-            <tr key={index}>{row.map((cell, column) => <td key={column} className="py-3 pr-6 tabular-nums">{cell}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }

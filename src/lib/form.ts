@@ -5,6 +5,16 @@ export function readField(form: FormData, name: string): string {
   return String(form.get(name) ?? "").replaceAll("\r\n", "\n").trim();
 }
 
+// A chat has no title, so the ticket gets the start of the first message.
+export function makeTitle(message: string, max = 80): string {
+  const line = message.trim().replace(/\s+/g, " ");
+  if (line.length < 3) return `Chat: ${line}`; // the database wants at least 3 characters
+  if (line.length <= max) return line;
+  const start = line.slice(0, max);
+  const lastSpace = start.lastIndexOf(" ");
+  return `${(lastSpace > max / 2 ? start.slice(0, lastSpace) : start).trimEnd()}…`;
+}
+
 export const MIN_PASSWORD = 8;
 
 // Explains what is wrong with a new password, or returns nothing.

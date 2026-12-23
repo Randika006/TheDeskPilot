@@ -38,6 +38,12 @@ export function describeChange(
   const row = new_data ?? old_data ?? {};
 
   if (table_name === "companies" && action === "INSERT") return `created the company ${row.name}`;
+  if (table_name === "companies" && action === "UPDATE") {
+    if (!old_data?.paused_at && row.paused_at) return `paused the company. Reason: ${row.pause_reason}`;
+    if (old_data?.paused_at && !row.paused_at) return "opened the company again";
+    // Older entries don't have this field.
+    if (old_data?.ai_enabled !== undefined && old_data.ai_enabled !== row.ai_enabled) return `switched the AI ${show(row.ai_enabled)}`;
+  }
   if (table_name === "memberships" && action === "INSERT") return `${row.full_name} joined as ${show(row.role)}`;
   if (table_name === "invitations") {
     if (action === "INSERT") return `invited ${row.email} as ${show(row.role)}`;

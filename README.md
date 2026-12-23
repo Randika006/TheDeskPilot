@@ -28,18 +28,19 @@ The demo is loaded shortly before the presentation. `customer1` is a customer of
 
 | | Customer | Agent | Team leader | Admin |
 |---|---|---|---|---|
-| Report a problem, rate the service | Own | | | |
+| Report a problem (chat or form), rate the service | Own | | | |
 | Read tickets and reply | Own | Company | Company | Company |
 | Internal notes, AI notes and drafts, urgency and category | | Yes | Yes | Yes |
 | Take a free ticket | | Yes | Yes | Yes |
 | Give a ticket to someone else, see reports | | | Yes | Yes |
-| Team, settings, articles, audit log | | | | Yes |
+| Team, customers, settings, articles, share, audit log | | | | Yes |
 
 ## How it fits together
 
 ```mermaid
 flowchart TD
   B["Browser<br>company.thedeskpilot.net"] -->|every page and form| N["Next.js on Vercel<br>finds the company, checks the role"]
+  P["Superadmin<br>thedeskpilot.net/platform"] -->|numbers only, two-step login| N
   N -->|as the signed-in person| D[("Postgres on Supabase<br>checks every row")]
   B -->|photos and files| F["Private file storage"]
   D -->|something changed| B
@@ -96,11 +97,11 @@ People cannot add themselves to a company directly. They use one of three databa
 | Signed in, not a member | `/welcome`, to accept an invitation or continue as a customer |
 | Member with the wrong role | `/desk` |
 
-Logging in to one company does not log you in to another, because each address keeps its own session cookie.
+One login works on every address: the session cookie is shared across `*.thedeskpilot.net`, so logging in on the main site also logs you in at your companies. The database still checks your role in each company. After logging in on the main site you reach `/companies`: with one company you go straight to it, with several you pick one.
 
 ## How a ticket works
 
-1. A customer sends a report from `/desk/new`. The browser uploads any files to private storage first, then calls the database function `create_ticket`.
+1. A customer starts a chat at `/chat` on the company's address (just a name and an emailed code, no password), or fills in the form at `/desk/new`. Either way the browser uploads any files to private storage first, then calls `create_ticket`. A chat has no title or category: the title is the start of the message and the AI picks the category.
 2. The new ticket appears in every staff inbox without a refresh. [LiveUpdates](src/components/live-updates.tsx) listens for changes and asks the server for fresh content.
 3. Replies go through `add_message`, which also moves the status: a staff reply makes it "Waiting for customer", and a customer reply makes it "Needs a reply".
 4. Internal notes are messages that only staff can read. The database hides them from customers.
@@ -108,9 +109,19 @@ Logging in to one company does not log you in to another, because each address k
 
 The inbox in [desk/page.tsx](src/app/c/[company]/desk/page.tsx) shows 50 tickets on a page and searches titles and ticket numbers. Customers see their progress and when to expect a reply, but not how urgent we think the problem is.
 
+## Sharing the chat
+
+Admins get a chat link and a one-line website snippet on the Share page. The snippet (`public/chat-button.js`) adds a "Chat with us" button to the company's own website that opens the chat in a new tab. It reads nothing from that website.
+
 ## Help articles
 
 Admins write answers on the Articles page. The AI uses all of them for its drafts. Those marked "Show to customers" are also public at `/help` on the company's address, through the database function `get_help_articles`. New articles are for staff only until an admin publishes them.
+
+## Signing in
+
+- **Customers** use a code: they enter a name and email at `/chat`, then type the 6-digit code we email them. No password to remember. They become a customer of that company automatically.
+- **Staff** use an email and password, and can also ask for a code with "Email me a code instead".
+- One account, one password, works at every company and on the main site.
 
 ## Emails and passwords
 
@@ -131,6 +142,10 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 | 7 days after a ticket is solved | It closes |
 
 Work is counted by urgency: urgent 4, high 3, medium 2, low 1. The database runs `private.every_minute()` with `pg_cron`, so this works even when nobody has the site open. The rules are in [the automation migration](supabase/migrations/20261222071249_automation.sql). Admins change categories, agents and reply times on the Settings page.
+
+## Running DeskPilot itself (superadmin)
+
+The owners of DeskPilot sign in to `thedeskpilot.net/platform`. They see how many companies, people and tickets there are, how much AI each company uses, and can **pause** a company (its desk closes, nothing is deleted) or switch its **AI** off. They never see any company's customers, tickets or messages: the database refuses it. A superadmin is not a company role, and is added only by hand in the database. The panel needs a password **and** a code from an authenticator app (`aal2`), which the database checks, not only the page.
 
 ## AI
 
@@ -165,6 +180,7 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 | `src/proxy.ts` | Chooses the company from the web address |
 | `supabase/migrations` | Database tables and security rules |
 | `supabase/tests` | Company separation and role tests |
+| `src/app/platform` | The superadmin panel |
 | `supabase/demo`, `scripts` | Demo companies, accounts and tickets |
 | `docs` | Design decisions, AI and going-live steps |
 | `eval` | Test tickets and scripts for measuring the AI |
@@ -175,6 +191,7 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 - The buttons and menus are in English only. Messages can be in any language.
 - Reply times count nights and weekends.
 - The search looks at titles and ticket numbers, not inside messages.
-- No phone app, live chat, WhatsApp, Facebook or two-step login.
+- No phone app, chat window embedded inside other sites, WhatsApp or Facebook. Customers reach the chat on the company address or through the website button.
+- Two-step login is only for superadmins, not for company staff.
 - Vercel doesn't wait for the GitHub checks, so we run them before pushing.
 - The AI missed our own goals for accuracy. See [docs/AI.md](docs/AI.md).

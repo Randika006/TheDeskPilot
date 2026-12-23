@@ -23,6 +23,7 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
    | Redirect URLs | `https://thedeskpilot.net/auth/confirm` and `https://*.thedeskpilot.net/auth/confirm` | `http://localhost:3000/auth/confirm` and `http://*.localhost:3000/auth/confirm` |
 
 3. **Email (SMTP):** host `smtp.resend.com`, port `465`, username `resend`, password: a Resend API key with sending access only. Sender: `no-reply@mail.thedeskpilot.net`, name `DeskPilot`.
+4. **Email OTP:** under Authentication > Providers > Email, set "Email OTP Expiration" to `600` (10 minutes). Customers log in with the code in these emails. Leave "Enable Email provider" and "Confirm email" on.
 
 ## AI settings
 
@@ -36,11 +37,12 @@ The site emails customers about replies and invites staff. In Resend, create a n
 
 | Template in Supabase | Subject | File in `supabase/email-templates` |
 |---|---|---|
-| Confirm sign up | Confirm your email address | `confirm-sign-up.html` |
+| Confirm sign up | `{{ .Token }} is your DeskPilot code` | `confirm-sign-up.html` |
+| Magic Link | `{{ .Token }} is your DeskPilot code` | `login-code.html` |
 | Reset password | Choose a new password | `reset-password.html` |
 | Password changed (under security notifications, switch it on) | Your password was changed | `password-changed.html` |
 
-The emails for sign-up and new passwords don't use this key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
+The "Confirm sign up" and "Magic Link" emails now carry a 6-digit code, because customers log in at `/chat` with a code and no password. The "Magic Link" template is what Supabase sends to people who already have an account. The emails for sign-up and new passwords don't use the Resend API key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
 
 `src/lib/contact.ts` holds the address that the privacy page shows. Everybody can see it.
 
@@ -67,3 +69,19 @@ Give the password only to the markers. Never write it in this repository. Change
 Every change is a file in `supabase/migrations`. Load it into `deskpilot-dev` first, test it, then load the same file into the live project **before** pushing code that needs it.
 
 The live project gives the server key (`service_role`) no automatic permissions on new tables or functions, but `deskpilot-dev` does. If server code needs that key, grant the permission in the migration itself. Otherwise it works in dev and fails on the live site.
+
+## Superadmin (running DeskPilot itself)
+
+The owners of DeskPilot use the panel at `https://thedeskpilot.net/platform`. It shows numbers only and can pause a company or switch its AI off. It never shows any company's customers, tickets or messages.
+
+A superadmin is added only by hand, so a stolen login can't make more of them. For each owner:
+
+1. They sign up or log in normally with their email and password.
+2. In Supabase (SQL editor), run, with their email:
+   ```sql
+   insert into public.platform_admins (user_id)
+   select id from auth.users where email = 'owner@example.com';
+   ```
+3. They open `/platform`, press "Show me the picture to scan", and scan it with an authenticator app (Google Authenticator, Microsoft Authenticator, and so on). From then on, each login asks for the app's 6-digit code before the panel opens.
+
+To remove an owner, delete their row from `public.platform_admins`.

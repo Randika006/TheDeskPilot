@@ -17,7 +17,10 @@ export const ROLE_NAMES: Record<Role, string> = {
 };
 export const STAFF_ROLES: Role[] = ["agent", "team_leader", "admin"];
 
-export type Company = { id: string; name: string; slug: string };
+// The first page after logging in.
+export const homeOf = (role: Role) => (role === "team_leader" || role === "admin" ? "/desk/overview" : "/desk");
+
+export type Company = { id: string; name: string; slug: string; is_paused: boolean };
 export type Membership = { id: string; role: Role; full_name: string };
 
 export const getCompany = cache(async (): Promise<Company | null> => {
@@ -63,6 +66,7 @@ export const getMembership = cache(async (): Promise<Membership | null> => {
 export async function requireMember(allowed?: Role[]) {
   const [company, person, membership] = await Promise.all([getCompany(), getPerson(), getMembership()]);
   if (!company) notFound();
+  if (company.is_paused) redirect("/"); // the layout explains it there
   if (!person) redirect("/login");
   if (!membership) redirect("/welcome");
   if (allowed && !allowed.includes(membership.role)) redirect("/desk");
