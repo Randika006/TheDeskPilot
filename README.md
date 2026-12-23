@@ -107,7 +107,7 @@ One login works on every address: the session cookie is shared across `*.thedesk
 4. Internal notes are messages that only staff can read. The database hides them from customers.
 5. Files open through `/desk/files/<id>`, which checks permission and then sends the person to a link that works for one minute.
 
-The inbox in [desk/page.tsx](src/app/c/[company]/desk/page.tsx) shows 50 tickets on a page and searches titles and ticket numbers. Customers see their progress and when to expect a reply, but not how urgent we think the problem is.
+The inbox in [desk/page.tsx](src/app/c/[company]/desk/page.tsx) shows 50 tickets on a page and searches titles and ticket numbers. Customers see their progress and when to expect a reply, but not how urgent we think the problem is: only staff may read the `tickets` table, and customers read their own tickets through `my_tickets()`, which leaves the urgency out.
 
 ## Sharing the chat
 

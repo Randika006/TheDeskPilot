@@ -32,7 +32,7 @@ export async function createTicket(_: FormState, form: FormData): Promise<FormSt
   // The AI sorts the ticket after the customer's page has loaded, so nobody
   // waits for it, and the ticket is safe even if the AI is down.
   const { data: ticket } = await supabase
-    .from("tickets").select("id").eq("company_id", company.id).eq("number", number).maybeSingle<{ id: string }>();
+    .rpc("my_tickets", { p_company_id: company.id }).select("id").eq("number", number).maybeSingle<{ id: string }>();
   if (ticket) after(() => triageTicket(ticket.id));
 
   redirect(`/desk/tickets/${number}`);

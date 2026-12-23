@@ -24,6 +24,8 @@ export function LiveUpdates({ companyId }: { companyId: string }) {
     };
 
     const filter = `company_id=eq.${companyId}`;
+    // Customers may not read the tickets table (it holds the urgency), so they
+    // get no ticket events; a new message still refreshes their page.
     const channel = supabase
       .channel(`company:${companyId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "tickets", filter }, refresh)

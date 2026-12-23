@@ -23,8 +23,10 @@ export async function sendMessage(_: FormState, form: FormData): Promise<FormSta
   const supabase = await createClient();
   // The ticket must belong to this company. Someone can be staff of two companies,
   // and the email to the customer carries this company's name.
-  const { data: ticket } = await supabase
-    .from("tickets").select("id").eq("company_id", company.id).eq("id", ticketId).maybeSingle();
+  // Customers may only read their tickets through my_tickets().
+  const { data: ticket } = membership.role === "customer"
+    ? await supabase.rpc("my_tickets", { p_company_id: company.id }).select("id").eq("id", ticketId).maybeSingle()
+    : await supabase.from("tickets").select("id").eq("company_id", company.id).eq("id", ticketId).maybeSingle();
   if (!ticket) return { error: "Your message could not be sent. Refresh the page and try again." };
 
   const { error } = await supabase.rpc("add_message", {

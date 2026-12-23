@@ -72,6 +72,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - A superadmin is a row in `platform_admins`, not a company role. `private.is_platform_admin()` also requires `aal2` (an authenticator-app code), so every `platform_...` function and the `/platform` pages need both the row and the second login step.
 - Pausing a company works through `private.my_role()` returning nothing when `companies.paused_at` is set, which closes almost every rule at once. The few functions that read `memberships` without `my_role` (joining, invitations, uploads, help, AI, the every-minute check) check `private.is_paused` themselves, and triggers `stop_when_paused` block writes to memberships, tickets and messages.
 - A password chosen before an email is confirmed may belong to a stranger who signed up first with that email. Supabase keeps it through the normal confirmation link, and drops the real owner's password (tested on `deskpilot-dev`, and in its source). So sign-up uses only emailed codes, people choose a password afterwards on My account, and the trigger `clear_unconfirmed_password` on `auth.users` clears any password at the moment an account is confirmed. Never add a password field back to sign-up.
+- Customers never read the `tickets` table. They read their tickets through `my_tickets()` (use `findTicket()` in `src/lib/tickets.ts` for one ticket). Never add a customer branch to the tickets rule, or the urgency is visible again.
 - A chat ticket has no title field: `makeTitle()` in `src/lib/form.ts` turns the first message into one, and `desk/new/actions.ts` uses it when the form has no `subject`.
 
 ## Change log
@@ -80,6 +81,7 @@ Newest first.
 
 ### 23 December 2026
 
+- **Urgency hidden from customers:** customers could read their own ticket's urgency and deadline counters by calling the database directly. Staff and customers share one database role, so a single column can't be hidden from one of them. Now only staff may read the `tickets` table. Customers read their tickets through `my_tickets(company)`, which leaves out `priority`, `escalation_level`, `late_replies`, `waiting_since` and `assigned_at`, and the messages rule uses `private.is_my_ticket()`. The reply-by time stays visible, because it is our promise to the customer. Customers no longer get live events for the tickets table, only for new messages. New migration `..._hide_urgency_from_customers.sql`, tests in `tickets.test.ts` (209 tests).
 - **Superadmin login fix:** `/platform` and `/platform/code` showed "We can't find that" whenever the visitor wasn't logged in, for example after the login ran out. Now they go to the login and come back to the panel afterwards, with a password or an emailed code. Only a logged-in person who isn't a superadmin still sees "not found". `safeNext()` now also accepts `/platform` pages, and the main site's login and sign-up keep `next`. No database change.
 - **No passwords before confirming:** a stranger who signed up first with someone's email could keep their own password after the real owner confirmed, and use their account or take a staff invitation (tested on `deskpilot-dev`). Sign-up now uses only an emailed code, on the main site and on company sites. People choose a password afterwards on My account, if they want one. A new trigger on `auth.users` clears any password when an account is confirmed. Demo accounts, which are created already confirmed, keep theirs. New migration `..._no_password_before_confirming.sql`.
 - **Second review, everything fixed:** six AI reviewers checked security, correctness, the database, UI/UX, tests and docs, and input validation. They found no way between companies, but about 90 smaller problems.
@@ -118,7 +120,6 @@ Newest first.
 
 ### Not done yet
 
-- Known and accepted: a customer who uses the database directly can read their own ticket's urgency and whether it is late. The pages don't show it, and mood, reasons and notes stay hidden
 - Known and accepted: limits are for each account, and someone can make several accounts
 - People still have to judge the drafts in `eval/drafts-to-check.csv`
 - The AI should get a description of each category, not only its name. This needs new test tickets

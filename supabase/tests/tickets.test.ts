@@ -71,19 +71,43 @@ beforeEach(async () => {
   ticket = await createTicket(people.customer, a, [{ path, name: "router.png" }]);
 });
 
+// What a customer reads instead of the tickets table.
+const myTickets = (user: string, company: string) =>
+  queryAs<Record<string, unknown>>(db, user, "select * from public.my_tickets($1)", [company]);
+
 describe("who can see a ticket", () => {
   it.each(TABLES)("only its customer and the company's staff can read %s", async (table) => {
+    // Customers read their tickets through my_tickets(), not the table.
     const filter = {
       tickets: "id = $1",
       messages: "ticket_id = $1",
       attachments: "message_id in (select id from messages where ticket_id = $1)",
     }[table];
-    const count = async (user: string) =>
-      (await queryAs(db, user, `select 1 from ${table} where ${filter}`, [ticket.id])).rows.length;
+    const count = async (user: string) => table === "tickets" && user === people.customer
+      ? (await myTickets(user, a)).rows.filter((row) => row.id === ticket.id).length
+      : (await queryAs(db, user, `select 1 from ${table} where ${filter}`, [ticket.id])).rows.length;
 
     for (const user of [people.customer, people.agent, people.leader]) expect(await count(user)).toBe(1);
     for (const user of [people.customer2, people.outsiderAdmin, people.outsiderCustomer]) expect(await count(user)).toBe(0);
     await expect(queryAs(db, null, `select 1 from ${table}`)).rejects.toThrow(/permission denied/);
+  });
+
+  it("customers can't read the tickets table, so they never see the urgency", async () => {
+    for (const user of [people.customer, people.customer2, people.outsiderCustomer]) {
+      expect((await queryAs(db, user, "select 1 from tickets")).rows).toEqual([]);
+    }
+    const [row] = (await myTickets(people.customer, a)).rows.filter((one) => one.id === ticket.id);
+    expect(row).toMatchObject({ number: ticket.number, subject: "Internet is down", status: "new" });
+    for (const hidden of ["priority", "escalation_level", "late_replies", "waiting_since", "assigned_at", "assigned_to", "customer_id"]) {
+      expect(row).not.toHaveProperty(hidden);
+    }
+  });
+
+  it("my_tickets shows only your own tickets in that company", async () => {
+    expect((await myTickets(people.customer2, a)).rows.some((row) => row.id === ticket.id)).toBe(false);
+    expect((await myTickets(people.customer, b)).rows).toEqual([]); // not a member there
+    expect((await myTickets(people.outsiderCustomer, a)).rows).toEqual([]);
+    await expect(queryAs(db, null, "select * from public.my_tickets($1)", [a])).rejects.toThrow(/permission denied/);
   });
 
   it("nobody can write to the tables directly", async () => {
@@ -105,7 +129,7 @@ describe("who can see a ticket", () => {
 
   it("a customer who is switched off loses their tickets", async () => {
     await db.query("update memberships set is_active = false where user_id = $1", [people.customer]);
-    const seen = await queryAs(db, people.customer, "select 1 from tickets");
+    const seen = await myTickets(people.customer, a);
     await expect(reply(people.customer, ticket.id)).rejects.toThrow(/Ticket not found/);
     await db.query("update memberships set is_active = true where user_id = $1", [people.customer]);
     expect(seen.rows).toEqual([]);

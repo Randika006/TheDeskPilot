@@ -10,8 +10,8 @@ import { requireMember, type Company } from "@/lib/access";
 import { formatShortTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
-  CUSTOMER_STATUS, getNames, isOverdue, isView, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS, STATUS_TONES, TICKET_COLUMNS,
-  VIEWS, type Ticket, type View,
+  CUSTOMER_STATUS, CUSTOMER_TICKET_COLUMNS, getNames, isOverdue, isView, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS,
+  STATUS_TONES, TICKET_COLUMNS, VIEWS, type CustomerTicket, type Ticket, type View,
 } from "@/lib/tickets";
 import { setAvailability } from "./actions";
 
@@ -21,7 +21,7 @@ export default async function DeskPage({ searchParams }: PageProps<"/c/[company]
   const { company, person, membership } = await requireMember();
   const params = await searchParams;
   const { search, page } = readPage(params);
-  if (membership.role === "customer") return <CustomerTickets company={company} personId={person.id} page={page} />;
+  if (membership.role === "customer") return <CustomerTickets company={company} page={page} />;
 
   return (
     <div className="space-y-6">
@@ -34,14 +34,14 @@ export default async function DeskPage({ searchParams }: PageProps<"/c/[company]
   );
 }
 
-async function CustomerTickets({ company, personId, page }: { company: Company; personId: string; page: number }) {
+async function CustomerTickets({ company, page }: { company: Company; page: number }) {
   const supabase = await createClient();
-  const { data: tickets, error } = await supabase
-    .from("tickets").select(TICKET_COLUMNS)
-    .eq("company_id", company.id).eq("customer_id", personId)
-    .order("updated_at", { ascending: false }).order("number").range(...rangeOf(page))
-    .overrideTypes<Ticket[]>();
+  // Customers read their tickets through my_tickets(), which leaves out the urgency.
+  const { data, error } = await supabase
+    .rpc("my_tickets", { p_company_id: company.id }).select(CUSTOMER_TICKET_COLUMNS)
+    .order("updated_at", { ascending: false }).order("number").range(...rangeOf(page));
   if (error) throw new Error(`Could not load tickets: ${error.message}`);
+  const tickets = data as CustomerTicket[];
   const { data: invitedRole } = await supabase.rpc("my_invitation", { p_company_id: company.id });
 
   return (
@@ -162,10 +162,11 @@ async function Availability({ companyId, personId }: { companyId: string; person
 }
 
 // One row for each ticket. On a phone the parts of a row go under each other.
-function TicketList({ tickets, describe, details, isStaff }: {
-  tickets: Ticket[];
-  describe: (ticket: Ticket) => string;
-  details?: (ticket: Ticket) => string;
+// Customers' tickets have no urgency; only staff lists pass it.
+function TicketList<T extends CustomerTicket & Partial<Pick<Ticket, "priority">>>({ tickets, describe, details, isStaff }: {
+  tickets: T[];
+  describe: (ticket: T) => string;
+  details?: (ticket: T) => string;
   isStaff?: boolean; // only staff see how urgent a ticket is
 }) {
   return (
@@ -180,7 +181,7 @@ function TicketList({ tickets, describe, details, isStaff }: {
               <span className="block font-medium break-words">{ticket.subject}</span>
               <span className="block text-sm text-muted">#{ticket.number}{details && `, ${details(ticket)}`}</span>
             </span>
-            {isStaff && (
+            {isStaff && ticket.priority && (
               <span className="md:w-20"><Badge tone={PRIORITY_TONES[ticket.priority]}>{PRIORITY_NAMES[ticket.priority]}</Badge></span>
             )}
             <span className="md:w-40"><Badge tone={STATUS_TONES[ticket.status]}>{describe(ticket)}</Badge></span>

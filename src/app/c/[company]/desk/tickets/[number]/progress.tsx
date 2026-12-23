@@ -1,12 +1,12 @@
 import { Check } from "lucide-react";
 import { formatTime } from "@/lib/format";
-import { isOverdue, type Ticket } from "@/lib/tickets";
+import { isOverdue, type CustomerTicket } from "@/lib/tickets";
 
 const STEPS = ["Received", "In progress", "Solved"];
 
 // Shows customers how far their ticket is, and when to expect an answer. It
 // doesn't say how urgent we think the problem is.
-export function Progress({ ticket }: { ticket: Ticket }) {
+export function Progress({ ticket }: { ticket: CustomerTicket }) {
   const step = { new: 0, open: 1, waiting: 1, solved: 2, closed: 2 }[ticket.status];
 
   return (
@@ -26,7 +26,7 @@ export function Progress({ ticket }: { ticket: Ticket }) {
   );
 }
 
-function nextStep(ticket: Ticket): string {
+function nextStep(ticket: CustomerTicket): string {
   if (ticket.status === "closed") return "This ticket is finished.";
   if (ticket.status === "solved") return "We think your problem is solved. If it isn't, write below and the ticket opens again.";
   if (ticket.status === "waiting" || !ticket.reply_due_at) return "We have answered. If you need more help, write below.";

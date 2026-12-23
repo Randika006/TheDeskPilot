@@ -13,7 +13,7 @@ import { triageTicket } from "@/lib/ai/server";
 import { formatSize, formatTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import {
-  CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS, STATUS_TONES, TICKET_COLUMNS,
+  CUSTOMER_STATUS, getNames, isOverdue, PRIORITIES, PRIORITY_NAMES, PRIORITY_TONES, STAFF_STATUS, STATUS_TONES, findTicket,
   type Ticket, type TicketStatus,
 } from "@/lib/tickets";
 import { assignTicket, changeDetails, changeStatus, sendMessage } from "./actions";
@@ -40,13 +40,13 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
   const number = Number(raw);
   if (number < 1 || number > 2_000_000_000) notFound();
 
-  const supabase = await createClient();
-  const { data: ticket, error } = await supabase
-    .from("tickets").select(TICKET_COLUMNS)
-    .eq("company_id", company.id).eq("number", number)
-    .maybeSingle<Ticket>();
-  if (error) throw new Error(`Could not load the ticket: ${error.message}`);
+  const isStaff = membership.role !== "customer";
+  const ticket = await findTicket(company.id, number, isStaff);
   if (!ticket) notFound(); // it doesn't exist, or this person may not see it
+  // Only staff get the whole row, with the urgency. Customers never receive it.
+  const staffTicket = isStaff ? (ticket as Ticket) : null;
+
+  const supabase = await createClient();
 
   const messages = await supabase
     .from("messages").select("id, author_id, author_name, from_staff, is_internal, body, created_at")
@@ -57,7 +57,6 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
     .in("message_id", messages.data.map((message) => message.id)).order("created_at").overrideTypes<Attachment[]>();
   if (files.error) throw new Error(`Could not load files: ${files.error.message}`);
 
-  const isStaff = membership.role !== "customer";
   // A superadmin can switch the AI off for a company.
   const isAIOn = isStaff && (await isAIEnabled(company.id));
   // Customers get nothing here: the database hides ticket_ai from them.
@@ -81,13 +80,13 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
           <p className="flex flex-wrap items-center gap-2 text-muted">
             <span>#{ticket.number}</span>
             <Badge tone={STATUS_TONES[ticket.status]}>{statusNames[ticket.status]}</Badge>
-            {isStaff && <Badge tone={PRIORITY_TONES[ticket.priority]}>{PRIORITY_NAMES[ticket.priority]}</Badge>}
+            {staffTicket && <Badge tone={PRIORITY_TONES[staffTicket.priority]}>{PRIORITY_NAMES[staffTicket.priority]}</Badge>}
           </p>
         </div>
 
         {!isStaff && <Progress ticket={ticket} />}
-        {isStaff && (isAIOn
-          ? <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />
+        {staffTicket && (isAIOn
+          ? <AIPanel ticket={staffTicket} ai={ai} messages={messages.data.length} />
           : <p className="text-muted">The AI is switched off for this company, so there are no AI notes or drafts.</p>)}
 
         <div role="log" aria-label="Conversation">
@@ -125,7 +124,7 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
         )}
       </div>
 
-      {isStaff && <StaffPanel companyId={company.id} ticket={ticket} myId={person.id} myRole={membership.role} />}
+      {staffTicket && <StaffPanel companyId={company.id} ticket={staffTicket} myId={person.id} myRole={membership.role} />}
     </div>
   );
 }

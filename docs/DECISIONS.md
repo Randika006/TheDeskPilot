@@ -208,3 +208,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **For:** anyone can call Supabase directly with the public key and skip the pages, so only the database is a real guarantee. The pages make the messages friendly.
 - **Against:** each rule is written twice, in TypeScript and in SQL, and the two must agree. Tests check both.
 - **My words:** _to write_
+
+## 27. Customers read their tickets through a function
+
+- **Chosen:** only staff may read the `tickets` table. Customers read their own tickets through the database function `my_tickets()`, which returns everything except the urgency and the deadline counters.
+- **Other options:** accept it (a customer could see their own urgency by calling the database directly); move the urgency into a separate staff-only table; hide single columns.
+- **For:** small change, one place to read, easy to test. Single columns can't be hidden, because staff and customers use the same database role. A separate table would change many functions late in the week.
+- **Against:** customers get no live updates for ticket changes, only for new messages. A ticket closed without a message shows up on their next page load. Every customer page must use the function, not the table.
+- **My words:** _to write_

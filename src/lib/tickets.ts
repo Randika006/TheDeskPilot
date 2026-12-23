@@ -24,6 +24,12 @@ export type Ticket = {
 export const TICKET_COLUMNS = 
   "id, number, subject, status, priority, category_id, reply_due_at, customer_id, assigned_to, created_at, updated_at";
 
+// What a customer may know about their own ticket. Only staff read the tickets
+// table; customers read through the database function my_tickets(), which
+// leaves out the urgency and the deadline counters.
+export type CustomerTicket = Pick<Ticket, "id" | "number" | "subject" | "status" | "category_id" | "reply_due_at" | "created_at" | "updated_at">;
+export const CUSTOMER_TICKET_COLUMNS = "id, number, subject, status, category_id, reply_due_at, created_at, updated_at";
+
 // The same status is described from each side's point of view.
 export const STAFF_STATUS: Record<TicketStatus, string> = {
   new: "New",
@@ -76,7 +82,18 @@ export type View = keyof typeof VIEWS;
 
 export const isView = (value: unknown): value is View => typeof value === "string" && Object.hasOwn(VIEWS, value);
 
-export const isOverdue = (ticket: Ticket) => ticket.reply_due_at !== null && new Date(ticket.reply_due_at) < new Date();
+export const isOverdue = (ticket: Pick<Ticket, "reply_due_at">) => ticket.reply_due_at !== null && new Date(ticket.reply_due_at) < new Date();
+
+// One ticket by its number, read the way this person is allowed to read it.
+// Returns nothing if it doesn't exist or isn't theirs to see.
+export async function findTicket(companyId: string, number: number, isStaff: boolean) {
+  const supabase = await createClient();
+  const { data, error } = isStaff
+    ? await supabase.from("tickets").select(TICKET_COLUMNS).eq("company_id", companyId).eq("number", number).maybeSingle<Ticket>()
+    : await supabase.rpc("my_tickets", { p_company_id: companyId }).select(CUSTOMER_TICKET_COLUMNS).eq("number", number).maybeSingle<CustomerTicket>();
+  if (error) throw new Error(`Could not load the ticket: ${error.message}`);
+  return data;
+}
 
 // Looks up the names of the people on a page: user id -> name.
 export async function getNames(companyId: string, userIds: (string | null)[]): Promise<Map<string, string>> {

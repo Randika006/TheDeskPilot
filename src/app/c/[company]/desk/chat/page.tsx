@@ -5,7 +5,7 @@ import { MessageForm } from "@/components/message-form";
 import { Badge, linkStyle, PageHeader, Panel } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
-import { CUSTOMER_STATUS, STATUS_TONES, TICKET_COLUMNS, type Ticket } from "@/lib/tickets";
+import { CUSTOMER_STATUS, CUSTOMER_TICKET_COLUMNS, STATUS_TONES, type CustomerTicket } from "@/lib/tickets";
 import { createTicket } from "../new/actions";
 
 export const metadata: Metadata = { title: "New chat" };
@@ -17,11 +17,11 @@ const SHOWN = 3; // open conversations
 export default async function NewChatPage() {
   const { company, person, membership } = await requireMember(["customer"]);
   const supabase = await createClient();
-  const { data: open, error } = await supabase
-    .from("tickets").select(TICKET_COLUMNS)
-    .eq("company_id", company.id).eq("customer_id", person.id).in("status", ["new", "open", "waiting"])
-    .order("updated_at", { ascending: false }).limit(SHOWN).overrideTypes<Ticket[]>();
+  const { data, error } = await supabase
+    .rpc("my_tickets", { p_company_id: company.id }).select(CUSTOMER_TICKET_COLUMNS).in("status", ["new", "open", "waiting"])
+    .order("updated_at", { ascending: false }).limit(SHOWN);
   if (error) throw new Error(`Could not load your conversations: ${error.message}`);
+  const open = data as CustomerTicket[];
 
   return (
     <div className="max-w-2xl space-y-6">
