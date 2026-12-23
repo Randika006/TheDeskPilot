@@ -25,6 +25,7 @@ export function DraftButton({ write, messages }: {
   }, []);
 
   function start() {
+    if (isWriting) return; // pressed twice
     const box = button.current!.form!.elements.namedItem("body") as HTMLTextAreaElement;
     if (box.value.trim()) return setError("Empty the message box first. A draft would replace what you wrote.");
 
@@ -42,7 +43,7 @@ export function DraftButton({ write, messages }: {
 
   return (
     <div className="space-y-2">
-      <button ref={button} type="button" disabled={isWriting} onClick={start} className={secondaryButton}>
+      <button ref={button} type="button" aria-disabled={isWriting} onClick={start} className={secondaryButton}>
         {isWriting ? "Writing…" : "Write a draft with AI"}
       </button>
       {draft && (

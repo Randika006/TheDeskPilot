@@ -25,17 +25,26 @@ export function SignUpPage({ brand, title, intro }: { brand?: string; title: str
   );
 }
 
-export function LogInPage({ brand, notice }: { brand?: string; notice?: string }) {
+// Shown after a link in an email didn't work, for example in another browser.
+export const EMAIL_NOTICE = "Please log in to continue. If you wanted a new password, ask for the link again and open it in this same browser.";
+
+// next is the page to open afterwards, for example a ticket from a link in an email.
+export function LogInPage({ brand, notice, next }: { brand?: string; notice?: string; next?: string }) {
   return (
     <FormPage brand={brand} title="Log in" intro={notice}>
       <FlightPaths />
+      {/* Only a company's own site has a chat, and its customers have no password. */}
+      {brand && (
+        <Link href={next ? `/chat?next=${encodeURIComponent(next)}` : "/chat"} className={`w-full ${secondaryButton}`}>
+          Customer? Get a code by email
+        </Link>
+      )}
       <ActionForm action={logIn} button="Log in">
+        {next && <input type="hidden" name="next" value={next} />}
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Password" name="password" type="password" autoComplete="current-password" />
       </ActionForm>
       <p><Link href="/forgot-password" className={linkStyle}>Forgot your password?</Link></p>
-      {/* Only a company's own site has a chat. */}
-      {brand && <Link href="/chat" className={`w-full ${secondaryButton}`}>Email me a code instead</Link>}
       <p>New here? <Link href="/signup" className={linkStyle}>Create an account</Link></p>
     </FormPage>
   );

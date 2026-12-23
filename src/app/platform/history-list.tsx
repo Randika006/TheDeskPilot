@@ -15,6 +15,7 @@ export async function HistoryList({ companyId }: { companyId?: string }) {
 
   return (
     <Table
+      label="Changes by superadmins"
       heads={["When", "Who", "Company", "What"]}
       rows={entries.map((entry) => [formatTime(entry.created_at), entry.actor ?? "System", entry.company, describeChange(entry)])}
     />

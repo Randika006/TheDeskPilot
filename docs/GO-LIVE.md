@@ -10,6 +10,8 @@ Do these in order. Steps 1 to 3 need your own accounts.
 
 If you change `ROOT_DOMAIN` in Vercel, redeploy so it takes effect.
 
+The live site also answers at its own `*.vercel.app` address. `src/proxy.ts` sends those visitors to `thedeskpilot.net`, because the shared login cookie works only there. Preview deployments have no Supabase keys, so they are not used.
+
 ## Supabase settings
 
 Set these in both projects (`deskpilot-dev` and the live one), under Authentication.
@@ -23,7 +25,9 @@ Set these in both projects (`deskpilot-dev` and the live one), under Authenticat
    | Redirect URLs | `https://thedeskpilot.net/auth/confirm` and `https://*.thedeskpilot.net/auth/confirm` | `http://localhost:3000/auth/confirm` and `http://*.localhost:3000/auth/confirm` |
 
 3. **Email (SMTP):** host `smtp.resend.com`, port `465`, username `resend`, password: a Resend API key with sending access only. Sender: `no-reply@mail.thedeskpilot.net`, name `DeskPilot`.
-4. **Email OTP:** under Authentication > Providers > Email, set "Email OTP Expiration" to `600` (10 minutes). Customers log in with the code in these emails. Leave "Enable Email provider" and "Confirm email" on.
+4. **Email OTP:** under Authentication > Providers > Email, set "Email OTP Expiration" to `600` (10 minutes) and "Email OTP Length" to `6`. Customers log in with the code in these emails. The expiry also applies to the links for confirming an account and choosing a new password. Leave "Enable Email provider" and "Confirm email" on.
+5. **Passwords:** on the same page, set the minimum password length to `8`, the same as the site. Otherwise someone who calls Supabase directly could choose a shorter one.
+6. **Rate limits:** under Authentication > Rate Limits, look at "emails sent per hour". Login codes, sign-up and password emails all count. Our own limits per person are in `allow_auth_request`.
 
 ## AI settings
 
@@ -76,12 +80,16 @@ The owners of DeskPilot use the panel at `https://thedeskpilot.net/platform`. It
 
 A superadmin is added only by hand, so a stolen login can't make more of them. For each owner:
 
-1. They sign up or log in normally with their email and password.
+1. They sign up or log in normally, with a password or an emailed code.
 2. In Supabase (SQL editor), run, with their email:
    ```sql
    insert into public.platform_admins (user_id)
    select id from auth.users where email = 'owner@example.com';
    ```
-3. They open `/platform`, press "Show me the picture to scan", and scan it with an authenticator app (Google Authenticator, Microsoft Authenticator, and so on). From then on, each login asks for the app's 6-digit code before the panel opens.
+3. **Straight away**, they open `/platform`, press "Show me the picture to scan", and scan it with an authenticator app (Google Authenticator, Microsoft Authenticator, and so on). Until they do, anyone who can log in as them could set up their own app. From then on, each login asks for the app's 6-digit code before the panel opens.
 
 To remove an owner, delete their row from `public.platform_admins`.
+
+**A lost phone:** another owner opens Supabase > Authentication > Users, finds the account, and deletes its MFA factor. The owner then sets up a new app at `/platform`.
+
+**Changing the password:** Supabase asks an account with an app for the app code first. Open `/platform/code`, enter the code, then change the password on the account page or with a reset link.

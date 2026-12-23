@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import type { FormState } from "@/components/action-form";
 import { requireMember, STAFF_ROLES, type Role } from "@/lib/access";
 import { emailInvitation } from "@/lib/email";
+import { isEmail } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 
 // Only admins get past requireMember(["admin"]). If this check were ever
@@ -13,6 +14,7 @@ export async function inviteStaff(_: FormState, form: FormData): Promise<FormSta
   const { company, person } = await requireMember(["admin"]);
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const role = String(form.get("role")) as Role;
+  if (!isEmail(email)) return { error: "Enter a valid email address, such as name@example.com." };
   if (!STAFF_ROLES.includes(role)) return { error: "Choose a role." };
 
   const supabase = await createClient();
@@ -36,12 +38,13 @@ export async function inviteStaff(_: FormState, form: FormData): Promise<FormSta
 export async function cancelInvitation(_: FormState, form: FormData): Promise<FormState> {
   const { company } = await requireMember(["admin"]);
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("invitations")
     .delete()
     .eq("id", String(form.get("id")))
-    .eq("company_id", company.id);
-  if (error) return { error: "The invitation could not be cancelled." };
+    .eq("company_id", company.id)
+    .select("id");
+  if (error || data.length === 0) return { error: "The invitation could not be cancelled. It may have been accepted already." };
 
   refresh();
   return {};

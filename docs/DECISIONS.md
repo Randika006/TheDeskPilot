@@ -168,26 +168,42 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **Against:** an admin can forget to publish a useful article.
 - **My words:** _to write_
 
-## 11. Customers log in with a code, not a password
+## 22. Customers log in with a code, not a password
 
 - **Chosen:** a customer enters a name and email, gets a 6-digit code by email, and is in. They become a customer of that company automatically. Staff keep passwords.
 - **Other options:** a password for everyone (what we had), or no account at all.
-- **For:** nothing to remember, five steps become three, and we never store a customer password. The same answer for every email, so nobody learns who has an account.
+- **For:** nothing to remember, and five steps become three. The chat never asks for a password. The same answer for every email, so nobody learns who has an account.
 - **Against:** every code is an email, and our free plan sends 100 a day. Someone could waste them by asking for many codes; a CAPTCHA would be the next step.
 - **My words:** _to write_
 
-## 12. A superadmin panel outside the companies
+## 23. A superadmin panel outside the companies
 
 - **Chosen:** a separate list of owners in the database and a panel at `/platform`. They see numbers and can pause a company or switch its AI off, but never read tickets or messages. `private.my_role()` doesn't know them.
 - **Other options:** a fifth company role, or no panel (use the Supabase dashboard).
-- **For:** a real platform needs a way to stop misuse. Keeping it outside the company roles means the brief's separation still holds: an owner is not a member of any company.
+- **For:** a real platform needs a way to stop misuse. Keeping it outside the company roles means the brief's separation still holds: being a superadmin gives no access to any company. An owner who is also a member sees that company only in that role.
 - **Against:** more code and tests, and a new kind of power that must be guarded well.
 - **My words:** _to write_
 
-## 13. The superadmin panel needs a second step
+## 24. The superadmin panel needs a second step
 
-- **Chosen:** a password plus a code from an authenticator app. The database checks it (the `aal2` mark in the login), so a stolen password alone is not enough.
+- **Chosen:** a normal login (password or emailed code) plus a code from an authenticator app. The database checks it (the `aal2` mark in the login), so a stolen password alone is not enough once the app is set up. Until then, whoever can log in as the owner could set up their own app, so the owner sets it up straight after being added.
 - **Other options:** a password only, or email codes like the customers.
 - **For:** this one account can pause any company, so it deserves more protection. Checking it in the database means a mistake on the page can't skip it.
-- **Against:** the owner must set up an app and carry their phone. There is no "forgot my phone" path yet.
+- **Against:** the owner must set up an app and carry their phone. A lost phone needs another owner to remove the app in Supabase.
+- **My words:** _to write_
+
+## 25. Our own limit on login emails, without a CAPTCHA
+
+- **Chosen:** a database function counts requests for codes, accounts, password links, logins and code checks, for each email and each visitor's internet address. For example, 5 codes an hour for one email and 20 from one address.
+- **Other options:** a CAPTCHA such as Cloudflare Turnstile, or only Supabase's own limits.
+- **For:** nothing for customers to click, no new account, and simple to explain. Supabase's own limits can't tell visitors apart, because every request reaches it from our server.
+- **Against:** it protects only requests through our site. Someone who calls Supabase directly from many addresses could still use up the email allowance. Someone could also block one person's codes for an hour by asking for them first.
+- **My words:** _to write_
+
+## 26. The database checks every value itself
+
+- **Chosen:** the pages check what people type and give a friendly message, and the database checks it again with triggers and CHECK rules. A trigger removes empty space around text before it is saved.
+- **Other options:** check only in the pages, or only in the database.
+- **For:** anyone can call Supabase directly with the public key and skip the pages, so only the database is a real guarantee. The pages make the messages friendly.
+- **Against:** each rule is written twice, in TypeScript and in SQL, and the two must agree. Tests check both.
 - **My words:** _to write_

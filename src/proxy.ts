@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getRootDomain, getVisitorHost, readAddress } from "@/lib/company-address";
+import { getRootDomain, getVisitorHost, readAddress, siteUrl } from "@/lib/company-address";
 import { cookieOptions } from "@/lib/supabase/login-cookie";
 
 // Runs before every page and does two jobs.
@@ -13,7 +13,14 @@ import { cookieOptions } from "@/lib/supabase/login-cookie";
 // This is NOT the security check: the database decides what data each person
 // may read.
 export async function proxy(request: NextRequest) {
-  const address = readAddress(getVisitorHost(request.headers), getRootDomain());
+  const host = getVisitorHost(request.headers);
+  // The live site also answers at its own *.vercel.app address, where the shared
+  // login cookie can't work. Send those visitors to the real domain.
+  if (process.env.VERCEL_ENV === "production" && host.endsWith(".vercel.app")) {
+    return NextResponse.redirect(siteUrl(request.nextUrl.pathname + request.nextUrl.search), 308);
+  }
+
+  const address = readAddress(host, getRootDomain());
   const url = request.nextUrl.clone();
 
   if (address.type === "unknown") {
@@ -28,8 +35,13 @@ export async function proxy(request: NextRequest) {
   const showCompanyPage = address.type === "company" && !url.pathname.startsWith("/auth/");
   if (showCompanyPage) url.pathname = `/c/${address.slug}${url.pathname}`;
 
-  const buildResponse = () =>
-    showCompanyPage ? NextResponse.rewrite(url, { request }) : NextResponse.next({ request });
+  // Tells the page which address the visitor asked for, so that the login can
+  // bring them back to it. Set here every time, so a visitor can't fake it.
+  const buildResponse = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-visitor-path", request.nextUrl.pathname + request.nextUrl.search);
+    return showCompanyPage ? NextResponse.rewrite(url, { request: { headers } }) : NextResponse.next({ request: { headers } });
+  };
 
   let response = buildResponse();
   const supabase = createServerClient(

@@ -21,7 +21,7 @@ const LONG_CONVERSATION = 4; // messages
 
 // What the AI noticed about this ticket. Only staff see it.
 export function AIPanel({ ticket, ai, messages }: { ticket: Ticket; ai: TicketAI | null; messages: number }) {
-  if (!ai) return <p className="text-muted">The AI hasn&apos;t sorted this ticket yet. It keeps the category the customer chose.</p>;
+  if (!ai) return <p className="text-muted">The AI hasn&apos;t sorted this ticket yet. Until it does, the ticket keeps the category it came with, if any.</p>;
 
   return (
     <section aria-label="AI notes" className="space-y-4 rounded-xl border border-violet-200 bg-violet-50 px-5 py-4">

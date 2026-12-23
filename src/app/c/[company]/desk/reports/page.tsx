@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Figure, PageHeader, Panel, Table } from "@/components/ui";
+import { Figure, PageHeader, Panel, pillLink, Table } from "@/components/ui";
 import { requireMember } from "@/lib/access";
 import { formatDay, formatMinutes } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +41,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/c/[compa
           {PERIODS.map((period) => (
             <Link
               key={period} href={`/desk/reports?days=${period}`} aria-current={period === days ? "page" : undefined}
-              className="rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-brand aria-[current=page]:text-white"
+              className={pillLink}
             >
               {period} days
             </Link>
@@ -64,21 +64,21 @@ export default async function ReportsPage({ searchParams }: PageProps<"/c/[compa
 
       <Panel title="Where customers are unhappy" intro="The category with the most unhappy customers comes first. The AI reads the mood from the first message.">
         <Table
-          heads={["Category", "Tickets", "Unhappy", "Of those, angry", "Rating"]}
+          label="Unhappy customers by category" heads={["Category", "Tickets", "Unhappy", "Of those, angry", "Rating"]}
           rows={report.categories.map((row) => [row.name, row.tickets, row.unhappy, row.angry, stars(row)])}
         />
       </Panel>
 
       <Panel title="Agents" intro="Compare with care. Someone with difficult tickets may solve fewer of them, and a few ratings don't say much.">
         <Table
-          heads={["Name", "Tickets", "Solved", "Late", "Usual first reply", "Rating"]}
+          label="Agents" heads={["Name", "Tickets", "Solved", "Late", "Usual first reply", "Rating"]}
           rows={report.agents.map((row) => [row.name, row.tickets, row.solved, row.late, formatMinutes(row.first_reply_minutes), `${stars(row)} (${row.ratings})`])}
         />
       </Panel>
 
       <Panel title="How well the AI does">
         <Table
-          heads={["What", "Total", "Result"]}
+          label="How well the AI does" heads={["What", "Total", "Result"]}
           rows={[
             ["Tickets sorted", report.ai.sorted, `staff corrected the category of ${report.ai.category_changed} and the urgency of ${report.ai.urgency_changed}`],
             ["Drafts written", report.ai.drafts, `${report.ai.drafts_unchanged} sent unchanged, ${report.ai.drafts_edited} edited first`],
@@ -117,7 +117,7 @@ function DayChart({ days }: { days: Report["days"] }) {
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-medium text-brand">Show as a table</summary>
-        <Table heads={["Day", "Tickets"]} rows={days.map(({ day, tickets }) => [formatDay(day), tickets])} />
+        <Table label="Tickets each day" heads={["Day", "Tickets"]} rows={days.map(({ day, tickets }) => [formatDay(day), tickets])} />
       </details>
     </figure>
   );

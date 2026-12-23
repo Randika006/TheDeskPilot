@@ -29,7 +29,10 @@ export function MessageForm({ action, folder, label, button, children }: {
   const [isSending, startSending] = useTransition();
 
   function send() {
+    if (isSending) return; // pressed twice
     const data = new FormData(form.current!);
+    // Checked before any file is uploaded, so no unused files are left behind.
+    if (!String(data.get("body") ?? "").trim()) return setError("Write a message first.");
     const files = data.getAll("files").filter((file): file is File => file instanceof File && file.name !== ""); // no file chosen gives an empty one
     data.delete("files");
 
@@ -69,7 +72,7 @@ export function MessageForm({ action, folder, label, button, children }: {
         />
         <p id="files-hint" className="text-sm text-muted">Up to 5 files, 5 MB each. Photos, PDF, Word, Excel or text.</p>
       </div>
-      <button disabled={isSending} className={primaryButton}>{isSending ? "Sending…" : button}</button>
+      <button aria-disabled={isSending} className={primaryButton}>{isSending ? "Sending…" : button}</button>
       {error && <p role="alert" className="text-red-700">{error}</p>}
     </form>
   );

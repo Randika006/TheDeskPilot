@@ -2,14 +2,19 @@
 
 import { useEffect, useRef } from "react";
 
-// Put this after the last message of a chat. When a new message arrives, the
-// page moves down to it, like in other chat apps.
+const LONG_CHAT = 3; // messages: shorter chats fit on the screen anyway
+
+// Put this after the last message of a chat. When the page opens, and when a new
+// message arrives, the page moves down to the newest one, like other chat apps.
 export function KeepAtEnd({ messages }: { messages: number }) {
   const end = useRef<HTMLDivElement>(null);
-  const before = useRef(messages);
+  const before = useRef<number>(undefined);
 
   useEffect(() => {
-    if (messages > before.current) end.current?.scrollIntoView({ block: "center" });
+    const isFirst = before.current === undefined;
+    if (isFirst ? messages > LONG_CHAT : messages > (before.current ?? 0)) {
+      end.current?.scrollIntoView({ block: "center" });
+    }
     before.current = messages;
   }, [messages]);
 

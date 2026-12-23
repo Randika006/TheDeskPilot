@@ -13,6 +13,7 @@ export async function setPaused(_: FormState, form: FormData): Promise<FormState
   const isPaused = form.get("is_paused") === "yes";
   const reason = String(form.get("reason") ?? "").trim();
   if (isPaused && (reason.length < 5 || reason.length > 300)) return { error: "Give a reason with 5 to 300 characters." };
+  if (isPaused && form.get("confirm") !== "on") return { error: "Tick the box to confirm." };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("platform_set_paused", {
@@ -33,7 +34,7 @@ export async function setAI(_: FormState, form: FormData): Promise<FormState> {
   if (error) return { error: "The change could not be saved." };
 
   refresh();
-  return {};
+  return { message: form.get("is_enabled") === "yes" ? "The AI is on again." : "The AI is now off for this company." };
 }
 
 export type Setup = { id: string; picture: string; secret: string } | { error: string };

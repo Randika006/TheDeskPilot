@@ -28,13 +28,17 @@ type Message = {
 };
 
 export async function generateMetadata({ params }: PageProps<"/c/[company]/desk/tickets/[number]">): Promise<Metadata> {
-  return { title: `Ticket #${(await params).number}` };
+  const number = (await params).number;
+  return { title: /^\d{1,10}$/.test(number) ? `Ticket #${number}` : "Ticket" };
 }
 
 export default async function TicketPage({ params }: PageProps<"/c/[company]/desk/tickets/[number]">) {
   const { company, person, membership } = await requireMember();
-  const number = Number((await params).number);
-  if (!Number.isSafeInteger(number) || number < 1 || number > 2_000_000_000) notFound();
+  // Digits only: Number() would also accept "1e3" or "0x10".
+  const raw = (await params).number;
+  if (!/^\d{1,10}$/.test(raw)) notFound();
+  const number = Number(raw);
+  if (number < 1 || number > 2_000_000_000) notFound();
 
   const supabase = await createClient();
   const { data: ticket, error } = await supabase
@@ -54,12 +58,14 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
   if (files.error) throw new Error(`Could not load files: ${files.error.message}`);
 
   const isStaff = membership.role !== "customer";
+  // A superadmin can switch the AI off for a company.
+  const isAIOn = isStaff && (await isAIEnabled(company.id));
   // Customers get nothing here: the database hides ticket_ai from them.
-  const { data: ai } = isStaff
+  const { data: ai } = isAIOn
     ? await supabase.from("ticket_ai").select(AI_COLUMNS).eq("ticket_id", ticket.id).maybeSingle<TicketAI>()
     : { data: null };
   // If the AI was down when the ticket came in, try again now.
-  if (isStaff && !ai && isOlderThanAMinute(ticket.created_at)) after(() => triageTicket(ticket.id));
+  if (isAIOn && !ai && isOlderThanAMinute(ticket.created_at)) after(() => triageTicket(ticket.id));
 
   const { data: rating } = await supabase
     .from("ratings").select("stars, comment").eq("ticket_id", ticket.id).maybeSingle<Rating>();
@@ -80,7 +86,9 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
         </div>
 
         {!isStaff && <Progress ticket={ticket} />}
-        {isStaff && <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />}
+        {isStaff && (isAIOn
+          ? <AIPanel ticket={ticket} ai={ai} messages={messages.data.length} />
+          : <p className="text-muted">The AI is switched off for this company, so there are no AI notes or drafts.</p>)}
 
         <div role="log" aria-label="Conversation">
         <ol className="space-y-4">
@@ -100,7 +108,7 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
         {(isDone || rating) && <RatingBox ticketId={ticket.id} rating={rating} isCustomer={!isStaff} />}
 
         {ticket.status === "closed" && !isStaff ? (
-          <p className="text-muted">This ticket is closed. If you still need help, report a new problem.</p>
+          <p className="text-muted">This ticket is closed. Still need help? <Link href="/desk/chat" className={linkStyle}>Start a new chat</Link></p>
         ) : (
           <Panel>
             <MessageForm
@@ -111,7 +119,7 @@ export default async function TicketPage({ params }: PageProps<"/c/[company]/des
             >
               <input type="hidden" name="ticket_id" value={ticket.id} />
               {isStaff && <ReplyOrNote canReply={ticket.status !== "closed"} />}
-              {isStaff && ticket.status !== "closed" && <DraftButton write={writeDraft.bind(null, ticket.id)} messages={messages.data.length} />}
+              {isAIOn && ticket.status !== "closed" && <DraftButton write={writeDraft.bind(null, ticket.id)} messages={messages.data.length} />}
             </MessageForm>
           </Panel>
         )}
@@ -146,6 +154,12 @@ function ReplyOrNote({ canReply }: { canReply: boolean }) {
       {!canReply && <p className="text-muted">This ticket is closed, so the customer can&apos;t get a reply here. Change the status to open it again.</p>}
     </fieldset>
   );
+}
+
+async function isAIEnabled(companyId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("companies").select("ai_enabled").eq("id", companyId).maybeSingle<{ ai_enabled: boolean }>();
+  return data?.ai_enabled ?? false;
 }
 
 const isOlderThanAMinute = (date: string) => Date.now() - new Date(date).getTime() > 60_000;

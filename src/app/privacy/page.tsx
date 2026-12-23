@@ -18,6 +18,11 @@ export default function PrivacyPage() {
               <li>Your name and email address. If you choose a password, it is stored only in a scrambled form that nobody can read.</li>
               <li>The problems, messages, files and ratings that you send.</li>
               <li>A record of changes: who did what, and when.</li>
+              <li>
+                For one day: when someone asks for a login code, an account, a password link or a login, we keep the
+                internet address it came from and a scrambled form of the email. This lets us stop people who send
+                many requests. We can&apos;t turn the scrambled form back into the email.
+              </li>
             </ul>
           ),
         },
@@ -27,7 +32,7 @@ export default function PrivacyPage() {
             <ul>
               <li>The staff of the company you wrote to. Its admins also see your email address. Other companies and other customers see nothing.</li>
               <li>The owners of DeskPilot see how much each company uses it, and the names and email addresses of its admins. Their panel shows no customers and no messages.</li>
-              <li>The person who runs this project, can open the database when something has to be repaired.</li>
+              <li>The person who runs this project can open the database when something has to be repaired.</li>
             </ul>
           ),
         },

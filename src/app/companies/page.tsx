@@ -50,7 +50,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/compan
       {companies.length === 0 && <p className="text-muted">You don&apos;t belong to a company yet.</p>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-6">
         <Link href="/new-company" className={secondaryButton}>Create {companies.length > 0 ? "another" : "a"} company</Link>
-        <form action={logOut}><button className={secondaryButton}>Log out</button></form>
+        <form action={logOut} method="post"><button className={secondaryButton}>Log out</button></form>
       </div>
     </FormPage>
   );

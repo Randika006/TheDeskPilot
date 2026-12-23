@@ -39,6 +39,7 @@ export default async function NewChatPage() {
               </li>
             ))}
           </ul>
+          <p><Link href="/desk" className={linkStyle}>See all your conversations</Link></p>
         </Panel>
       )}
       <Panel>

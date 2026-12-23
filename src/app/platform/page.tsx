@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Figure, linkStyle, PageHeader, Pages, PAGE_SIZE, Panel, readPage, SearchForm, Table } from "@/components/ui";
+import { Badge, Figure, linkStyle, PageHeader, Pages, PAGE_SIZE, Panel, SearchForm, Table } from "@/components/ui";
 import { getRootDomain } from "@/lib/company-address";
 import { formatDay, formatTime } from "@/lib/format";
+import { readPage } from "@/lib/form";
 import { requirePlatformAdmin } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { PlatformFrame } from "./frame";
@@ -42,8 +43,8 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
         <Figure name="Companies" value={now.companies} note={`${now.new_companies} new in 30 days, ${now.paused} paused`} />
         <Figure name="People" value={now.people} note="Staff and customers" />
         <Figure name="Tickets" value={now.tickets} note="Last 30 days" />
-        <Figure name="AI requests" value={now.ai_calls} note={`Last 30 days, ${now.ai_failed} failed`} isBad={now.ai_failed > now.ai_calls / 10} />
-        <Figure name="Our emails" value={`${now.emails_today} of ${EMAIL_LIMIT}`} note="Last 24 hours, without login emails" isBad={now.emails_today >= EMAIL_LIMIT} />
+        <Figure name="AI requests" value={now.ai_calls} note={`Last 30 days, ${now.ai_failed} failed${now.ai_failed > now.ai_calls / 10 ? ", more than 1 in 10" : ""}`} isBad={now.ai_failed > now.ai_calls / 10} />
+        <Figure name="Our emails" value={`${now.emails_today} of ${EMAIL_LIMIT}`} note={`Last 24 hours, without login emails${now.emails_today >= EMAIL_LIMIT ? ". The limit is reached" : ""}`} isBad={now.emails_today >= EMAIL_LIMIT} />
         <Figure name="Deadline check" value={isLate ? "Not running" : "Working"} note={checkedAt ? `Last: ${formatTime(checkedAt)}` : "No time is known"} isBad={isLate} />
       </dl>
 
@@ -53,6 +54,8 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
           <SearchForm action="/platform" search={search} label="Name or address" />
         </div>
         <Table
+          label="Companies"
+          empty={search ? "No company matches that search." : "No companies yet."}
           heads={["Company", "Status", "Staff", "Customers", "Tickets in 30 days", "Last ticket", "Since"]}
           rows={companies.slice(0, PAGE_SIZE).map((company) => [
             <span key="name" className="block min-w-40">
@@ -67,6 +70,7 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
             company.last_ticket_at ? formatDay(company.last_ticket_at) : "Never", formatDay(company.created_at),
           ])}
         />
+        {search && companies.length === 0 && <p><Link href="/platform" className={linkStyle}>Show all companies</Link></p>}
         <Pages page={page} hasMore={companies.length > PAGE_SIZE} link={(number) => `/platform?${new URLSearchParams({ search, page: String(number) })}`} />
       </Panel>
     </PlatformFrame>

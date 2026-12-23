@@ -5,8 +5,9 @@
 // nothing from the website and stores nothing.
 (function () {
   var script = document.currentScript;
+  // The same rule as company addresses in src/lib/company-address.ts
   var company = script && script.getAttribute("data-company");
-  if (!company || !/^[a-z0-9-]{3,40}$/.test(company)) {
+  if (!company || !/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(company)) {
     console.error("DeskPilot: add data-company with the name from your DeskPilot address.");
     return;
   }

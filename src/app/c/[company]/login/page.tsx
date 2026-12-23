@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LogInPage } from "@/components/auth-pages";
+import { EMAIL_NOTICE, LogInPage } from "@/components/auth-pages";
 import { getCompany } from "@/lib/access";
+import { safeNext } from "@/lib/form";
 
 export const metadata: Metadata = { title: "Log in" };
-
-const NOTICES: Record<string, string> = {
-  email: "Please log in to continue. If you wanted a new password, ask for the link again and open it in this same browser.",
-};
 
 export default async function Page({ searchParams }: PageProps<"/c/[company]/login">) {
   const company = await getCompany();
   if (!company) notFound();
-  return <LogInPage brand={company.name} notice={NOTICES[String((await searchParams).from)]} />;
+  const params = await searchParams;
+  // Compare with the one known value. Looking a word up in an object would also
+  // find "__proto__", which crashed this page.
+  return <LogInPage brand={company.name} notice={params.from === "email" ? EMAIL_NOTICE : undefined} next={safeNext(params.next)} />;
 }

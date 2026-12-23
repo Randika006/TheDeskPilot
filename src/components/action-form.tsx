@@ -26,12 +26,13 @@ export function ActionForm({ action, button, buttonLabel, buttonStyle = primaryB
       // Handled here, not with action={run}, so that a mistake doesn't empty the form.
       onSubmit={(event) => {
         event.preventDefault();
+        if (isPending) return; // pressed twice
         const form = event.currentTarget;
         startTransition(() => run(new FormData(form)));
       }}
     >
       {children}
-      <button disabled={isPending} aria-label={buttonLabel} className={buttonStyle}>{isPending ? "Please wait…" : button}</button>
+      <button aria-disabled={isPending} aria-label={isPending ? undefined : buttonLabel} className={buttonStyle}>{isPending ? "Please wait…" : button}</button>
       {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       {state.message && <p role="status" className="text-brand">{state.message}</p>}
     </form>

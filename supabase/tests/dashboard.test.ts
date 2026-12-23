@@ -83,3 +83,30 @@ it("lists a person's own companies, without the ones that blocked them", async (
   expect(await mine()).toHaveLength(1);
   await expect(queryAs(db, null, "select * from my_companies()")).rejects.toThrow(/permission denied/);
 });
+
+it("gives the usual first reply time once staff have answered", async () => {
+  const { d } = (await queryAs<{ d: { first_reply_minutes: number | null } }>(db, people["alpha admin"], "select dashboard($1) as d", [alpha])).rows[0];
+  expect(d.first_reply_minutes).not.toBeNull();
+});
+
+it("refuses the customer list to visitors", async () => {
+  await expect(queryAs(db, null, "select * from get_customers($1, '', 1)", [alpha])).rejects.toThrow(/permission denied/);
+});
+
+it("shows 50 customers on a page, and one more to say that there is another page", async () => {
+  const id = (await db.query<{ id: string }>("insert into companies (name, slug) values ('Many', 'many-co') returning id")).rows[0].id;
+  const admin = await addUser(db, "admin@many.test");
+  await db.query("insert into memberships (company_id, user_id, role, full_name) values ($1, $2, 'admin', 'Admin')", [id, admin]);
+  for (let i = 0; i < 55; i++) {
+    const user = await addUser(db, `c${i}@many.test`);
+    await db.query("insert into memberships (company_id, user_id, role, full_name) values ($1, $2, 'customer', $3)", [id, user, `Customer ${i}`]);
+  }
+  const count = async (page: number) => (await queryAs(db, admin, "select id from get_customers($1, '', $2)", [id, page])).rows.length;
+  expect([await count(1), await count(2), await count(3), await count(2147483647)]).toEqual([51, 5, 0, 0]);
+});
+
+it("shows a blocked customer as blocked", async () => {
+  await queryAs(db, people["alpha admin"], "update memberships set is_active = false where user_id = $1 and company_id = $2", [people["alpha customer"], alpha]);
+  const rows = (await queryAs(db, people["alpha admin"], "select is_active from get_customers($1, '', 1)", [alpha])).rows;
+  expect(rows).toEqual([{ is_active: false }]);
+});

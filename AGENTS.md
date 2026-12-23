@@ -14,10 +14,10 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 
 ## Security rules
 
-1. Every table has a `company_id`, row level security switched on, and rules built on `private.my_role(company_id)`. `companies` uses its own `id`.
+1. Every table has a `company_id`, row level security switched on, and rules built on `private.my_role(company_id)`. `companies` uses its own `id`. Exceptions: `platform_admins` and `auth_requests` belong to no company, so they have row level security with no rules at all, and only functions use them.
 2. In every migration, first take permissions away from `anon` and `authenticated`, then grant only what is needed. If server code needs the `service_role` key, grant that too, because the live project gives it nothing automatically.
-3. Every new table gets tests that try to read and change another company's rows. Tables whose rows can change also get the audit trigger. Messages and files can never change, so they are their own record.
-4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection.
+3. Every new table gets tests that try to read and change another company's rows. Tables whose rows can change also get the audit trigger. Messages and files can never change, so they are their own record. `platform_admins` and `auth_requests` have no audit trigger, because the audit log needs a company.
+4. Every private page and server action starts with `requireMember()`. This is for sending people to the right page. The database is the real protection. The superadmin pages use `requirePlatformAdmin()` instead, and `/companies` and `/new-company` use `getPerson()`, because they belong to no company.
 5. When an action receives an id from the browser, always load the row with `company_id` too. Being staff of *a* company doesn't mean being staff of *that* company.
 6. Every `<form>` has `method="post"`, so nothing private can end up in the web address. The only exception is a search box, which changes nothing.
 7. Use `getClaims()` to check who someone is. Never trust `getSession()` on the server.
@@ -26,6 +26,7 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 10. People change tickets only through database functions such as `add_message`. There are no direct write permissions on the ticket tables.
 11. Anything private that the browser loads, such as `/desk/files/...`, is sent with `cache-control: no-store`.
 12. AI output is a suggestion. A person approves every reply sent to a customer.
+13. **Check every value twice:** in the page or action for a friendly message, and in the database (a CHECK rule, a trigger or the function), because anyone can call Supabase directly. New text columns get the `clean_text` trigger and a CHECK on the stored length.
 
 ## Changing the database
 
@@ -49,7 +50,15 @@ DeskPilot is a customer support system that many companies share. It is a one-we
 - Colours have names in `src/app/globals.css`, such as `brand` and `muted`. Use those, not `teal-800`.
 - The reply clock lives in one trigger, `private.keep_reply_clock`. Never set `waiting_since`, `reply_due_at` or `escalation_level` anywhere else, except in `check_deadlines`.
 - Lock the company with `for no key update`, not `for update`. The stronger lock blocks audit log writes and can cause a deadlock.
-- Migration files that end in `_cron.sql` are skipped by the tests, because PGlite has no scheduler.
+- The tests skip migration files that call `cron.schedule(`, because PGlite has no scheduler. A stand-in `cron` schema lets functions that only read the scheduler's tables be tested.
+- Postgres `trim()` removes only spaces, not new lines or tabs. Use `private.clean()`. The `clean_text` trigger runs it on names, titles and messages before they are saved.
+- `private.clean()` is called by CHECK rules, which run as the person who writes. So every migration that revokes all functions in `private` must grant `clean` again.
+- Cutting text with `.slice()` can split an emoji in two, and the database then refuses the whole message. Use `cutText()` from `src/lib/form.ts`.
+- Never look a value from the web address up in an object (`NOTICES[from]`): `?from=__proto__` finds an object and crashes the page. Compare with the known values.
+- A busy button uses `aria-disabled`, not `disabled`. A disabled button loses the keyboard focus.
+- `src/proxy.ts` puts the visitor's path in the `x-visitor-path` header on every request, so that the login can bring them back. Always read it through `safeNext()`.
+- When a paused company opens again, `platform_set_paused` moves its reply clocks forward by the paused time. It is the one exception to the rule about `keep_reply_clock` and `check_deadlines`.
+- A pause skips system changes (the every-minute check and the AI) quietly, and refuses people's changes. The trigger can't tell them apart in any other way than "no signed-in person".
 - `src/app/c/[company]/desk/loading.tsx` lets a page start before its checks are finished. The layout still sends strangers to the login first. A missing ticket shows "We can't find that" with status 200.
 - Everything that a person typed goes through `escapeHtml` in `src/lib/email-design.ts` before it goes into an email.
 - The files in `supabase/email-templates` are written by a test. After changing the design, run `npx vitest run -u` and paste them into Supabase again.
@@ -71,6 +80,11 @@ Newest first.
 
 ### 23 December 2026
 
+- **Second review, everything fixed:** six AI reviewers checked security, correctness, the database, UI/UX, tests and docs, and input validation. They found no way between companies, but about 90 smaller problems.
+  - **Database (new migration `..._validation_and_fixes.sql`):** the database cleans and checks text itself, including direct calls to Supabase. Invitations need a real email address. Uploads need the exact path. Alerts are read "now". There is a per-person limit on login emails (`allow_auth_request`). Opening a paused company moves its clocks forward. A pause can no longer stop the every-minute check for other companies. The AI stays quiet when switched off.
+  - **Fixes:** `?from=__proto__` crashed the login page. Search crashed on `%00`. A chat message with an emoji at character 80 never sent. Replies didn't check the ticket's company. Bad file lists crashed actions. A link in an email lost its page at login. Staff who opened `/chat` landed in their inbox. Switching the AI off was ignored by the desk. Login on `*.vercel.app` failed silently. A superadmin got a vague error when changing their password.
+  - **UI:** warnings in words, not only red. Keyboard focus stays on busy buttons. A confirmation box before pausing. Named copy buttons. The superadmin menu marks the current page. Loading pages for `/platform` and `/companies`.
+  - **Tests:** 204, including a new `validation.test.ts`.
 - **Easy customer chat, company dashboard and superadmin panel:** customers now start a chat at `/chat` with just a name and an emailed 6-digit code (no password); the message's start becomes the ticket title and the AI picks the category. Admins share the chat with a link or a one-line website button (`public/chat-button.js`). Login is now shared across all addresses (one cookie for `*.thedeskpilot.net`; this changes decision 6), and `/companies` lets people with several companies choose one. Team leaders and admins get an Overview dashboard, admins get a Customers page (block/unblock) and can rename the company. New superadmin panel at `/platform` for the owners of DeskPilot: numbers only, pause a company, switch its AI off; guarded by an authenticator-app code (`aal2`) checked in the database. New migrations `..._platform.sql`, `..._dashboard.sql`, `..._platform_cron.sql`, with tests in `platform.test.ts` and `dashboard.test.ts`. Supabase email templates now carry a login code; the new "Magic Link" template is `login-code.html`.
 - **Flight paths:** the log in, sign-up and password pages have a background where messages fly to the form (`src/components/flight-paths.tsx`). Keep it under 5 seconds in total: longer movement needs a pause button. Phones don't show it, and people who ask for less motion see the finished picture.
 - **Logo and email design:** a real logo, a D-shaped speech bubble with a pilot's pointer, for light and dark backgrounds. The files and rules are in `public/brand`. The browser icon follows the visitor's theme. All emails share one design in `src/lib/email-design.ts`, with dark mode and a plain-text version. **The files in `supabase/email-templates` must be pasted into the Supabase dashboard by hand.**

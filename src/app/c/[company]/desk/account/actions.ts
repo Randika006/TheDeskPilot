@@ -3,6 +3,7 @@
 import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { refresh } from "next/cache";
 import type { FormState } from "@/components/action-form";
+import { needsAppCode } from "@/app/auth/actions";
 import { requireMember } from "@/lib/access";
 import { findPasswordProblem, readField } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,8 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error?.code === "same_password") return { error: "That is already your password. Choose a new one." };
+  if (error?.code === "insufficient_aal") return { error: await needsAppCode() };
+  if (error?.code === "weak_password") return { error: "Choose a stronger password: longer, with letters and numbers." };
   if (error) return { error: "The password could not be changed. Please try again." };
 
   await supabase.auth.signOut({ scope: "others" });

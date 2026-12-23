@@ -28,7 +28,7 @@ Three features. Each one removes repetitive work, and a person stays in charge.
 
 ## When the AI is down
 
-Nobody waits for it. The customer's report is saved first, with the category they chose, and gets an agent and a deadline. The AI sorts it a few seconds later. If that fails, we try again when a staff member opens the ticket. We tested this with a wrong key: customers noticed nothing.
+Nobody waits for it. The customer's report is saved first, with the category they chose (a chat has none), and gets an agent and a deadline. The AI sorts it a few seconds later. If that fails, we try again when a staff member opens the ticket. We tested this with a wrong key: customers noticed nothing.
 
 ## Cost and limits
 

@@ -30,7 +30,7 @@ export async function SetupGuide({ company }: { company: Company }) {
 
   return (
     <Panel title="Get your support desk ready" intro={`${finished} of ${steps.length} steps done.`}>
-      <ol className="grid gap-4 sm:grid-cols-2">
+      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {steps.map((step) => (
           <li key={step.name} className="flex gap-3">
             {step.done
@@ -38,7 +38,7 @@ export async function SetupGuide({ company }: { company: Company }) {
               : <Circle role="img" aria-label="Not done yet" className="mt-0.5 size-5 shrink-0 text-field" />}
             <span className="min-w-0">
               <Link href={step.href} className={linkStyle}>{step.name}</Link>
-              <span className="block text-sm break-words text-muted">{step.why}</span>
+              <span className="block text-sm wrap-anywhere text-muted">{step.why}</span>
             </span>
           </li>
         ))}

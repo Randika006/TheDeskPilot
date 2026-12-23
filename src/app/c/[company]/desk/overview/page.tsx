@@ -40,17 +40,18 @@ export default async function OverviewPage() {
 
       <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Figure name="New today" value={now.new_today} />
-        <Figure name="Solved today" value={now.solved_today} />
+        <Figure name="Solved or closed today" value={now.solved_today} />
         <Figure name="Usual first reply" value={formatMinutes(now.first_reply_minutes)} note="Last 30 days" />
         <Figure name="Customer rating" value={now.stars === null ? "None yet" : `${now.stars} of 5`} note="Last 30 days" />
       </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Panel title="Team right now" intro="Agents and the tickets that aren't solved yet.">
+        <Panel title="Agents right now" intro="Each agent and their tickets that aren't solved yet.">
           {now.team.length === 0 ? (
             <p className="text-muted">There are no agents yet.</p>
           ) : (
             <Table
+              label="Agents"
               heads={["Agent", "Open tickets", "New tickets"]}
               rows={now.team.map((agent) => [
                 agent.name, agent.tickets,

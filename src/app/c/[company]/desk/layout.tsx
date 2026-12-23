@@ -19,7 +19,7 @@ export default async function DeskLayout({ children }: LayoutProps<"/c/[company]
         <p className="font-medium break-words">{membership.full_name}</p>
         <p className="mb-3 text-sm text-muted">{ROLE_NAMES[membership.role]}</p>
         {membership.role !== "customer" && <p className="mb-3"><a href={siteUrl("/companies?all=1")} className={linkStyle}>Switch company</a></p>}
-        <form action={logOut}><button className={`w-full ${secondaryButton}`}>Log out</button></form>
+        <form action={logOut} method="post"><button className={`w-full ${secondaryButton}`}>Log out</button></form>
       </DeskMenu>
       <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
     </div>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
-import { FormPage } from "@/components/ui";
+import { logOut } from "@/app/auth/actions";
+import { FormPage, secondaryButton } from "@/components/ui";
 import { getPlatformAccess } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { checkAppCode } from "../actions";
@@ -23,10 +24,23 @@ export default async function CodePage() {
   return app ? (
     <FormPage title="Enter your code" intro="Open your authenticator app and type the 6-digit code for DeskPilot.">
       <ActionForm action={checkAppCode} button="Open the panel"><AppCode factorId={app.id} /></ActionForm>
+      <Help />
     </FormPage>
   ) : (
     <FormPage title="Set up the second step" intro="The superadmin panel needs more than a password. You need an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.">
       <AppSetup />
+      <Help />
     </FormPage>
+  );
+}
+
+function Help() {
+  return (
+    <div className="space-y-3 border-t border-line pt-5">
+      <p className="text-sm text-muted">
+        Lost your phone? Another owner removes your app in Supabase, under Authentication, Users. Then you set it up again here.
+      </p>
+      <form action={logOut} method="post"><button className={secondaryButton}>Log out</button></form>
+    </div>
   );
 }

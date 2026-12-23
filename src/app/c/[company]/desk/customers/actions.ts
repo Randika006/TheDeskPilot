@@ -18,5 +18,5 @@ export async function setCustomerAccess(_: FormState, form: FormData): Promise<F
   if (error || data.length === 0) return { error: "The change could not be saved." };
 
   refresh();
-  return {};
+  return { message: form.get("is_active") === "true" ? "Unblocked." : "Blocked." };
 }

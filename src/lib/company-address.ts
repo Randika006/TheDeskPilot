@@ -37,6 +37,12 @@ export function getVisitorHost(headers: Headers): string {
   return headers.get("x-forwarded-host") ?? headers.get("host") ?? "";
 }
 
+// The visitor's internet address, for the login limits. Vercel sets these
+// headers itself, so a visitor can't fake them.
+export function getVisitorIp(headers: Headers): string {
+  return headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+}
+
 export function readAddress(host: string, rootDomain: string): Address {
   const name = removePort(host);
   const root = removePort(rootDomain);

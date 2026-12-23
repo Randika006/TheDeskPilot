@@ -34,21 +34,27 @@ const SUPABASE_STAND_IN = `
     select (string_to_array(name, '/'))[1 : cardinality(string_to_array(name, '/')) - 1]
   $$;
   create publication supabase_realtime;
+  -- The scheduler's tables, so that functions which read them can be tested.
+  create schema cron;
+  create table cron.job (jobid bigint primary key, jobname text);
+  create table cron.job_run_details (jobid bigint, status text, end_time timestamptz);
   -- Supabase can hand out wide permissions by default. Copy that here, so the
   -- tests prove that our migrations take them away again.
   grant usage on schema public to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  -- The live project gives the server key (service_role) nothing by itself, so
+  -- a migration that forgets to grant it a function fails here too.
+  alter default privileges in schema public grant all on functions to anon, authenticated;
 `;
 
 export async function createTestDatabase(): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(SUPABASE_STAND_IN);
   const folder = path.resolve(__dirname, "../migrations");
-  // The in-memory database has no scheduler, so skip the files that need one.
-  const files = readdirSync(folder).filter((file) => !file.endsWith("_cron.sql")).sort();
-  for (const file of files) {
-    await db.exec(readFileSync(path.join(folder, file), "utf8"));
+  // The in-memory database has no scheduler, so skip the files that start a job.
+  for (const file of readdirSync(folder).sort()) {
+    const sql = readFileSync(path.join(folder, file), "utf8");
+    if (!sql.includes("cron.schedule(")) await db.exec(sql);
   }
   return db;
 }

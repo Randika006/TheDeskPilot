@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import {
-  Badge, EmptyState, linkStyle, PageHeader, Pages, PAGE_SIZE, primaryButton, readPage, SearchForm, secondaryButton,
+  Badge, EmptyState, linkStyle, PageHeader, Pages, PAGE_SIZE, pillLink, primaryButton, SearchForm, secondaryButton,
 } from "@/components/ui";
+import { readPage } from "@/lib/form";
 import { requireMember, type Company } from "@/lib/access";
 import { formatShortTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -114,7 +115,7 @@ async function StaffInbox({ company, personId, view, search, page }: {
                 key={key}
                 href={`/desk?show=${key}`}
                 aria-current={key === view ? "page" : undefined}
-                className="rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-brand aria-[current=page]:text-white"
+                className={pillLink}
               >
                 {VIEWS[key].name}{count != null && <span className="ml-2 font-normal tabular-nums">{count}</span>}
               </Link>

@@ -58,6 +58,7 @@ describe("describeChange", () => {
     expect(describeCompany(company, paused)).toBe("paused the company. Reason: Sending spam");
     expect(describeCompany(paused, company)).toBe("opened the company again");
     expect(describeCompany(company, { ...company, ai_enabled: false })).toBe("switched the AI off");
+    expect(describeCompany({ ...company, ai_enabled: false }, company)).toBe("switched the AI on");
     expect(describeCompany(company, { ...company, name: "Dialog Axiata" })).toBe("changed Dialog Axiata: name from Dialog to Dialog Axiata");
   });
 

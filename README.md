@@ -32,7 +32,7 @@ The demo is loaded shortly before the presentation. `customer1` is a customer of
 | Read tickets and reply | Own | Company | Company | Company |
 | Internal notes, AI notes and drafts, urgency and category | | Yes | Yes | Yes |
 | Take a free ticket | | Yes | Yes | Yes |
-| Give a ticket to someone else, see reports | | | Yes | Yes |
+| Give a ticket to someone else, see the overview and reports | | | Yes | Yes |
 | Team, customers, settings, articles, share, audit log | | | | Yes |
 
 ## How it fits together
@@ -143,9 +143,22 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 
 Work is counted by urgency: urgent 4, high 3, medium 2, low 1. The database runs `private.every_minute()` with `pg_cron`, so this works even when nobody has the site open. The rules are in [the automation migration](supabase/migrations/20261222071249_automation.sql). Admins change categories, agents and reply times on the Settings page.
 
+## Checking what people send
+
+Every value is checked twice: by the page, to give a friendly message, and by the database, because anyone can call Supabase directly with the public key.
+
+- A trigger, `private.clean_text_columns`, removes empty space around names, titles and messages before they are saved. Postgres `trim()` removes only spaces, so a name made of new lines used to pass.
+- CHECK rules limit each text by its stored length, and an invitation needs a real email address.
+- Uploads must be stored as `company/person/random id`, and file names can't contain control characters.
+- Search words and page numbers are cut to sensible limits, without splitting an emoji in two.
+
+**Login limits:** `allow_auth_request` counts requests for codes, accounts, password links, logins and code checks, for each email and each visitor's internet address. For example, 5 codes an hour for one email. Supabase's own limits can't do this, because all requests reach it from our server.
+
 ## Running DeskPilot itself (superadmin)
 
-The owners of DeskPilot sign in to `thedeskpilot.net/platform`. They see how many companies, people and tickets there are, how much AI each company uses, and can **pause** a company (its desk closes, nothing is deleted) or switch its **AI** off. They never see any company's customers, tickets or messages: the database refuses it. A superadmin is not a company role, and is added only by hand in the database. The panel needs a password **and** a code from an authenticator app (`aal2`), which the database checks, not only the page.
+The owners of DeskPilot sign in to `thedeskpilot.net/platform`. They see how many companies, people and tickets there are, how much AI each company uses, and can **pause** a company (its desk closes, nothing is deleted) or switch its **AI** off. They never see any company's customers, tickets or messages: the database refuses it. A superadmin is not a company role, and is added only by hand in the database. Being a superadmin gives no access to any company; an owner who is also a member of a company sees it only in that role.
+
+The panel needs a normal login (password or emailed code) **and** a code from an authenticator app. The database checks the second step (the `aal2` mark in the login), not only the page. Supabase also asks for that code before such an account can change its password.
 
 ## AI
 
@@ -188,6 +201,7 @@ GitHub runs `test`, `lint`, `typecheck` and `build` on every push to `main` and 
 ## Known limits
 
 - We send at most 40 emails a day about replies and invitations, because of our free email plan. After that, people see the news on the site.
+- Login codes and sign-up emails share Supabase's own email limit. Our login limits stop abuse through the site, but someone who calls Supabase directly from many internet addresses could still use it up. A CAPTCHA is the next step.
 - The buttons and menus are in English only. Messages can be in any language.
 - Reply times count nights and weekends.
 - The search looks at titles and ticket numbers, not inside messages.

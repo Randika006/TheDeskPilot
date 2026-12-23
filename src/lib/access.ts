@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { getRootDomain, getVisitorHost, readAddress } from "./company-address";
+import { safeNext, toName } from "./form";
 import { createClient } from "./supabase/server";
 
 // Answers "which company is this, who is signed in, and what is their role?"
@@ -41,7 +42,7 @@ export const getPerson = cache(async () => {
   return {
     id: data.claims.sub,
     email: data.claims.email ?? "",
-    name: String(data.claims.user_metadata?.full_name || data.claims.email || "Unknown"),
+    name: toName(data.claims.user_metadata?.full_name, data.claims.email),
   };
 });
 
@@ -67,7 +68,11 @@ export async function requireMember(allowed?: Role[]) {
   const [company, person, membership] = await Promise.all([getCompany(), getPerson(), getMembership()]);
   if (!company) notFound();
   if (company.is_paused) redirect("/"); // the layout explains it there
-  if (!person) redirect("/login");
+  if (!person) {
+    // Come back to this page after logging in, for example from a link in an email.
+    const next = safeNext((await headers()).get("x-visitor-path"));
+    redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+  }
   if (!membership) redirect("/welcome");
   if (allowed && !allowed.includes(membership.role)) redirect("/desk");
   return { company, person, membership };
