@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { checkCode, sendCode } from "@/app/auth/actions";
-import { ActionForm, type FormAction } from "@/components/action-form";
-import { Field, linkStyle } from "@/components/ui";
+import { ActionForm, type FormAction } from "./action-form";
+import { Field, linkStyle } from "./ui";
 
-// Two steps on one page: first the name and email, then the code. next is the
-// page to open afterwards, for example a ticket from a link in an email.
-export function ChatLogin({ next }: { next?: string }) {
+// Logging in or signing up without a password, used by the chat and by sign-up.
+// Two steps on one page: first the name and email, then the code. Someone new
+// gets an account. next is the page to open afterwards, for example a ticket
+// from a link in an email. button is the last step, such as "Open the chat".
+export function CodeLogin({ next, button, hint }: { next?: string; button: string; hint: string }) {
   const [person, setPerson] = useState({ name: "", email: "" });
   const [isCodeSent, setIsCodeSent] = useState(false);
 
@@ -30,7 +32,7 @@ export function ChatLogin({ next }: { next?: string }) {
       </p>
       {isCodeSent ? (
         <>
-          <ActionForm key="code" action={checkCode} button="Open the chat">
+          <ActionForm key="code" action={checkCode} button={button}>
             <input type="hidden" name="full_name" value={person.name} />
             <input type="hidden" name="email" value={person.email} />
             {next && <input type="hidden" name="next" value={next} />}
@@ -44,7 +46,7 @@ export function ChatLogin({ next }: { next?: string }) {
             <Field label="Your name" name="full_name" autoComplete="name" maxLength={80} defaultValue={person.name} />
             <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={person.email} />
           </ActionForm>
-          <p className="text-muted">Been here before? Use the same email to see your earlier messages.</p>
+          <p className="text-muted">{hint}</p>
           <p className="text-muted">
             Do you have a password? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className={linkStyle}>Log in with it</Link>
           </p>

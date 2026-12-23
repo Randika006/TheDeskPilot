@@ -128,3 +128,28 @@ describe("the limit on login emails", () => {
     expect((await db.query("select count(*)::int as n from auth_requests where email_hash like '%@%'")).rows).toEqual([{ n: 0 }]);
   });
 });
+
+describe("passwords chosen before confirming", () => {
+  const passwordOf = async (email: string) =>
+    (await db.query<{ encrypted_password: string | null }>("select encrypted_password from auth.users where email = $1", [email])).rows[0].encrypted_password;
+
+  it("are cleared when the address is confirmed, so a stranger's password stops working", async () => {
+    await db.query("insert into auth.users (id, email, email_confirmed_at, encrypted_password) values (gen_random_uuid(), 'owner@example.test', null, 'strangers-hash')");
+    await db.query("update auth.users set email_confirmed_at = now() where email = 'owner@example.test'");
+    expect(await passwordOf("owner@example.test")).toBeNull();
+  });
+
+  it("stay for accounts that were created confirmed, and for later changes", async () => {
+    await db.query("insert into auth.users (id, email, email_confirmed_at, encrypted_password) values (gen_random_uuid(), 'demo@example.test', now(), 'demo-hash')");
+    await db.query("update auth.users set encrypted_password = 'new-hash' where email = 'demo@example.test'");
+    expect(await passwordOf("demo@example.test")).toBe("new-hash");
+  });
+
+  it("tells each person only whether they themselves have one", async () => {
+    const has = async (user: string) => (await queryAs<{ h: boolean }>(db, user, "select has_password() as h")).rows[0].h;
+    await db.query("update auth.users set encrypted_password = 'hash' where id = $1", [admin]);
+    expect(await has(admin)).toBe(true);
+    expect(await has(customer)).toBe(false);
+    await expect(queryAs(db, null, "select has_password()")).rejects.toThrow(/permission denied/);
+  });
+});

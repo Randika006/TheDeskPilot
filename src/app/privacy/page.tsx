@@ -15,7 +15,7 @@ export default function PrivacyPage() {
           title: "What we store",
           text: (
             <ul>
-              <li>Your name and email address. If you choose a password, it is stored only in a scrambled form that nobody can read.</li>
+              <li>Your name and email address. You sign up with a code from your email. If you later choose a password, it is stored only in a scrambled form that nobody can read.</li>
               <li>The problems, messages, files and ratings that you send.</li>
               <li>A record of changes: who did what, and when.</li>
               <li>

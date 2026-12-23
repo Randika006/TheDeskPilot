@@ -1,25 +1,24 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { logIn, requestReset, resetPassword, signUp } from "@/app/auth/actions";
+import { logIn, requestReset, resetPassword } from "@/app/auth/actions";
 import { siteUrl } from "@/lib/company-address";
 import { MIN_PASSWORD } from "@/lib/form";
 import { ActionForm } from "./action-form";
+import { CodeLogin } from "./code-login";
 import { FlightPaths } from "./flight-paths";
 import { Field, FormPage, linkStyle, secondaryButton } from "./ui";
 
+// Signing up needs no password: an emailed code proves the address first. A
+// password chosen before that could belong to a stranger, so people choose one
+// afterwards on My account (see supabase/migrations/..._no_password_before_confirming.sql).
 export function SignUpPage({ brand, title, intro }: { brand?: string; title: string; intro: string }) {
   return (
     <FormPage brand={brand} title={title} intro={intro}>
       <FlightPaths />
-      <ActionForm action={signUp} button="Create account">
-        <Field label="Your name" name="full_name" autoComplete="name" maxLength={80} />
-        <Field label="Email" name="email" type="email" autoComplete="email" />
-        <NewPassword label="Password" />
-      </ActionForm>
-      <p>Already have an account? <Link href="/login" className={linkStyle}>Log in</Link></p>
+      <CodeLogin button="Continue" hint="Already have an account? Use the same email, and the code logs you in." />
       <p className="text-sm text-muted">
-        By creating an account you accept the <a href={siteUrl("/terms")} className={linkStyle}>terms</a>. See also our <a href={siteUrl("/privacy")} className={linkStyle}>privacy page</a>.
+        By continuing you accept the <a href={siteUrl("/terms")} className={linkStyle}>terms</a>. See also our <a href={siteUrl("/privacy")} className={linkStyle}>privacy page</a>.
       </p>
     </FormPage>
   );
@@ -33,11 +32,14 @@ export function LogInPage({ brand, notice, next }: { brand?: string; notice?: st
   return (
     <FormPage brand={brand} title="Log in" intro={notice}>
       <FlightPaths />
-      {/* Only a company's own site has a chat, and its customers have no password. */}
-      {brand && (
+      {/* Many people have no password: they log in with a code. On a company's
+          site, the code page is the chat. */}
+      {brand ? (
         <Link href={next ? `/chat?next=${encodeURIComponent(next)}` : "/chat"} className={`w-full ${secondaryButton}`}>
           Customer? Get a code by email
         </Link>
+      ) : (
+        <Link href="/signup" className={`w-full ${secondaryButton}`}>No password? Get a code by email</Link>
       )}
       <ActionForm action={logIn} button="Log in">
         {next && <input type="hidden" name="next" value={next} />}

@@ -168,10 +168,11 @@ The brief asks for these **in your own words**. The facts below are notes to hel
 - **Against:** an admin can forget to publish a useful article.
 - **My words:** _to write_
 
-## 22. Customers log in with a code, not a password
+## 22. Everyone signs up with a code; a password comes later
 
-- **Chosen:** a customer enters a name and email, gets a 6-digit code by email, and is in. They become a customer of that company automatically. Staff keep passwords.
-- **Other options:** a password for everyone (what we had), or no account at all.
+- **Chosen:** everyone enters a name and email, gets a 6-digit code by email, and is in. On a company's site they become its customer. A password is optional, chosen afterwards on My account.
+- **Why it changed:** at first only customers used codes, and staff signed up with a password. Testing showed that a stranger who signs up first with someone's email keeps their own password after the real owner confirms. A trigger now clears any password at confirmation, so a password can only be chosen afterwards.
+- **Other options:** a password for everyone (what we had first), or no account at all.
 - **For:** nothing to remember, and five steps become three. The chat never asks for a password. The same answer for every email, so nobody learns who has an account.
 - **Against:** every code is an email, and our free plan sends 100 a day. Someone could waste them by asking for many codes; a CAPTCHA would be the next step.
 - **My words:** _to write_

@@ -12,7 +12,7 @@ const SUPABASE_STAND_IN = `
   create role service_role nologin bypassrls;
   create schema auth;
   grant usage on schema auth to anon, authenticated, service_role;
-  create table auth.users (id uuid primary key, email text unique, email_confirmed_at timestamptz);
+  create table auth.users (id uuid primary key, email text unique, email_confirmed_at timestamptz, encrypted_password text);
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.user_id', true), '')::uuid
   $$;

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { FormPage, linkStyle } from "@/components/ui";
 import { getCompany, getMembership, getPerson } from "@/lib/access";
 import { safeNext } from "@/lib/form";
-import { ChatLogin } from "./chat-login";
+import { CodeLogin } from "@/components/code-login";
 
 export const metadata: Metadata = { title: "Chat with us" };
 
@@ -27,7 +27,7 @@ export default async function ChatPage({ searchParams }: PageProps<"/c/[company]
 
   return (
     <FormPage brand={company.name} title={`Chat with ${company.name}`} intro="We email you a code, so that only you can read your messages. You don't need a password.">
-      <ChatLogin next={next} />
+      <CodeLogin next={next} button="Open the chat" hint="Been here before? Use the same email to see your earlier messages." />
     </FormPage>
   );
 }

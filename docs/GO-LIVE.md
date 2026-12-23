@@ -46,7 +46,7 @@ The site emails customers about replies and invites staff. In Resend, create a n
 | Reset password | Choose a new password | `reset-password.html` |
 | Password changed (under security notifications, switch it on) | Your password was changed | `password-changed.html` |
 
-The "Confirm sign up" and "Magic Link" emails now carry a 6-digit code, because customers log in at `/chat` with a code and no password. The "Magic Link" template is what Supabase sends to people who already have an account. The emails for sign-up and new passwords don't use the Resend API key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
+The "Confirm sign up" and "Magic Link" emails now carry a 6-digit code, because everyone signs up and logs in with a code. "Confirm sign up" goes to people who are new. The "Magic Link" template is what Supabase sends to people who already have an account. The emails for sign-up and new passwords don't use the Resend API key. Supabase sends those, with the SMTP settings above. The links for new passwords use the same `/auth/confirm` address, so no new redirect address is needed.
 
 `src/lib/contact.ts` holds the address that the privacy page shows. Everybody can see it.
 

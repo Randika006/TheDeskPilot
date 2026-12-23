@@ -120,8 +120,9 @@ Admins write answers on the Articles page. The AI uses all of them for its draft
 ## Signing in
 
 - **Customers** use a code: they enter a name and email at `/chat`, then type the 6-digit code we email them. No password to remember. They become a customer of that company automatically.
-- **Staff** use an email and password, and can also ask for a code with "Email me a code instead".
-- One account, one password, works at every company and on the main site.
+- **Everyone signs up the same way:** name, email and the emailed code, at `/signup` or `/chat`. There is no password at sign-up.
+- **A password is optional**, chosen afterwards on My account. Then a person can log in with either. One account works at every company and on the main site.
+- **Why no password at sign-up:** a password chosen before the email is confirmed may belong to a stranger who signed up first with that email. The trigger `clear_unconfirmed_password` clears any such password when the account is confirmed.
 
 ## Emails and passwords
 

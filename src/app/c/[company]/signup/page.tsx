@@ -12,7 +12,7 @@ export default async function Page() {
     <SignUpPage
       brand={company.name}
       title="Create your account"
-      intro="If you were invited to join the team, use the email address that was invited."
+      intro="We email you a code, so you don't need a password. If you were invited to join the team, use the email address that was invited."
     />
   );
 }

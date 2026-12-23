@@ -14,7 +14,6 @@ const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim
 
 const BAD_EMAIL = "Enter a valid email address, such as name@example.com.";
 const TOO_MANY = "You have tried many times. Please wait an hour and try again.";
-const BUSY = "We are sending many emails right now. Please try again in a few minutes.";
 // Supabase refuses a new password until an account that has an authenticator
 // app has given its code (tested on deskpilot-dev). The full address, because
 // the page exists only on the main site.
@@ -25,7 +24,7 @@ export const needsAppCode = async () =>
 // reaches Supabase from our server, so Supabase's own limits can't tell visitors
 // apart. If the check itself fails, we let the request through: Supabase's
 // limits still apply, and people aren't locked out by a hiccup.
-async function isAllowed(email: string, kind: "code" | "signup" | "reset" | "login" | "check"): Promise<boolean> {
+async function isAllowed(email: string, kind: "code" | "reset" | "login" | "check"): Promise<boolean> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("allow_auth_request", {
     p_email: email, p_ip: getVisitorIp(await headers()), p_kind: kind,
@@ -39,36 +38,6 @@ async function isAllowed(email: string, kind: "code" | "signup" | "reset" | "log
 async function firstPage(form?: FormData): Promise<string> {
   if (!(await getCompany())) return "/companies";
   return safeNext(form?.get("next")) ?? "/desk/overview";
-}
-
-export async function signUp(_: FormState, form: FormData): Promise<FormState> {
-  const fullName = read(form, "full_name");
-  const email = read(form, "email");
-  const password = String(form.get("password") ?? "");
-  if (!fullName || fullName.length > 80) return { error: "Enter your name, up to 80 characters." };
-  if (!isEmail(email)) return { error: BAD_EMAIL };
-  const problem = findPasswordProblem(password);
-  if (problem) return { error: problem };
-  if (!(await isAllowed(email, "signup"))) return { error: TOO_MANY };
-
-  const company = await getCompany();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: fullName },
-      emailRedirectTo: siteUrl("/auth/confirm", company?.slug), // brings them back to this same site
-    },
-  });
-  if (error?.code === "weak_password") return { error: "Choose a stronger password: longer, with letters and numbers." };
-  if (error?.code === "over_email_send_rate_limit") return { error: BUSY };
-  if (error) {
-    console.error("Could not create an account:", error.message);
-    return { error: "The account could not be created. Please try again later." };
-  }
-
-  return { message: "Check your email and open the link to confirm your account." };
 }
 
 export async function logIn(_: FormState, form: FormData): Promise<FormState> {
@@ -88,8 +57,8 @@ export async function logIn(_: FormState, form: FormData): Promise<FormState> {
   redirect(await firstPage(form));
 }
 
-// The first step without a password: sends a code by email. Someone new gets an
-// account at the same time. The answer is the same for everybody, so nobody can
+// The first step without a password, and the only way to sign up: sends a code
+// by email. Someone new gets an account at the same time. The answer is the same for everybody, so nobody can
 // find out who has an account here.
 export async function sendCode(_: FormState, form: FormData): Promise<FormState> {
   const fullName = read(form, "full_name");
@@ -104,7 +73,10 @@ export async function sendCode(_: FormState, form: FormData): Promise<FormState>
     email,
     options: { data: { full_name: fullName }, emailRedirectTo: siteUrl("/auth/confirm", company?.slug) },
   });
-  if (error?.code === "over_email_send_rate_limit") return { error: "Please wait a minute before you ask for another code." };
+  // Supabase sends one code a minute to each address, and limits emails per hour.
+  if (error?.code === "over_email_send_rate_limit") {
+    return { error: "We can't send another code yet. Please wait a minute and try again. If it still doesn't work, try again later." };
+  }
   if (error) {
     console.error("Could not send a code:", error.message);
     return { error: "The code could not be sent. Please try again later." };
@@ -112,11 +84,11 @@ export async function sendCode(_: FormState, form: FormData): Promise<FormState>
   return {};
 }
 
-// The second step: the right code logs the person in, and makes them a customer
-// of this company if they don't belong to it yet.
+// The second step: the right code logs the person in. On a company's site it
+// also makes them a customer there if they don't belong to it yet. On the main
+// site they go on to their companies, or to naming a new one.
 export async function checkCode(_: FormState, form: FormData): Promise<FormState> {
   const company = await getCompany();
-  if (!company) return { error: "Open the chat from the company's own address." };
   const email = read(form, "email");
   const code = read(form, "code").replaceAll(" ", "");
   if (!isEmail(email)) return { error: BAD_EMAIL };
@@ -126,6 +98,7 @@ export async function checkCode(_: FormState, form: FormData): Promise<FormState
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error || !data.user) return { error: "That code is wrong or too old. Check it, or ask for a new one." };
+  if (!company) redirect("/companies");
 
   // Someone who was invited to the staff decides on the welcome page.
   const { data: invitedRole } = await supabase.rpc("my_invitation", { p_company_id: company.id });
